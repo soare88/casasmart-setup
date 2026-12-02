@@ -5,6 +5,17 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { authClient } from '@/lib/auth-client'
 
+const GENERIC_AUTH_ERROR = 'Nu am putut procesa cererea. Verifică datele și încearcă din nou.'
+
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  USER_ALREADY_EXISTS: 'Există deja un cont cu această adresă de e-mail. Autentifică-te în loc să creezi unul nou.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'Există deja un cont cu această adresă de e-mail. Autentifică-te în loc să creezi unul nou.',
+  PASSWORD_TOO_SHORT: 'Parola trebuie să aibă cel puțin 8 caractere.',
+  INVALID_EMAIL: 'Adresa de e-mail nu este validă.',
+  INVALID_EMAIL_FORMAT: 'Adresa de e-mail nu este validă.',
+  INVALID_EMAIL_OR_PASSWORD: 'E-mailul sau parola sunt incorecte.',
+}
+
 export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-up'; redirectTo?: string }) {
   const router = useRouter()
   const [name, setName] = useState('')
@@ -23,7 +34,7 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
       : await authClient.signIn.email({ email: email.trim(), password })
     setLoading(false)
     if (result.error) {
-      setError('Nu am putut procesa cererea. Verifică datele și încearcă din nou.')
+      setError(AUTH_ERROR_MESSAGES[result.error.code ?? ''] ?? GENERIC_AUTH_ERROR)
       return
     }
     const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
