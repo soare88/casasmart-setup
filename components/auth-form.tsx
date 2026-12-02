@@ -16,25 +16,31 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: 'E-mailul sau parola sunt incorecte.',
 }
 
+type AuthError = { message: string; suggestSignIn: boolean }
+
 export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-up'; redirectTo?: string }) {
   const router = useRouter()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<AuthError | null>(null)
   const [loading, setLoading] = useState(false)
   const isSignUp = mode === 'sign-up'
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError('')
+    setError(null)
     setLoading(true)
     const result = isSignUp
       ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
       : await authClient.signIn.email({ email: email.trim(), password })
     setLoading(false)
     if (result.error) {
-      setError(AUTH_ERROR_MESSAGES[result.error.code ?? ''] ?? GENERIC_AUTH_ERROR)
+      const code = result.error.code ?? ''
+      setError({
+        message: AUTH_ERROR_MESSAGES[code] ?? GENERIC_AUTH_ERROR,
+        suggestSignIn: code.startsWith('USER_ALREADY_EXISTS'),
+      })
       return
     }
     const safeRedirect = redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
@@ -57,7 +63,19 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
           {isSignUp && <label>Numele tău<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} placeholder="ex. Andreea Popescu" /></label>}
           <label>Adresa de e-mail<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="nume@exemplu.ro" /></label>
           <label>Parola<input type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} placeholder="Minimum 8 caractere" /></label>
-          {error && <p role="alert" className="form-error">{error}</p>}
+          {error && (
+            <p role="alert" className="form-error">
+              {error.message}
+              {error.suggestSignIn && (
+                <>
+                  {' '}
+                  <Link className="font-semibold underline underline-offset-2" href={`/sign-in${redirectTo.startsWith('/join/') ? `?next=${encodeURIComponent(redirectTo)}` : ''}`}>
+                    Autentifică-te aici
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
           <button className="button button-primary auth-submit" type="submit" disabled={loading}>{loading ? 'Se procesează…' : isSignUp ? 'Creează contul' : 'Intră în cont'}</button>
         </form>
         <p className="auth-switch">{isSignUp ? 'Ai deja un cont?' : 'Nu ai încă un cont?'} <Link href={`${isSignUp ? '/sign-in' : '/sign-up'}${redirectTo.startsWith('/join/') ? `?next=${encodeURIComponent(redirectTo)}` : ''}`}>{isSignUp ? 'Autentifică-te' : 'Creează unul'}</Link></p>
