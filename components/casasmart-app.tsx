@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
@@ -33,6 +33,15 @@ const categoryIcons: Record<string, typeof Package> = {
 }
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
 
+// The date depends on the browser's time zone, so it is read after mount to keep server and client HTML identical.
+function useClientToday() {
+  const [today, setToday] = useState<Date | null>(null)
+  useEffect(() => {
+    setToday(new Date())
+  }, [])
+  return today
+}
+
 export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   const router = useRouter()
   const [data, setData] = useState(initialData)
@@ -44,6 +53,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [inviteLink, setInviteLink] = useState('')
+  const today = useClientToday()
 
   const lowStock = useMemo(() => data.inventory.filter((item) => item.quantity <= item.minimum), [data.inventory])
   const expiringItems = useMemo(() => data.inventory.filter((item) => {
@@ -183,7 +193,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">{today ? `Astăzi, ${new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(today)}` : ''}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">
@@ -243,10 +253,11 @@ function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof
 }
 
 function Overview({ data, lowStock, estimatedTotal, setView, onAdd, onInvite }: { data: DashboardData; lowStock: InventoryItem[]; estimatedTotal: number; setView: (view: View) => void; onAdd: () => void; onInvite: () => void }) {
+  const today = useClientToday()
   const firstName = data.user.name.split(' ')[0]
   const progress = data.inventory.length ? Math.round(((data.inventory.length - lowStock.length) / data.inventory.length) * 100) : 100
   return <>
-    <section className="welcome-row"><div><p className="eyebrow">{new Intl.DateTimeFormat('ro-RO', { weekday: 'long' }).format(new Date()).toLocaleUpperCase('ro-RO')}, O ZI BUNĂ PENTRU ORDINE</p><h1>Bună, {firstName} <span className="greeting-period">.</span></h1><p className="welcome-subtitle">Casa ta e în echilibru. Uite ce se întâmplă astăzi.</p></div><button className="button button-primary add-main" type="button" onClick={onAdd}><Plus size={17} />Adaugă produs</button></section>
+    <section className="welcome-row"><div><p className="eyebrow">{today ? `${new Intl.DateTimeFormat('ro-RO', { weekday: 'long' }).format(today).toLocaleUpperCase('ro-RO')}, O ZI BUNĂ PENTRU ORDINE` : 'O ZI BUNĂ PENTRU ORDINE'}</p><h1>Bună, {firstName} <span className="greeting-period">.</span></h1><p className="welcome-subtitle">Casa ta e în echilibru. Uite ce se întâmplă astăzi.</p></div><button className="button button-primary add-main" type="button" onClick={onAdd}><Plus size={17} />Adaugă produs</button></section>
     <section className="summary-grid" aria-label="Rezumatul gospodăriei">
       <SummaryCard icon={Boxes} label="Produse în casă" value={String(data.inventory.length).padStart(2, '0')} note="în inventarul tău" tone="green" />
       <SummaryCard icon={CircleAlert} label="Stoc redus" value={String(lowStock.length).padStart(2, '0')} note={lowStock.length ? 'necesită atenție' : 'totul este în regulă'} tone="amber" onClick={() => setView('inventory')} />
