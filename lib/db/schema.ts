@@ -80,6 +80,9 @@ export const inventoryItems = pgTable('inventory_item', {
   unit: text('unit').notNull().default('buc'),
   minimum: numeric('minimum', { precision: 12, scale: 2 }).notNull().default('1'),
   barcode: text('barcode'),
+  expiresAt: timestamp('expiresAt'),
+  storage: text('storage'),
+  store: text('store'),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
@@ -93,5 +96,18 @@ export const shoppingItems = pgTable('shopping_item', {
   unit: text('unit').notNull().default('buc'),
   estimatedPrice: numeric('estimatedPrice', { precision: 12, scale: 2 }),
   checked: boolean('checked').notNull().default(false),
+  category: text('category'),
+  store: text('store'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+export const stockEvents = pgTable('stock_event', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  userId: text('userId').notNull(),
+  itemId: text('itemId'),
+  itemName: text('itemName').notNull(),
+  delta: numeric('delta', { precision: 12, scale: 2 }).notNull(),
+  reason: text('reason').notNull(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
