@@ -1,0 +1,39 @@
+/* Touch and installed-app refinements for phones. */
+
+button,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Prevents iOS Safari from zooming when a field is focused. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+@media (max-width: 767px) {
+  .icon-button,
+  .mobile-nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-nav {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .install-help {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+    z-index: 60;
+  }
+}
+
+.install-app {
+  position: relative;
+}

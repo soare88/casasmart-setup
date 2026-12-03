@@ -14,7 +14,9 @@ import {
 } from '@/app/actions/casasmart'
 import { InventoryForm, type InventoryFormValues } from '@/components/inventory-form'
 import { StockHistory, type StockEvent } from '@/components/stock-history'
+import { InstallAppButton } from '@/components/install-app-button'
 import { authClient } from '@/lib/auth-client'
+import { requestStockNotifications, showStockAlerts } from '@/lib/notifications'
 import { getExpiryStatus, toDateInputValue } from '@/lib/stock'
 import '@/app/stock.css'
 
@@ -66,6 +68,18 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   )
   const openShopping = data.shopping.filter((item) => !item.checked)
   const completeShopping = data.shopping.filter((item) => item.checked)
+
+  // Server data arrives again after router.refresh(); keep the local copy in sync with it.
+  useEffect(() => {
+    setData(initialData)
+  }, [initialData])
+
+  useEffect(() => {
+    void showStockAlerts({
+      lowStock: lowStock.map((item) => item.name),
+      expiring: expiringItems.map((item) => item.name),
+    })
+  }, [lowStock, expiringItems])
 
   async function refresh() {
     const nextData = await getDashboardData()
@@ -163,6 +177,14 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
     router.refresh()
   }
 
+  async function handleBellClick() {
+    const status = await requestStockNotifications()
+    if (status === 'granted') setMessage('Notificările pentru stoc și expirări sunt activate.')
+    if (status === 'denied') setMessage('Notificările sunt blocate. Le poți permite din setările browserului.')
+    if (status === 'unsupported') setMessage('Acest browser nu acceptă notificările.')
+    setView('inventory')
+  }
+
   const firstName = data.user.name.split(' ')[0] || 'bine ai venit'
 
   return (
@@ -193,7 +215,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">{today ? `Astăzi, ${new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(today)}` : ''}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">{today ? `Astăzi, ${new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(today)}` : ''}</span><InstallAppButton /><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={handleBellClick}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">
