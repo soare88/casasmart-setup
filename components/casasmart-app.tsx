@@ -292,6 +292,15 @@ function Overview({ data, lowStock, estimatedTotal, setView, onAdd, onInvite }: 
       <SummaryCard icon={ClipboardList} label="Pe lista de cumpărături" value={String(data.shopping.filter((item) => !item.checked).length).padStart(2, '0')} note="lucruri de luat" tone="blue" onClick={() => setView('shopping')} />
       <SummaryCard icon={Wallet} label="Buget estimat" value={money.format(estimatedTotal)} note="pentru lista curentă" tone="violet" onClick={() => setView('budget')} />
     </section>
+    <button className="panel finance-overview" type="button" onClick={() => setView('budget')}>
+      <span className="panel-kicker">BUGETUL LUNII</span>
+      <span className="finance-overview-figures">
+        <span><small>Cheltuit</small><strong>{money.format(data.finance.totals.expense)}</strong></span>
+        <span><small>Diferență</small><strong>{money.format(data.finance.totals.net)}</strong></span>
+        <span><small>Sold conturi</small><strong>{money.format(data.finance.totals.accountsBalance)}</strong></span>
+      </span>
+      <span className="text-button">Vezi finanțele <ArrowRight size={15} /></span>
+    </button>
     <section className="dashboard-grid">
       <div className="panel inventory-panel"><div className="panel-heading"><div><span className="panel-kicker">CASA TA</span><h2>Inventar recent</h2></div><button className="text-button" type="button" onClick={() => setView('inventory')}>Vezi inventarul <ArrowRight size={15} /></button></div>
         {data.inventory.length ? <div className="inventory-list">{data.inventory.slice(0, 5).map((item) => <InventoryRow key={item.id} item={item} compact />)}</div> : <EmptyState title="Inventarul tău începe aici" text="Adaugă produsele pe care vrei să le urmărești în gospodărie." action="Adaugă primul produs" onClick={onAdd} />}

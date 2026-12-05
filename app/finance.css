@@ -1,5 +1,10 @@
 .finance { display: grid; gap: 18px; }
 .finance-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fbeceb; color: #8f2d22; font-size: 12px; }
+.finance-overview { display: flex; width: 100%; flex-direction: column; gap: 12px; margin-bottom: 17px; padding: 16px 18px; text-align: left; cursor: pointer; }
+.finance-overview-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.finance-overview-figures > span { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.finance-overview-figures small { color: var(--muted); font-size: 11px; }
+.finance-overview-figures strong { overflow: hidden; color: var(--ink); font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .finance-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .finance-stat dt { color: var(--muted); font-size: 11px; }
 .finance-stat dd { margin: 6px 0 0; }
