@@ -28,6 +28,7 @@ export const auth = betterAuth({
     ...(process.env.NODE_ENV === 'production'
       ? [
           ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+          'https://casasmart-setup.vercel.app',
           ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
             ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
             : []),
