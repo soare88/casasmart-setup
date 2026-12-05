@@ -15,6 +15,7 @@ import {
 import { InventoryForm, type InventoryFormValues } from '@/components/inventory-form'
 import { StockHistory, type StockEvent } from '@/components/stock-history'
 import { InstallAppButton } from '@/components/install-app-button'
+import { FinanceBudgetView } from '@/components/finance-budget'
 import { authClient } from '@/lib/auth-client'
 import { requestStockNotifications, showStockAlerts } from '@/lib/notifications'
 import { getExpiryStatus, toDateInputValue } from '@/lib/stock'
@@ -223,7 +224,12 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
           {view === 'overview' && <Overview data={data} lowStock={lowStock} estimatedTotal={estimatedTotal} setView={setView} onAdd={() => setModal('inventory')} onInvite={handleInvite} />}
           {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} query={query} setQuery={setQuery} onAdd={openNewInventory} onEdit={openEditInventory} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} expiringItems={expiringItems} history={data.history} />}
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
-          {view === 'budget' && <BudgetView items={data.shopping} total={estimatedTotal} />}
+          {view === 'budget' && (
+        <>
+          <FinanceBudgetView finance={data.finance} />
+          <BudgetView items={data.shopping} total={estimatedTotal} />
+        </>
+      )}
         </div>
       </main>
 

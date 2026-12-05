@@ -101,6 +101,51 @@ export const shoppingItems = pgTable('shopping_item', {
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
 
+export const financeAccounts = pgTable('finance_account', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  userId: text('userId').notNull(),
+  name: text('name').notNull(),
+  type: text('type').notNull().default('bank'),
+  currency: text('currency').notNull().default('RON'),
+  openingBalance: numeric('openingBalance', { precision: 12, scale: 2 }).notNull().default('0'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+export const financeCategories = pgTable('finance_category', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  name: text('name').notNull(),
+  kind: text('kind').notNull().default('expense'),
+  monthlyLimit: numeric('monthlyLimit', { precision: 12, scale: 2 }),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+export const financeTransactions = pgTable('finance_transaction', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  userId: text('userId').notNull(),
+  kind: text('kind').notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  currency: text('currency').notNull().default('RON'),
+  occurredOn: timestamp('occurredOn').notNull(),
+  accountId: text('accountId'),
+  categoryId: text('categoryId'),
+  merchant: text('merchant'),
+  paymentMethod: text('paymentMethod'),
+  description: text('description'),
+  recurring: boolean('recurring').notNull().default(false),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+export const financeBudgetMonths = pgTable('finance_budget_month', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  month: text('month').notNull(),
+  totalLimit: numeric('totalLimit', { precision: 12, scale: 2 }),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
 export const stockEvents = pgTable('stock_event', {
   id: text('id').primaryKey(),
   householdId: text('householdId').notNull(),

@@ -1,11 +1,11 @@
 'use server'
 
 import { and, desc, eq, gt } from 'drizzle-orm'
-import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { getCurrentHousehold, getUser } from '@/lib/household-auth'
+import { currentMonth, getFinanceSnapshot } from '@/lib/finance'
 import {
   householdInvites, householdMembers, households, inventoryItems, shoppingItems, stockEvents,
 } from '@/lib/db/schema'
@@ -29,34 +29,6 @@ type ShoppingInput = {
   estimatedPrice?: number | null
   category?: string
   store?: string
-}
-
-async function getUser() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
-  return session.user
-}
-
-async function getHouseholdId(userId: string, displayName: string) {
-  const [membership] = await db
-    .select({ householdId: householdMembers.householdId })
-    .from(householdMembers)
-    .where(eq(householdMembers.userId, userId))
-    .orderBy(desc(householdMembers.joinedAt))
-    .limit(1)
-
-  if (membership) return membership.householdId
-
-  const id = randomUUID()
-  await db.insert(households).values({ id, userId, name: `Casa ${displayName}` })
-  await db.insert(householdMembers).values({ id: randomUUID(), householdId: id, userId, role: 'owner' })
-  return id
-}
-
-async function getCurrentHousehold() {
-  const user = await getUser()
-  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  return { user, householdId }
 }
 
 function cleanName(value: string) {
@@ -171,6 +143,7 @@ export async function getDashboardData() {
       estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice),
     })),
     history: history.map((event) => ({ ...event, delta: Number(event.delta) })),
+    finance: await getFinanceSnapshot(householdId, currentMonth()),
   }
 }
 
