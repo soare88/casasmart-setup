@@ -4,6 +4,7 @@ import { AcceptInvite } from '@/components/accept-invite'
 import { auth } from '@/lib/auth'
 
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
+  if (process.env.CASASMART_PUBLIC_ACCESS === 'true') redirect('/')
   const { token } = await params
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect(`/sign-in?next=${encodeURIComponent(`/join/${token}`)}`)
