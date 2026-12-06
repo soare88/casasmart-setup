@@ -1,14 +1,27 @@
 'use server'
 
-import { and, desc, eq, gt } from 'drizzle-orm'
+import { and, asc, desc, eq, gt } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { householdInvites, householdMembers, households, inventoryItems, shoppingItems } from '@/lib/db/schema'
+import { householdInvites, householdMembers, households, inventoryItems, shoppingItems, user as users } from '@/lib/db/schema'
 
 async function getUser() {
+  if (process.env.CASASMART_PUBLIC_ACCESS === 'true') {
+    const [householdOwner] = await db
+      .select({ id: users.id, name: users.name })
+      .from(households)
+      .innerJoin(users, eq(households.userId, users.id))
+      .orderBy(asc(households.createdAt))
+      .limit(1)
+    if (householdOwner) return { ...householdOwner, email: '' }
+
+    const [firstUser] = await db.select({ id: users.id, name: users.name }).from(users).orderBy(asc(users.createdAt)).limit(1)
+    return firstUser ? { ...firstUser, email: '' } : { id: 'casasmart-public-household', name: 'Casa', email: '' }
+  }
+
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
   return session.user

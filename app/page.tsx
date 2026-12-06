@@ -5,8 +5,10 @@ import { getDashboardData } from '@/app/actions/casasmart'
 import { auth } from '@/lib/auth'
 
 export default async function HomePage() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) redirect('/sign-in')
+  if (process.env.CASASMART_PUBLIC_ACCESS !== 'true') {
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session?.user) redirect('/sign-in')
+  }
   const initialData = await getDashboardData()
   return <CasaSmartApp initialData={initialData} />
 }
