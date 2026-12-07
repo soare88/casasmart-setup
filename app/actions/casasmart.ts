@@ -101,17 +101,58 @@ export async function addInventoryItem(input: { name: string; category: string; 
 export async function lookupProductByBarcode(value: string) {
   const barcode = String(value ?? '').replace(/\D/g, '').slice(0, 80)
   if (!barcode) return null
-  const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_ro,brands,quantity`, {
+
+  const params = new URLSearchParams({
+    product_type: 'all',
+    lc: 'ro',
+    tags_lc: 'ro',
+    cc: 'ro',
+    fields: 'product_name,product_name_ro,brands,quantity,categories,categories_tags,product_type,image_front_url,url',
+  })
+  const response = await fetch(`https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(barcode)}?${params}`, {
     headers: { 'User-Agent': 'CasaSmart/1.0 (https://casasmart-setup.vercel.app)' },
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(7000),
     cache: 'no-store',
   })
   if (!response.ok) return null
-  const result = await response.json() as { status?: number; product?: { product_name_ro?: string; product_name?: string; brands?: string; quantity?: string } }
-  if (result.status !== 1 || !result.product) return null
+
+  const result = await response.json() as {
+    status?: string
+    product?: {
+      product_name_ro?: string
+      product_name?: string
+      brands?: string
+      quantity?: string
+      categories?: string
+      categories_tags?: Array<string | { lc_name?: string; name?: string }>
+      product_type?: string
+      image_front_url?: string
+      url?: string
+    }
+    product_type?: string
+  }
+  if (!result.product || result.status === 'failure') return null
+
   const product = result.product
   const name = product.product_name_ro?.trim() || product.product_name?.trim() || ''
-  return name ? { name, brand: product.brands?.trim() || '', quantity: product.quantity?.trim() || '' } : null
+  if (!name) return null
+  const productType = String(product.product_type || result.product_type || '').toLowerCase()
+  const category = productType === 'food' ? 'Alimente' : productType === 'beauty' ? 'Igienă' : 'Altele'
+  const catalogCategory = Array.isArray(product.categories_tags)
+    ? product.categories_tags.map((tag) => typeof tag === 'string' ? tag.replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ') : tag.lc_name || tag.name || '').filter(Boolean).slice(0, 3).join(', ')
+    : ''
+  const categories = catalogCategory || product.categories?.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 3).join(', ') || ''
+
+  return {
+    name,
+    brand: product.brands?.trim() || '',
+    quantity: product.quantity?.trim() || '',
+    categories,
+    productType: productType === 'food' ? 'Aliment' : productType === 'beauty' ? 'Produs de igienă sau cosmetic' : productType === 'petfood' ? 'Hrană pentru animale' : 'Produs',
+    category,
+    imageUrl: product.image_front_url?.trim() || '',
+    productUrl: product.url?.trim() || '',
+  }
 }
 
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
