@@ -60,7 +60,7 @@ export async function getDashboardData() {
       id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
       name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
       unit: inventoryItems.unit, minimum: inventoryItems.minimum, barcode: inventoryItems.barcode,
-      hasPhoto: sql<boolean>`\u0024{inventoryItems.photo} IS NOT NULL`,
+      hasPhoto: sql<boolean>`${inventoryItems.photo} IS NOT NULL`,
       updatedAt: inventoryItems.updatedAt, createdAt: inventoryItems.createdAt,
     }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
