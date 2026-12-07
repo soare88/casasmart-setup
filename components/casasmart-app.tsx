@@ -40,6 +40,8 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   const [inviteLink, setInviteLink] = useState('')
   const [barcode, setBarcode] = useState('')
   const [productName, setProductName] = useState('')
+  const [productCategory, setProductCategory] = useState('Alimente')
+  const [productDetails, setProductDetails] = useState<Awaited<ReturnType<typeof lookupProductByBarcode>>>(null)
   const [productPhoto, setProductPhoto] = useState('')
   const [photoMessage, setPhotoMessage] = useState('')
   const [barcodeMessage, setBarcodeMessage] = useState('')
@@ -78,7 +80,8 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
     const code = value.replace(/\D/g, '').slice(0, 80)
     setBarcode(code || value.slice(0, 80))
     setScannerOpen(false)
-    setBarcodeMessage('Cod scanat. Caut produsul în catalog…')
+    setProductDetails(null)
+    setBarcodeMessage('Cod scanat. Caut în cataloagele online…')
     if (!code) {
       setBarcodeMessage('Cod scanat. Completează numele produsului.')
       return
@@ -86,10 +89,12 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
     try {
       const match = await lookupProductByBarcode(code)
       if (match) {
+        setProductDetails(match)
         setProductName(match.name)
-        setBarcodeMessage(match.brand ? `Produs găsit: ${match.name} · ${match.brand}` : `Produs găsit: ${match.name}`)
+        setProductCategory(match.category)
+        setBarcodeMessage('Am găsit produsul în catalog.')
       } else {
-        setBarcodeMessage('Codul a fost salvat. Nu am găsit produsul în catalog; poți completa numele.')
+        setBarcodeMessage('Codul a fost salvat. Nu am găsit produsul în cataloage; poți completa numele.')
       }
     } catch {
       setBarcodeMessage('Codul a fost salvat. Căutarea nu a reușit; completează numele manual.')
@@ -123,6 +128,8 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
     if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adăugat în inventar.')) {
       setModal(null)
       setProductName('')
+      setProductCategory('Alimente')
+      setProductDetails(null)
       setBarcode('')
       setProductPhoto('')
       setBarcodeMessage('')
@@ -218,7 +225,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
         <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
       </nav>
 
-      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => setProductName(event.target.value)} /></label><div className="form-two"><label>Categorie<select name="category" defaultValue="Alimente">{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
+      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => setProductName(event.target.value)} /></label><div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
       {scannerOpen && <BarcodeScannerDialog onDetected={handleBarcodeDetected} onClose={() => setScannerOpen(false)} />}
       {modal === 'shopping' && <Modal title="Adaugă pe listă" description="Notează ce ai nevoie pentru următoarea cumpărătură." onClose={() => setModal(null)}><form className="modal-form" action={submitShopping}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Lapte" /></label><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0.1" step="0.1" defaultValue="1" required /></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><label>Preț estimat <span className="optional">RON · opțional</span><input name="price" type="number" min="0" step="0.01" placeholder="0,00" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se adaugă…' : 'Adaugă pe listă'}</button></form></Modal>}
       {modal === 'invite' && <Modal title="Invită familia" description="Trimite acest link membrilor familiei. Este valabil 14 zile." onClose={() => setModal(null)}><div className="invite-content"><div className="invite-url">{inviteLink || 'Se pregătește linkul…'}</div><button className="button button-primary" type="button" onClick={copyInvite} disabled={!inviteLink}><Copy size={16} />Copiază linkul</button><p>Oricine are linkul se poate alătura gospodăriei tale. Distribuie-l doar cu persoane de încredere.</p></div></Modal>}
