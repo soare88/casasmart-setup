@@ -271,6 +271,39 @@ type BarcodeDetectorConstructor = {
   new(options?: { formats?: string[] }): BarcodeDetectorInstance
   getSupportedFormats?: () => Promise<string[]>
 }
+type ZXingResult = { getText(): string }
+type ZXingControls = { stop(): void }
+type ZXingReader = {
+  decodeFromVideoDevice(deviceId: string | null, video: HTMLVideoElement, callback: (result: ZXingResult | undefined) => void): Promise<ZXingControls>
+}
+type ZXingBrowserModule = { BrowserMultiFormatReader: new() => ZXingReader }
+
+let zxingBrowserPromise: Promise<ZXingBrowserModule> | null = null
+
+function loadZXingBrowser() {
+  const browserWindow = window as Window & { ZXingBrowser?: ZXingBrowserModule }
+  if (browserWindow.ZXingBrowser) return Promise.resolve(browserWindow.ZXingBrowser)
+  if (!zxingBrowserPromise) {
+    zxingBrowserPromise = new Promise<ZXingBrowserModule>((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js'
+      script.async = true
+      script.onload = () => {
+        if (browserWindow.ZXingBrowser) resolve(browserWindow.ZXingBrowser)
+        else {
+          zxingBrowserPromise = null
+          reject(new Error('Scannerul nu s-a putut încărca.'))
+        }
+      }
+      script.onerror = () => {
+        zxingBrowserPromise = null
+        reject(new Error('Scannerul nu s-a putut încărca.'))
+      }
+      document.head.appendChild(script)
+    })
+  }
+  return zxingBrowserPromise
+}
 
 function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -280,61 +313,68 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
 
   useEffect(() => {
     let stream: MediaStream | null = null
+    let controls: ZXingControls | null = null
     let cancelled = false
     let frame = 0
     let detecting = false
 
     async function startScanner() {
-      const Detector = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
-      if (!Detector) {
-        setError('Scanarea automată nu este disponibilă în acest browser. Poți introduce codul manual.')
-        return
-      }
       if (!navigator.mediaDevices?.getUserMedia) {
         setError('Camera nu este disponibilă. Verifică permisiunile browserului sau introdu codul manual.')
         return
       }
+      const video = videoRef.current
+      if (!video) return
       try {
-        const supported = Detector.getSupportedFormats
-          ? await Detector.getSupportedFormats()
-          : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
-        const formats = supported.filter((format) => ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'].includes(format))
-        if (!formats.length) {
-          setError('Browserul nu recunoaște formatul acestui cod. Îl poți introduce manual.')
-          return
-        }
-        const detector = new Detector({ formats })
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-        if (cancelled) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
-        }
-        const video = videoRef.current
-        if (!video) return
-        video.srcObject = stream
-        await video.play()
-
-        const scanFrame = async () => {
-          if (cancelled) return
-          if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-            detecting = true
-            try {
-              const [result] = await detector.detect(video)
-              if (result?.rawValue) {
-                onDetectedRef.current(result.rawValue)
-                return
-              }
-            } catch {
-              // Keep scanning while the camera focuses.
-            } finally {
-              detecting = false
+        const Detector = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
+        if (Detector) {
+          const supported = Detector.getSupportedFormats
+            ? await Detector.getSupportedFormats()
+            : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
+          const formats = supported.filter((format) => ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'].includes(format))
+          if (formats.length) {
+            const detector = new Detector({ formats })
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+            if (cancelled) {
+              stream.getTracks().forEach((track) => track.stop())
+              return
             }
+            video.srcObject = stream
+            await video.play()
+
+            const scanFrame = async () => {
+              if (cancelled) return
+              if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                detecting = true
+                try {
+                  const [result] = await detector.detect(video)
+                  if (result?.rawValue) {
+                    onDetectedRef.current(result.rawValue)
+                    return
+                  }
+                } catch {
+                  // Keep scanning while the camera focuses.
+                } finally {
+                  detecting = false
+                }
+              }
+              if (!cancelled) frame = requestAnimationFrame(scanFrame)
+            }
+            scanFrame()
+            return
           }
-          if (!cancelled) frame = requestAnimationFrame(scanFrame)
         }
-        scanFrame()
+
+        const zxing = await loadZXingBrowser()
+        if (cancelled) return
+        controls = await new zxing.BrowserMultiFormatReader().decodeFromVideoDevice(null, video, (result) => {
+          if (result && !cancelled) {
+            onDetectedRef.current(result.getText())
+            controls?.stop()
+          }
+        })
       } catch {
-        if (!cancelled) setError('Nu am putut porni camera. Permite accesul la cameră și încearcă din nou.')
+        if (!cancelled) setError('Nu am putut porni camera sau scannerul. Permite accesul la cameră și încearcă din nou.')
       }
     }
 
@@ -342,6 +382,7 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
+      controls?.stop()
       stream?.getTracks().forEach((track) => track.stop())
     }
   }, [])
