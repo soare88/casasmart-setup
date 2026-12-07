@@ -334,6 +334,7 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
   const onDetectedRef = useRef(onDetected)
   onDetectedRef.current = onDetected
   const [error, setError] = useState('')
+  const [permissionRequested, setPermissionRequested] = useState(false)
 
   useEffect(() => {
     let stream: MediaStream | null = null
@@ -341,6 +342,8 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
     let cancelled = false
     let frame = 0
     let detecting = false
+
+    if (!permissionRequested) return
 
     async function startScanner() {
       if (!window.isSecureContext) {
@@ -413,9 +416,9 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
       controls?.stop()
       stream?.getTracks().forEach((track) => track.stop())
     }
-  }, [])
+  }, [permissionRequested])
 
-  return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>Îndreaptă camera spre cod.</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>{error ? 'Închide și verifică permisiunea' : 'Introdu codul manual'}</button></section></div>
+  return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>{permissionRequested ? 'Îndreaptă camera spre cod.' : 'Permiți accesul la cameră pentru a scana produsul?'}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div>{permissionRequested ? <><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>{error ? 'Închide și verifică permisiunea' : 'Introdu codul manual'}</button></> : <div className="modal-form"><p className="field-note">CasaSmart va folosi camera numai pentru citirea codului de bare. Browserul poate afișa separat confirmarea permisiunii.</p><button type="button" className="button button-primary" onClick={() => setPermissionRequested(true)}>Activează camera</button><button type="button" className="button button-outline scanner-close" onClick={onClose}>Nu acum</button></div>}</section></div>
 }
 
 function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget' })[view] }
