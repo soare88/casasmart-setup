@@ -39,7 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .from(inventoryItems)
     .where(and(eq(inventoryItems.id, id), eq(inventoryItems.householdId, membership.householdId)))
     .limit(1)
-  const match = item?.photo?.match(/^data:image\\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/)
+  const match = item?.photo?.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/)
   if (!match) return new Response('Not found', { status: 404 })
 
   return new Response(Buffer.from(match[1], 'base64'), {
