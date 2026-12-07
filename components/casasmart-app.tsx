@@ -1,14 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  ArrowRight, Bell, Boxes, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
+  ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
   House, Leaf, LogOut, Minus, Package, Plus, Search, ShoppingBasket, Sparkles,
   Trash2, UsersRound, Wallet, X,
 } from 'lucide-react'
 import {
-  addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite,
+  addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
@@ -38,6 +38,12 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [inviteLink, setInviteLink] = useState('')
+  const [barcode, setBarcode] = useState('')
+  const [productName, setProductName] = useState('')
+  const [productPhoto, setProductPhoto] = useState('')
+  const [photoMessage, setPhotoMessage] = useState('')
+  const [barcodeMessage, setBarcodeMessage] = useState('')
+  const [scannerOpen, setScannerOpen] = useState(false)
 
   const lowStock = useMemo(() => data.inventory.filter((item) => item.quantity <= item.minimum), [data.inventory])
   const estimatedTotal = data.shopping.filter((item) => !item.checked).reduce((sum, item) => sum + (item.estimatedPrice ?? 0) * item.quantity, 0)
@@ -68,6 +74,42 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
     }
   }
 
+  async function handleBarcodeDetected(value: string) {
+    const code = value.replace(/\\D/g, '').slice(0, 80)
+    setBarcode(code || value.slice(0, 80))
+    setScannerOpen(false)
+    setBarcodeMessage('Cod scanat. Caut produsul în catalog…')
+    if (!code) {
+      setBarcodeMessage('Cod scanat. Completează numele produsului.')
+      return
+    }
+    try {
+      const match = await lookupProductByBarcode(code)
+      if (match) {
+        setProductName(match.name)
+        setBarcodeMessage(match.brand ? `Produs găsit: ${match.name} · ${match.brand}` : `Produs găsit: ${match.name}`)
+      } else {
+        setBarcodeMessage('Codul a fost salvat. Nu am găsit produsul în catalog; poți completa numele.')
+      }
+    } catch {
+      setBarcodeMessage('Codul a fost salvat. Căutarea nu a reușit; completează numele manual.')
+    }
+  }
+
+  async function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    if (!file) return
+    setPhotoMessage('')
+    setProductPhoto('')
+    try {
+      const compressed = await compressProductPhoto(file)
+      setProductPhoto(compressed)
+      setPhotoMessage('Fotografia va fi păstrată împreună cu produsul.')
+    } catch (error) {
+      setPhotoMessage(error instanceof Error ? error.message : 'Nu am putut pregăti fotografia.')
+    }
+  }
+
   async function submitInventory(formData: FormData) {
     const payload = {
       name: String(formData.get('name') ?? ''),
@@ -75,9 +117,9 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
       quantity: Number(formData.get('quantity') ?? 1),
       minimum: Number(formData.get('minimum') ?? 1),
       unit: String(formData.get('unit') ?? 'buc'),
-      barcode: String(formData.get('barcode') ?? ''),
+      barcode: String(formData.get('barcode') ?? ''),\n      photo: String(formData.get('photo') ?? ''),
     }
-    if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adăugat în inventar.')) setModal(null)
+    if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adăugat în inventar.')) {\n      setModal(null)\n      setProductName('')\n      setBarcode('')\n      setProductPhoto('')\n      setBarcodeMessage('')\n      setPhotoMessage('')\n    }
   }
 
   async function submitShopping(formData: FormData) {
@@ -168,11 +210,135 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
         <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
       </nav>
 
-      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Ține evidența produselor pe care le ai acasă." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" /></label><div className="form-two"><label>Categorie<select name="category" defaultValue="Alimente">{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><input name="barcode" inputMode="numeric" placeholder="Introdu codul produsului" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
+      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => setProductName(event.target.value)} /></label><div className="form-two"><label>Categorie<select name="category" defaultValue="Alimente">{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
+      {scannerOpen && <BarcodeScannerDialog onDetected={handleBarcodeDetected} onClose={() => setScannerOpen(false)} />}
       {modal === 'shopping' && <Modal title="Adaugă pe listă" description="Notează ce ai nevoie pentru următoarea cumpărătură." onClose={() => setModal(null)}><form className="modal-form" action={submitShopping}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Lapte" /></label><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0.1" step="0.1" defaultValue="1" required /></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><label>Preț estimat <span className="optional">RON · opțional</span><input name="price" type="number" min="0" step="0.01" placeholder="0,00" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se adaugă…' : 'Adaugă pe listă'}</button></form></Modal>}
       {modal === 'invite' && <Modal title="Invită familia" description="Trimite acest link membrilor familiei. Este valabil 14 zile." onClose={() => setModal(null)}><div className="invite-content"><div className="invite-url">{inviteLink || 'Se pregătește linkul…'}</div><button className="button button-primary" type="button" onClick={copyInvite} disabled={!inviteLink}><Copy size={16} />Copiază linkul</button><p>Oricine are linkul se poate alătura gospodăriei tale. Distribuie-l doar cu persoane de încredere.</p></div></Modal>}
     </div>
   )
+}
+
+async function compressProductPhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Alege un fișier imagine.')
+  if (file.size > 15_000_000) throw new Error('Imaginea este prea mare. Alege o fotografie sub 15 MB.')
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const image = new Image()
+    const loaded = new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(new Error('Nu am putut deschide fotografia.'))
+    })
+    image.src = objectUrl
+    await loaded
+
+    for (const [maximum, quality] of [[960, 0.7], [800, 0.58], [640, 0.48]] as const) {
+      const scale = Math.min(1, maximum / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Nu am putut procesa fotografia.')
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Nu am putut comprima fotografia.')), 'image/jpeg', quality)
+      })
+      if (blob.size > 300_000) continue
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Nu am putut citi fotografia.'))
+        reader.onerror = () => reject(new Error('Nu am putut citi fotografia.'))
+        reader.readAsDataURL(blob)
+      })
+    }
+    throw new Error('Fotografia nu a putut fi micșorată suficient. Încearcă o poză mai simplă.')
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+type BarcodeDetectorResult = { rawValue: string }
+type BarcodeDetectorInstance = { detect(source: HTMLVideoElement): Promise<BarcodeDetectorResult[]> }
+type BarcodeDetectorConstructor = {
+  new(options?: { formats?: string[] }): BarcodeDetectorInstance
+  getSupportedFormats?: () => Promise<string[]>
+}
+
+function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const onDetectedRef = useRef(onDetected)
+  onDetectedRef.current = onDetected
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let stream: MediaStream | null = null
+    let cancelled = false
+    let frame = 0
+    let detecting = false
+
+    async function startScanner() {
+      const Detector = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
+      if (!Detector) {
+        setError('Scanarea automată nu este disponibilă în acest browser. Poți introduce codul manual.')
+        return
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setError('Camera nu este disponibilă. Verifică permisiunile browserului sau introdu codul manual.')
+        return
+      }
+      try {
+        const supported = Detector.getSupportedFormats
+          ? await Detector.getSupportedFormats()
+          : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
+        const formats = supported.filter((format) => ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'].includes(format))
+        if (!formats.length) {
+          setError('Browserul nu recunoaște formatul acestui cod. Îl poți introduce manual.')
+          return
+        }
+        const detector = new Detector({ formats })
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop())
+          return
+        }
+        const video = videoRef.current
+        if (!video) return
+        video.srcObject = stream
+        await video.play()
+
+        const scanFrame = async () => {
+          if (cancelled) return
+          if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            detecting = true
+            try {
+              const [result] = await detector.detect(video)
+              if (result?.rawValue) {
+                onDetectedRef.current(result.rawValue)
+                return
+              }
+            } catch {
+              // Keep scanning while the camera focuses.
+            } finally {
+              detecting = false
+            }
+          }
+          if (!cancelled) frame = requestAnimationFrame(scanFrame)
+        }
+        scanFrame()
+      } catch {
+        if (!cancelled) setError('Nu am putut porni camera. Permite accesul la cameră și încearcă din nou.')
+      }
+    }
+
+    void startScanner()
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+      stream?.getTracks().forEach((track) => track.stop())
+    }
+  }, [])
+
+  return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>Îndreaptă camera spre cod.</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>Introdu codul manual</button></section></div>
 }
 
 function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget' })[view] }
@@ -218,7 +384,7 @@ function InventoryView({ items, category, setCategory, query, setQuery, onAdd, o
 function InventoryRow({ item, compact = false, onConsume, onDelete }: { item: InventoryItem; compact?: boolean; onConsume?: () => void; onDelete?: () => void }) {
   const low = item.quantity <= item.minimum
   const Icon = categoryIcons[item.category] ?? Package
-  return <div className={`inventory-row${compact ? ' compact-row' : ''}`}><span className={`product-icon${low ? ' product-icon-low' : ''}`}><Icon size={18} /></span><span className="product-info"><strong>{item.name}</strong><small>{item.category} <span>·</span> prag minim {item.minimum} {item.unit}</small></span><span className="quantity-cell"><strong className={low ? 'quantity-low' : ''}>{item.quantity} <small>{item.unit}</small></strong><span className={`stock-label${low ? ' stock-label-low' : ''}`}>{low ? 'Stoc redus' : 'În stoc'}</span></span>{onConsume && <button className="icon-button row-action" type="button" onClick={onConsume} aria-label={`Scade o unitate din ${item.name}`} title="Consumă o unitate"><Minus size={15} /></button>}{onDelete && <button className="icon-button row-action delete-action" type="button" onClick={onDelete} aria-label={`Șterge ${item.name}`} title="Șterge produsul"><Trash2 size={15} /></button>}</div>
+  return <div className={`inventory-row${compact ? ' compact-row' : ''}`}><span className={`product-icon${low ? ' product-icon-low' : ''}`}>{item.hasPhoto ? <img className="product-photo-thumb" src={`/api/inventory/${encodeURIComponent(item.id)}/photo?v=${item.updatedAt.getTime()}`} alt="" loading="lazy" /> : <Icon size={18} />}</span><span className="product-info"><strong>{item.name}</strong><small>{item.category} <span>·</span> prag minim {item.minimum} {item.unit}{item.barcode ? <span> · cod {item.barcode}</span> : null}</small></span><span className="quantity-cell"><strong className={low ? 'quantity-low' : ''}>{item.quantity} <small>{item.unit}</small></strong><span className={`stock-label${low ? ' stock-label-low' : ''}`}>{low ? 'Stoc redus' : 'În stoc'}</span></span>{onConsume && <button className="icon-button row-action" type="button" onClick={onConsume} aria-label={`Scade o unitate din ${item.name}`} title="Consumă o unitate"><Minus size={15} /></button>}{onDelete && <button className="icon-button row-action delete-action" type="button" onClick={onDelete} aria-label={`Șterge ${item.name}`} title="Șterge produsul"><Trash2 size={15} /></button>}</div>
 }
 
 function ShoppingView({ items, onAdd, onToggle, onDelete, total }: { items: ShoppingItem[]; onAdd: () => void; onToggle: (id: string) => void; onDelete: (id: string) => void; total: number }) {
