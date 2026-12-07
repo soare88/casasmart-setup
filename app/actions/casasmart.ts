@@ -1,11 +1,12 @@
 'use server'
 
-import { and, asc, desc, eq, gt } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { householdInvites, householdMembers, households, inventoryItems, shoppingItems, user as users } from '@/lib/db/schema'
 
 async function getUser() {
@@ -28,6 +29,7 @@ async function getUser() {
 }
 
 async function getHouseholdId(userId: string, displayName: string) {
+  await ensureInventoryPhotoColumn()
   const [membership] = await db
     .select({ householdId: householdMembers.householdId })
     .from(householdMembers)
@@ -54,7 +56,13 @@ export async function getDashboardData() {
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
   const [inventory, shopping, members] = await Promise.all([
-    db.select().from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
+    db.select({
+      id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
+      name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
+      unit: inventoryItems.unit, minimum: inventoryItems.minimum, barcode: inventoryItems.barcode,
+      hasPhoto: sql<boolean>`${inventoryItems.photo} IS NOT NULL`,
+      updatedAt: inventoryItems.updatedAt, createdAt: inventoryItems.createdAt,
+    }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
     db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
   ])
@@ -67,10 +75,14 @@ export async function getDashboardData() {
   }
 }
 
-export async function addInventoryItem(input: { name: string; category: string; quantity: number; unit: string; minimum: number; barcode?: string }) {
+export async function addInventoryItem(input: { name: string; category: string; quantity: number; unit: string; minimum: number; barcode?: string; photo?: string }) {
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   const name = cleanName(input.name)
+  const photo = String(input.photo ?? '')
+  if (photo && (!photo.startsWith('data:image/jpeg;base64,') || photo.length > 420_000)) {
+    throw new Error('Fotografia este prea mare. Încearcă din nou cu o imagine mai mică.')
+  }
   const quantity = Number(input.quantity)
   const minimum = Number(input.minimum)
   if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(minimum) || minimum < 0) throw new Error('Cantitatea sau pragul minim nu este valid.')
@@ -79,10 +91,27 @@ export async function addInventoryItem(input: { name: string; category: string; 
     id: randomUUID(), householdId, userId: user.id, name,
     category: String(input.category || 'Altele').slice(0, 40),
     quantity: String(quantity), unit: String(input.unit || 'buc').slice(0, 16),
-    minimum: String(minimum), barcode: input.barcode?.trim().slice(0, 80) || null,
+    minimum: String(minimum), barcode: input.barcode?.trim().slice(0, 80) || null, photo: photo || null,
   })
   if (quantity <= minimum) await addShoppingIfMissing(householdId, user.id, name, input.unit || 'buc')
   revalidatePath('/')
+}
+
+
+export async function lookupProductByBarcode(value: string) {
+  const barcode = String(value ?? '').replace(/\D/g, '').slice(0, 80)
+  if (!barcode) return null
+  const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_ro,brands,quantity`, {
+    headers: { 'User-Agent': 'CasaSmart/1.0 (https://casasmart-setup.vercel.app)' },
+    signal: AbortSignal.timeout(5000),
+    cache: 'no-store',
+  })
+  if (!response.ok) return null
+  const result = await response.json() as { status?: number; product?: { product_name_ro?: string; product_name?: string; brands?: string; quantity?: string } }
+  if (result.status !== 1 || !result.product) return null
+  const product = result.product
+  const name = product.product_name_ro?.trim() || product.product_name?.trim() || ''
+  return name ? { name, brand: product.brands?.trim() || '', quantity: product.quantity?.trim() || '' } : null
 }
 
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {

@@ -80,6 +80,7 @@ export const inventoryItems = pgTable('inventory_item', {
   unit: text('unit').notNull().default('buc'),
   minimum: numeric('minimum', { precision: 12, scale: 2 }).notNull().default('1'),
   barcode: text('barcode'),
+  photo: text('photo'),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
