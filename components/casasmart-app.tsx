@@ -75,7 +75,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
   }
 
   async function handleBarcodeDetected(value: string) {
-    const code = value.replace(/\\D/g, '').slice(0, 80)
+    const code = value.replace(/\D/g, '').slice(0, 80)
     setBarcode(code || value.slice(0, 80))
     setScannerOpen(false)
     setBarcodeMessage('Cod scanat. Caut produsul în catalog…')
@@ -117,9 +117,17 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
       quantity: Number(formData.get('quantity') ?? 1),
       minimum: Number(formData.get('minimum') ?? 1),
       unit: String(formData.get('unit') ?? 'buc'),
-      barcode: String(formData.get('barcode') ?? ''),\n      photo: String(formData.get('photo') ?? ''),
+      barcode: String(formData.get('barcode') ?? ''),
+      photo: String(formData.get('photo') ?? ''),
     }
-    if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adăugat în inventar.')) {\n      setModal(null)\n      setProductName('')\n      setBarcode('')\n      setProductPhoto('')\n      setBarcodeMessage('')\n      setPhotoMessage('')\n    }
+    if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adăugat în inventar.')) {
+      setModal(null)
+      setProductName('')
+      setBarcode('')
+      setProductPhoto('')
+      setBarcodeMessage('')
+      setPhotoMessage('')
+    }
   }
 
   async function submitShopping(formData: FormData) {
