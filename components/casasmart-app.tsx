@@ -343,8 +343,12 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
     let detecting = false
 
     async function startScanner() {
+      if (!window.isSecureContext) {
+        setError('Camera funcționează doar pe HTTPS. Deschide CasaSmart la adresa HTTPS.')
+        return
+      }
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError('Camera nu este disponibilă. Verifică permisiunile browserului sau introdu codul manual.')
+        setError('Acest browser nu oferă acces la cameră. Deschide CasaSmart într-un browser actual sau introdu codul manual.')
         return
       }
       const video = videoRef.current
@@ -397,8 +401,8 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
             controls?.stop()
           }
         })
-      } catch {
-        if (!cancelled) setError('Nu am putut porni camera sau scannerul. Permite accesul la cameră și încearcă din nou.')
+      } catch (error) {
+        if (!cancelled) setError(cameraPermissionMessage(error))
       }
     }
 
