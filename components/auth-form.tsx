@@ -49,7 +49,7 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
           {error && <p role="alert" className="form-error">{error}</p>}
           <button className="button button-primary auth-submit" type="submit" disabled={loading}>{loading ? 'Se procesează…' : isSignUp ? 'Creează contul' : 'Intră în cont'}</button>
         </form>
-        <p className="auth-switch">{isSignUp ? 'Ai deja un cont?' : 'Nu ai încă un cont?'} <Link href={`${isSignUp ? '/sign-in' : '/sign-up'}${redirectTo.startsWith('/join/') ? `?next=${encodeURIComponent(redirectTo)}` : ''}`}>{isSignUp ? 'Autentifică-te' : 'Creează unul'}</Link></p>
+        <p className="auth-switch">{isSignUp ? 'Ai deja un cont?' : 'Nu ai încă un cont?'} <Link href={`${isSignUp ? '/sign-in' : '/sign-up'}${redirectTo !== '/' ? `?next=${encodeURIComponent(redirectTo)}` : ''}`}>{isSignUp ? 'Autentifică-te' : 'Creează unul'}</Link></p>
         <p className="auth-footnote">Datele gospodăriei tale sunt private și accesibile doar membrilor invitați.</p>
       </section>
     </main>

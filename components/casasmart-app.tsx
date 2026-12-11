@@ -5,18 +5,20 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
   House, Leaf, LogOut, Minus, Package, Plus, Search, ShoppingBasket, Sparkles,
-  Trash2, UsersRound, Wallet, X, Share2,
+  Trash2, UsersRound, Wallet, X, Share2, FileText,
 } from 'lucide-react'
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
 type ShoppingItem = DashboardData['shopping'][number]
-type View = 'overview' | 'inventory' | 'shopping' | 'budget'
+type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'utilities'
+type UtilityBill = Awaited<ReturnType<typeof getUtilityBills>>[number]
 
 const categories = ['Toate', 'Alimente', 'Curățenie', 'Igienă', 'Bucătărie', 'Casă', 'Altele']
 const categoryIcons: Record<string, typeof Package> = {
@@ -28,10 +30,10 @@ const categoryIcons: Record<string, typeof Package> = {
 }
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
 
-export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
+export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [] }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[] }) {
   const router = useRouter()
   const [data, setData] = useState(initialData)
-  const [view, setView] = useState<View>('overview')
+  const [view, setView] = useState<View>(initialView)
   const [category, setCategory] = useState('Toate')
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState<'inventory' | 'shopping' | 'invite' | null>(null)
@@ -211,6 +213,8 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
           <NavButton icon={Boxes} label="Inventar" count={data.inventory.length} active={view === 'inventory'} onClick={() => setView('inventory')} />
           <NavButton icon={ShoppingBasket} label="Cumpărături" count={openShopping.length} active={view === 'shopping'} onClick={() => setView('shopping')} />
           <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
+        <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
+          <NavButton icon={FileText} label="Utilități" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
         </nav>
         <div className="sidebar-bottom">
           <div className="family-card"><span className="family-card-icon"><UsersRound size={18} /></span><strong>Casa e mai simplă împreună</strong><p>Invită-i pe cei dragi să țină casa în ordine.</p><button className="family-link" type="button" onClick={handleInvite} disabled={busy}>Invită un membru <ArrowRight size={14} /></button></div>
@@ -231,6 +235,7 @@ export function CasaSmartApp({ initialData }: { initialData: DashboardData }) {
           {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} query={query} setQuery={setQuery} onAdd={() => setModal('inventory')} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} />}
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
           {view === 'budget' && <BudgetView items={data.shopping} total={estimatedTotal} />}
+          {view === 'utilities' && <UtilitiesView initialBills={initialUtilityBills} />}
         </div>
       </main>
 
@@ -437,7 +442,87 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
   return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>{permissionRequested ? 'Îndreaptă camera spre cod.' : 'Permiți accesul la cameră pentru a scana produsul?'}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div>{permissionRequested ? <><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>{error ? 'Închide și verifică permisiunea' : 'Introdu codul manual'}</button></> : <div className="modal-form"><p className="field-note">CasaSmart va folosi camera numai pentru citirea codului de bare. Browserul poate afișa separat confirmarea permisiunii.</p><button type="button" className="button button-primary" onClick={() => setPermissionRequested(true)}>Activează camera</button><button type="button" className="button button-outline scanner-close" onClick={onClose}>Nu acum</button></div>}</section></div>
 }
 
-function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget' })[view] }
+function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
+  const [bills, setBills] = useState(initialBills)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const unpaid = bills.filter((bill) => !bill.paid)
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+  const overdue = unpaid.filter((bill) => bill.dueDate < today)
+  const totalDue = unpaid.reduce((sum, bill) => sum + bill.amount, 0)
+  const serviceLabels: Record<string, string> = {
+    electricity: 'Electricitate', gas: 'Gaze', water: 'Apă', internet: 'Internet',
+    mobile: 'Telefonie mobilă', other: 'Altă utilitate',
+  }
+
+  async function runBillAction(action: () => Promise<unknown>, successText: string) {
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      await action()
+      setBills(await getUtilityBills())
+      setMessage(successText)
+      return true
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Nu am putut actualiza facturile.')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitBill(formData: FormData) {
+    const saved = await runBillAction(() => addUtilityBill({
+      provider: String(formData.get('provider') ?? ''),
+      serviceType: String(formData.get('serviceType') ?? ''),
+      amount: Number(formData.get('amount')),
+      dueDate: String(formData.get('dueDate') ?? ''),
+      billingPeriod: String(formData.get('billingPeriod') ?? ''),
+    }), 'Factura a fost adăugată.')
+    if (saved) (document.querySelector('.utility-form') as HTMLFormElement | null)?.reset()
+  }
+
+  function displayDate(value: string) {
+    return new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00`))
+  }
+
+  return <section className="content-section">
+    <div className="section-heading"><div><p className="eyebrow">FACTURILE GOSPODĂRIEI</p><h1>Utilități</h1><p className="welcome-subtitle">Ține evidența facturilor și a scadențelor într-un singur loc.</p></div></div>
+    {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
+    {error && <div className="toast-message" role="alert"><span>{error}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setError('')}><X size={15} /></button></div>}
+    <div className="utility-summary">
+      <div className="summary-card"><span className="summary-label">DE PLATĂ</span><strong>{money.format(totalDue)}</strong><small>{unpaid.length} facturi neachitate</small></div>
+      <div className="summary-card"><span className="summary-label">SCADENTE</span><strong>{overdue.length}</strong><small>facturi cu termen depășit</small></div>
+      <div className="summary-card"><span className="summary-label">ÎNREGISTRATE</span><strong>{bills.length}</strong><small>facturi în gospodărie</small></div>
+    </div>
+    <div className="utilities-grid">
+      <section className="panel utility-card">
+        <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
+        {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
+          const isOverdue = !bill.paid && bill.dueDate < today
+          return <article className="utility-bill" key={bill.id}>
+            <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{money.format(bill.amount)}</strong></div>
+            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button><button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
+          </article>
+        })}</div>}
+      </section>
+      <section className="panel utility-card">
+        <div className="panel-heading"><div><span className="panel-kicker">FACTURĂ NOUĂ</span><h2>Adaugă o factură</h2></div></div>
+        <form className="utility-form modal-form" action={submitBill}>
+          <label>Furnizor<input name="provider" required maxLength={100} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
+          <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue="electricity"><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required placeholder="ex. 185,50" /></label></div>
+          <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" required /></label><label>Data scadenței<input name="dueDate" type="date" required /></label></div>
+          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Adaugă factura'}</button>
+        </form>
+        <div className="utility-payment-note"><strong>Plata online</strong><p>CasaSmart ține acum evidența facturilor. Plata prin Pago va putea fi activată după primirea SDK-ului și a accesului de partener. Pentru siguranță, nu introduci și nu salvezi aici date de card.</p></div>
+      </section>
+    </div>
+  </section>
+}
+
+function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget', utilities: 'Utilități' })[view] }
 
 function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof House; label: string; active: boolean; onClick: () => void; count?: number }) {
   return <button className={`nav-item${active ? ' is-active' : ''}`} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={active ? 2.2 : 1.8} /><span>{label}</span>{typeof count === 'number' && count > 0 && <span className="nav-count">{count}</span>}</button>

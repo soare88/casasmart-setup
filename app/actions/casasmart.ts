@@ -7,7 +7,14 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
-import { householdInvites, householdMembers, households, inventoryItems, shoppingItems, user as users } from '@/lib/db/schema'
+import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
+import { householdInvites, householdMembers, households, inventoryItems, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
+
+async function getAuthenticatedUserForUtilities() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) throw new Error('Autentifică-te pentru a accesa secțiunea Utilități.')
+  return session.user
+}
 
 async function getUser() {
   if (process.env.CASASMART_PUBLIC_ACCESS === 'true') {
@@ -51,8 +58,7 @@ function cleanName(value: string) {
   return name
 }
 
-export async function getDashboardData() {
-  const user = await getUser()
+async function loadDashboardDataForUser(user: { id: string; name: string; email: string }) {
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
   const [inventory, shopping, members] = await Promise.all([
@@ -74,6 +80,80 @@ export async function getDashboardData() {
     shopping: shopping.map((item) => ({ ...item, quantity: Number(item.quantity), estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice) })),
   }
 }
+
+export async function getDashboardData() {
+  return loadDashboardDataForUser(await getUser())
+}
+
+export async function getAuthenticatedDashboardData() {
+  return loadDashboardDataForUser(await getAuthenticatedUserForUtilities())
+}
+
+export async function getUtilityBills() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  const bills = await db.select().from(utilityBills)
+    .where(eq(utilityBills.householdId, householdId))
+    .orderBy(asc(utilityBills.dueDate), desc(utilityBills.createdAt))
+  return bills.map((bill) => ({
+    id: bill.id,
+    provider: bill.provider,
+    serviceType: bill.serviceType,
+    amount: Number(bill.amount),
+    currency: bill.currency,
+    dueDate: bill.dueDate,
+    billingPeriod: bill.billingPeriod,
+    paid: bill.paid,
+    paidAt: bill.paidAt?.toISOString() ?? null,
+    createdAt: bill.createdAt.toISOString(),
+  }))
+}
+
+export async function addUtilityBill(input: { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string }) {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+
+  const provider = String(input.provider ?? '').trim().slice(0, 100)
+  const serviceType = String(input.serviceType ?? '')
+  const allowedServices = ['electricity', 'gas', 'water', 'internet', 'mobile', 'other']
+  const amount = Number(input.amount)
+  const dueDate = String(input.dueDate ?? '')
+  const billingPeriod = String(input.billingPeriod ?? '')
+  if (!provider) throw new Error('Introdu numele furnizorului.')
+  if (!allowedServices.includes(serviceType)) throw new Error('Alege un tip valid de utilitate.')
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Introdu o sumă validă în lei.')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(`${dueDate}T12:00:00Z`))) throw new Error('Introdu data scadenței.')
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
+
+  await db.insert(utilityBills).values({
+    id: randomUUID(), householdId, userId: user.id, provider, serviceType,
+    amount: amount.toFixed(2), currency: 'RON', dueDate, billingPeriod,
+  })
+  revalidatePath('/utilities')
+}
+
+export async function markUtilityBillPaid(id: string, paid: boolean) {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  await db.update(utilityBills).set({
+    paid,
+    paidAt: paid ? new Date() : null,
+    updatedAt: new Date(),
+  }).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  revalidatePath('/utilities')
+}
+
+export async function deleteUtilityBill(id: string) {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  await db.delete(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  revalidatePath('/utilities')
+}
+
 
 export async function addInventoryItem(input: { name: string; category: string; quantity: number; unit: string; minimum: number; barcode?: string; photo?: string }) {
   const user = await getUser()
