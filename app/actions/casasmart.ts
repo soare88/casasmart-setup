@@ -124,8 +124,8 @@ export async function addUtilityBill(input: { provider: string; serviceType: str
   if (!provider) throw new Error('Introdu numele furnizorului.')
   if (!allowedServices.includes(serviceType)) throw new Error('Alege un tip valid de utilitate.')
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Introdu o sumă validă în lei.')
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(`${dueDate}T12:00:00Z`))) throw new Error('Introdu data scadenței.')
-  if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(`${dueDate}T12:00:00Z`))) throw new Error('Introdu data scadenței.')
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
 
   await db.insert(utilityBills).values({
     id: randomUUID(), householdId, userId: user.id, provider, serviceType,
