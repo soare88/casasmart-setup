@@ -8,7 +8,7 @@ CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca man
 
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
 
-Pagina oficială descrie un API B2B de încasare a facturilor pentru aplicații, site-uri și platforme digitale, cu peste 30 de furnizori de utilități în România. Documentația API este furnizată după stabilirea parteneriatului și semnarea documentelor. Acest model pare potrivit pentru un frontend Next.js/PWA, dar compatibilitatea tehnică și comercială, fluxul de onboarding al utilizatorului și acoperirea furnizorilor trebuie confirmate în scris înainte de integrare.
+Pagina oficială descrie un API B2B de încasare a facturilor pentru aplicații, site-uri și platforme digitale, cu peste 30 de furnizori de utilități în România. Documentația API este furnizată după stabilirea parteneriatului și semnarea documentelor. Acest model pare potrivit pentru un frontend Next.js/PWA, dar compatibilitatea tehnică și comercială, fluxul de onboarding al utilizatorului și acoperirea furnizorilor trebuie confirmate înainte de integrare.
 
 Sursă: https://myb.expert/ro/api-services/romania-utility-bill-payment-api
 
@@ -18,30 +18,36 @@ Pagina publică Pago descrie o integrare white-label cu peste 400 de furnizori d
 
 Sursă: https://www.pago.ro/en/b2b
 
-### SmartPay: inițiere A2A, nu catalog de furnizori
+### SmartPay: componentă A2A pentru checkout, nu catalog de facturi
 
-SmartPay publică documentație API pentru plăți account-to-account (A2A), inclusiv pentru facturi și utilități. Este o componentă posibilă pentru inițierea unei plăți bancare, dar nu înlocuiește un serviciu de identificare/validare a furnizorului și a facturii. Înainte de folosire trebuie confirmate onboardingul B2B, acreditările și cerințele de certificare.
+SmartPay publică o API de inițiere a plăților account-to-account. API-ul de plată simplă primește beneficiar, IBAN-ul creditorului, suma, detaliile plății și URL-ul de întoarcere, apoi întoarce o adresă web de checkout către care aplicația redirecționează utilizatorul. Acest flux poate evita colectarea datelor de card de CasaSmart.
 
-Sursă: https://docs.pay.smartfintech.eu/
+SmartPay nu identifică singur furnizorul și factura de utilitate: datele exacte ale beneficiarului și facturii trebuie obținute dintr-un serviciu de facturi autorizat sau din factura verificată de utilizator. Documentația publică afișează un API de verificare a statusului pentru plăți în lot; documentația vizibilă nu stabilește suficient fluxul de confirmare finală pentru o plată simplă de factură. Nu trebuie marcată o factură ca plătită până nu există confirmarea finală specificată pentru partener.
 
-CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori SDK. Prima evaluare tehnică ar trebui să compare accesul la facturieri și suportul web/PWA al myb.expert cu acoperirea și SDK-ul Pago. SmartPay poate fi evaluat separat doar dacă este nevoie de un flux A2A complementar.
+Integrarea SmartPay cere onboarding de partener, KYC, contract, certificat X.509 client și un client_id asociat certificatului. Pentru sandbox sunt enumerate NDA și certificat de test separat. API-urile folosesc mTLS, iar tokenurile sunt asociate identificatorului de plată. Aceste cerințe exclud o integrare sigură doar cu o cheie API publică și trebuie implementate server-side.
+
+Sursa: https://docs.pay.smartfintech.eu/
+
+CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori SDK. Prima evaluare tehnică trebuie să clarifice dacă un singur partener de facturi poate și încasa plata prin redirect web sau dacă e nevoie de un API de facturi împreună cu un furnizor A2A separat. Compatibilitatea web/PWA, acoperirea furnizorilor, confirmarea plății simple și condițiile contractuale sunt criterii obligatorii de go/no-go.
 
 ## Cerințe înainte de lansarea plăților reale
 
 - Utilizatorul trebuie să fie autentificat în secțiunea Utilități.
-- Fiecare factură și acțiune trebuie limitată la gospodăria utilizatorului autentificat.
-- Secretele partenerului rămân exclusiv în variabile de mediu server-side.
+- Fiecare factură, tranzacție și acțiune trebuie limitată la gospodăria utilizatorului autentificat.
+- Certificatele, cheile private, client_id și tokenurile rămân exclusiv server-side; nu se trimit către browser și nu se scriu în loguri.
 - CasaSmart nu colectează și nu stochează numărul cardului sau CVV-ul.
-- Suma și furnizorul plății se citesc din factura stocată, nu se acceptă din nou ca valori neverificate din browser.
-- O factură este marcată ca plătită online doar după confirmarea autentică a furnizorului. Callback-urile trebuie verificate și procesate idempotent.
-- Până la conectarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
+- Suma și beneficiarul plății se citesc din factura stocată sau din răspunsul verificat al agregatorului, nu se acceptă din nou ca valori neverificate din browser.
+- Se validează gazda redirectului returnat de partener; nu se folosește un URL furnizat direct de browser.
+- Plata are o stare separată de factura manual marcată achitată. Se salvează referința tranzacției, suma, moneda, starea, marcajul temporal și cheile de idempotency necesare, fără date de card.
+- O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
+- Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
 
 ## Pașii tehnici după obținerea accesului de partener
 
-1. Confirmă în scris suportul web/PWA, lista furnizorilor români, fluxul de autentificare și găzduirea checkout-ului.
-2. Obține documentația, cheile sandbox și specificația callback/webhook.
-3. Adaugă un adapter server-side pentru inițierea plății folosind ID-ul facturii.
-4. Adaugă endpointul webhook cu verificarea semnăturii, protecție la replay și idempotency key.
-5. Înregistrează referința tranzacției, starea, suma confirmată și orele de inițiere/confirmare, fără date de card.
-6. Leagă plata confirmată de factura exactă și gospodăria ei.
-7. Testează anularea, expirarea, răspunsurile întârziate, plata dublă și rambursarea în sandbox înainte de activarea producției.
+1. Confirmă în scris suportul web/PWA, lista furnizorilor români, fluxul utilizatorului, redirectul de checkout și fluxul de confirmare a unei plăți simple.
+2. Obține contractul, documentația, cheile sandbox, certificatele mTLS și regulile pentru status/callback/webhook.
+3. Adaugă un adapter server-side pentru inițierea plății folosind exclusiv ID-ul facturii autentificate.
+4. Adaugă endpointul de status/callback conform specificației reale, cu verificarea autenticității, protecție la replay și procesare idempotentă.
+5. Leagă plata confirmată de factura exactă și gospodăria ei, într-o tranzacție de bază de date.
+6. Testează anularea, expirarea, răspunsurile întârziate, plata dublă și rambursarea în sandbox înainte de activarea producției.
+7. Activează plata în producție numai după verificarea contractuală, de securitate și operațională a întregului flux.
