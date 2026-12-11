@@ -52,6 +52,16 @@ async function getHouseholdId(userId: string, displayName: string) {
   return id
 }
 
+function isValidDateOnly(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
+function isUtilityBillId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+}
+
 function cleanName(value: string) {
   const name = String(value ?? '').trim().slice(0, 100)
   if (!name) throw new Error('Introdu un nume pentru produs.')
@@ -124,7 +134,7 @@ export async function addUtilityBill(input: { provider: string; serviceType: str
   if (!provider) throw new Error('Introdu numele furnizorului.')
   if (!allowedServices.includes(serviceType)) throw new Error('Alege un tip valid de utilitate.')
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Introdu o sumă validă în lei.')
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(`${dueDate}T12:00:00Z`))) throw new Error('Introdu data scadenței.')
+  if (!isValidDateOnly(dueDate)) throw new Error('Introdu o dată reală pentru scadență.')
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
 
   await db.insert(utilityBills).values({
@@ -135,6 +145,8 @@ export async function addUtilityBill(input: { provider: string; serviceType: str
 }
 
 export async function markUtilityBillPaid(id: string, paid: boolean) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
+  if (typeof paid !== 'boolean') throw new Error('Starea plății nu este validă.')
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureUtilityBillsTable()
@@ -147,6 +159,7 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
 }
 
 export async function deleteUtilityBill(id: string) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureUtilityBillsTable()
