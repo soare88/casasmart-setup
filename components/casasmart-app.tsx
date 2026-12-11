@@ -213,7 +213,6 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           <NavButton icon={Boxes} label="Inventar" count={data.inventory.length} active={view === 'inventory'} onClick={() => setView('inventory')} />
           <NavButton icon={ShoppingBasket} label="Cumpărături" count={openShopping.length} active={view === 'shopping'} onClick={() => setView('shopping')} />
           <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
-        <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
           <NavButton icon={FileText} label="Utilități" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
         </nav>
         <div className="sidebar-bottom">
