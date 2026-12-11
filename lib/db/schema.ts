@@ -96,3 +96,20 @@ export const shoppingItems = pgTable('shopping_item', {
   checked: boolean('checked').notNull().default(false),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
+
+
+export const utilityBills = pgTable('utility_bill', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  userId: text('userId').notNull(),
+  provider: text('provider').notNull(),
+  serviceType: text('serviceType').notNull(),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  currency: text('currency').notNull().default('RON'),
+  dueDate: text('dueDate').notNull(),
+  billingPeriod: text('billingPeriod').notNull(),
+  paid: boolean('paid').notNull().default(false),
+  paidAt: timestamp('paidAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
