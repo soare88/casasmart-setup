@@ -2,7 +2,7 @@
 
 ## Starea curentă
 
-CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Nu inițiază și nu confirmă plăți online. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
+CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Nu inițiază și nu confirmă plăți online. Facturile sunt accesibile doar cu o sesiune Better Auth sau cu linkul privat al familiei; celelalte zone rămân publice.
 
 ## Opțiuni de parteneriat cercetate
 
@@ -32,7 +32,7 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 
 ## Cerințe înainte de lansarea plăților reale
 
-- Utilizatorul trebuie să fie autentificat în secțiunea Utilități.
+- Utilizatorul trebuie să aibă o sesiune Better Auth validă sau cookie-ul obținut din linkul privat; facturile nu sunt servite anonim.
 - Fiecare factură, tranzacție și acțiune trebuie limitată la gospodăria utilizatorului autentificat.
 - Certificatele, cheile private, client_id și tokenurile rămân exclusiv server-side; nu se trimit către browser și nu se scriu în loguri.
 - CasaSmart nu colectează și nu stochează numărul cardului sau CVV-ul.
@@ -71,7 +71,7 @@ Certificatele, cheile private, identificatorii de client și tokenurile vor fi c
 Rutele propuse, care nu sunt încă implementate:
 - `POST /api/utilities/payments/checkout`: primește ID-ul facturii, verifică sesiunea și gospodăria, citește suma din PostgreSQL și cere checkoutul furnizorului folosind cheia de idempotency.
 - `POST /api/utilities/payments/callback`: verifică autenticitatea notificării strict după specificația partenerului, apoi actualizează tranzacția și factura în aceeași tranzacție PostgreSQL. Un redirect al browserului nu este confirmare de plată.
-- `GET /api/utilities/payments/[id]`: întoarce utilizatorului autentificat doar statusul tranzacției sale; la nevoie, confirmarea se recitește server-side de la furnizor.
+- `GET /api/utilities/payments/[id]`: întoarce utilizatorului autorizat prin sesiune sau link privat doar statusul tranzacției gospodăriei sale; la nevoie, confirmarea se recitește server-side de la furnizor.
 
 Regiunea Function trebuie aleasă după verificarea regiunii PostgreSQL, pentru a limita latența. Protocolul de semnare, câmpurile, algoritmul anti-replay, tranzițiile de status și confirmarea finală se implementează numai după primirea specificațiilor furnizorului; valorile de mai sus nu pretind că descriu un API deja disponibil.
 
