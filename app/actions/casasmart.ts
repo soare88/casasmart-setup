@@ -1,6 +1,6 @@
 'use server'
 
-import { and, asc, desc, eq, gt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, ilike, or, sql } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -8,7 +8,8 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
-import { householdInvites, householdMembers, households, inventoryItems, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
+import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
+import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -191,9 +192,48 @@ export async function addInventoryItem(input: { name: string; category: string; 
 }
 
 
+function productCatalogResult(item: typeof productCatalog.$inferSelect) {
+  return {
+    name: item.name,
+    brand: item.brand,
+    quantity: item.quantity,
+    categories: item.categories,
+    productType: item.productType,
+    category: item.category,
+    imageUrl: item.imageUrl,
+    productUrl: item.productUrl,
+  }
+}
+
 export async function lookupProductByBarcode(value: string) {
-  const barcode = String(value ?? '').replace(/\D/g, '').slice(0, 80)
+  const barcode = String(value ?? '').replace(/\\D/g, '').slice(0, 80)
   if (!barcode) return null
+
+  await ensureProductCatalogTable()
+  const [cached] = await db.select().from(productCatalog).where(eq(productCatalog.barcode, barcode)).limit(1)
+  if (cached) return productCatalogResult(cached)
+
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const [householdItem] = await db.select({
+    name: inventoryItems.name,
+    category: inventoryItems.category,
+  }).from(inventoryItems).where(and(
+    eq(inventoryItems.householdId, householdId),
+    eq(inventoryItems.barcode, barcode),
+  )).limit(1)
+  if (householdItem) {
+    return {
+      name: householdItem.name,
+      brand: '',
+      quantity: '',
+      categories: householdItem.category,
+      productType: 'Produs',
+      category: householdItem.category,
+      imageUrl: '',
+      productUrl: '',
+    }
+  }
 
   const params = new URLSearchParams({
     product_type: 'all',
@@ -235,17 +275,72 @@ export async function lookupProductByBarcode(value: string) {
     ? product.categories_tags.map((tag) => typeof tag === 'string' ? tag.replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ') : tag.lc_name || tag.name || '').filter(Boolean).slice(0, 3).join(', ')
     : ''
   const categories = catalogCategory || product.categories?.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 3).join(', ') || ''
-
-  return {
-    name,
-    brand: product.brands?.trim() || '',
-    quantity: product.quantity?.trim() || '',
-    categories,
+  const productDetails = {
+    name: name.slice(0, 200),
+    brand: product.brands?.trim().slice(0, 200) || '',
+    quantity: product.quantity?.trim().slice(0, 100) || '',
+    categories: categories.slice(0, 500),
     productType: productType === 'food' ? 'Aliment' : productType === 'beauty' ? 'Produs de igienă sau cosmetic' : productType === 'petfood' ? 'Hrană pentru animale' : 'Produs',
     category,
-    imageUrl: product.image_front_url?.trim() || '',
-    productUrl: product.url?.trim() || '',
+    imageUrl: product.image_front_url?.trim().slice(0, 500) || '',
+    productUrl: product.url?.trim().slice(0, 500) || '',
   }
+
+  await db.insert(productCatalog).values({
+    barcode,
+    ...productDetails,
+    source: 'open-food-facts',
+  }).onConflictDoUpdate({
+    target: productCatalog.barcode,
+    set: { ...productDetails, source: 'open-food-facts', updatedAt: new Date() },
+  })
+
+  return productDetails
+}
+
+export async function searchProductsByName(value: string) {
+  const query = String(value ?? '').trim().replace(/\\s+/g, ' ').slice(0, 80)
+  if (query.length < 3) return []
+
+  await ensureProductCatalogTable()
+  const pattern = `%${query.replace(/[\\\\%_]/g, '\\\\$&')}%`
+  const catalogMatches = await db.select().from(productCatalog)
+    .where(or(ilike(productCatalog.name, pattern), ilike(productCatalog.brand, pattern)))
+    .orderBy(desc(productCatalog.updatedAt))
+    .limit(8)
+
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const inventoryMatches = await db.select({
+    barcode: inventoryItems.barcode,
+    name: inventoryItems.name,
+    brand: sql<string>``,
+    quantity: sql<string>``,
+    categories: inventoryItems.category,
+    productType: sql<string>`'Produs'`,
+    category: inventoryItems.category,
+    imageUrl: sql<string>``,
+    productUrl: sql<string>``,
+  }).from(inventoryItems).where(and(
+    eq(inventoryItems.householdId, householdId),
+    ilike(inventoryItems.name, pattern),
+  )).limit(8)
+
+  const results = new Map<string, {
+    barcode: string
+    name: string
+    brand: string
+    quantity: string
+    categories: string
+    productType: string
+    category: string
+    imageUrl: string
+    productUrl: string
+  }>()
+  for (const item of [...catalogMatches.map((item) => ({ ...productCatalogResult(item), barcode: item.barcode })), ...inventoryMatches]) {
+    if (item.barcode && !results.has(item.barcode)) results.set(item.barcode, item as (typeof results extends Map<string, infer T> ? T : never))
+  }
+  return [...results.values()].slice(0, 8)
 }
 
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
