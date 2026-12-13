@@ -85,6 +85,21 @@ export const inventoryItems = pgTable('inventory_item', {
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
 
+export const productCatalog = pgTable('product_catalog', {
+  barcode: text('barcode').primaryKey(),
+  name: text('name').notNull(),
+  brand: text('brand').notNull().default(''),
+  quantity: text('quantity').notNull().default(''),
+  categories: text('categories').notNull().default(''),
+  productType: text('productType').notNull().default('Produs'),
+  category: text('category').notNull().default('Altele'),
+  imageUrl: text('imageUrl').notNull().default(''),
+  productUrl: text('productUrl').notNull().default(''),
+  source: text('source').notNull().default('open-food-facts'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
 export const shoppingItems = pgTable('shopping_item', {
   id: text('id').primaryKey(),
   householdId: text('householdId').notNull(),

@@ -10,7 +10,7 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 
@@ -48,6 +48,31 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
   const [photoMessage, setPhotoMessage] = useState('')
   const [barcodeMessage, setBarcodeMessage] = useState('')
   const [scannerOpen, setScannerOpen] = useState(false)
+  const [catalogMatches, setCatalogMatches] = useState<Awaited<ReturnType<typeof searchProductsByName>>>([])
+  const [catalogSearchBusy, setCatalogSearchBusy] = useState(false)
+
+  useEffect(() => {
+    const query = productName.trim()
+    if (modal !== 'inventory' || query.length < 3) {
+      setCatalogMatches([])
+      setCatalogSearchBusy(false)
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(() => {
+      setCatalogSearchBusy(true)
+      void searchProductsByName(query)
+        .then((matches) => { if (!cancelled) setCatalogMatches(matches) })
+        .catch(() => { if (!cancelled) setCatalogMatches([]) })
+        .finally(() => { if (!cancelled) setCatalogSearchBusy(false) })
+    }, 300)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [modal, productName])
 
   const lowStock = useMemo(() => data.inventory.filter((item) => item.quantity <= item.minimum), [data.inventory])
   const estimatedTotal = data.shopping.filter((item) => !item.checked).reduce((sum, item) => sum + (item.estimatedPrice ?? 0) * item.quantity, 0)
@@ -83,7 +108,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
     setBarcode(code || value.slice(0, 80))
     setScannerOpen(false)
     setProductDetails(null)
-    setBarcodeMessage('Cod scanat. Caut în cataloagele online…')
+    setBarcodeMessage('Cod scanat. Caut în baza CasaSmart și în catalogul online…')
     if (!code) {
       setBarcodeMessage('Cod scanat. Completează numele produsului.')
       return
@@ -96,10 +121,10 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         setProductCategory(match.category)
         setBarcodeMessage('Am găsit produsul în catalog.')
       } else {
-        setBarcodeMessage('Codul a fost salvat. Nu am găsit produsul în cataloage; poți completa numele.')
+        setBarcodeMessage('Nu am găsit produsul după cod. Completează numele pentru a căuta în catalogul CasaSmart.')
       }
     } catch {
-      setBarcodeMessage('Codul a fost salvat. Căutarea nu a reușit; completează numele manual.')
+      setBarcodeMessage('Căutarea online nu a reușit; poți completa numele și căuta în catalogul CasaSmart.')
     }
   }
 
@@ -246,7 +271,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
       </nav>
 
-      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => setProductName(event.target.value)} /></label>{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">Caută „{productName.trim()}” pe Monitorul Prețurilor <ArrowRight size={14} /></a><p className="field-note">Căutarea se face manual pe pagina oficială; verifică marca și cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
+      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => { setProductName(event.target.value); setBarcode(''); setProductDetails(null); setBarcodeMessage('') }} /></label>{catalogSearchBusy && productName.trim().length >= 3 && <p className="field-note" role="status">Caut în baza de produse CasaSmart…</p>}{catalogMatches.filter((item) => item.barcode !== barcode).length > 0 && <div className="catalog-results" role="listbox" aria-label="Produse găsite în baza CasaSmart">{catalogMatches.filter((item) => item.barcode !== barcode).map((item) => <button key={item.barcode} className="catalog-result" type="button" role="option" onClick={() => { setBarcode(item.barcode); setProductName(item.name); setProductCategory(item.category); setProductDetails(item); setBarcodeMessage('Produs selectat din baza CasaSmart.') }}><strong>{item.name}</strong><small>{[item.brand, item.quantity, item.categories].filter(Boolean).join(' · ') || item.category} · cod {item.barcode}</small></button>)}</div>}{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">Caută „{productName.trim()}” pe Monitorul Prețurilor <ArrowRight size={14} /></a><p className="field-note">Căutarea se face manual pe pagina oficială; verifică marca și cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
       {scannerOpen && <BarcodeScannerDialog onDetected={handleBarcodeDetected} onClose={() => setScannerOpen(false)} />}
       {modal === 'shopping' && <Modal title="Adaugă pe listă" description="Notează ce ai nevoie pentru următoarea cumpărătură." onClose={() => setModal(null)}><form className="modal-form" action={submitShopping}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Lapte" /></label><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0.1" step="0.1" defaultValue="1" required /></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><label>Preț estimat <span className="optional">RON · opțional</span><input name="price" type="number" min="0" step="0.01" placeholder="0,00" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se adaugă…' : 'Adaugă pe listă'}</button></form></Modal>}
       {modal === 'invite' && <Modal title="Invită familia" description="Trimite acest link membrilor familiei. Este valabil 14 zile." onClose={() => setModal(null)}><div className="invite-content"><div className="invite-url">{inviteLink || 'Se pregătește linkul…'}</div><button className="button button-primary" type="button" onClick={shareInvite} disabled={!inviteLink}><Share2 size={16} />Trimite în altă aplicație</button><a className="button button-outline" href={`https://wa.me/?text=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`} target="_blank" rel="noreferrer">WhatsApp</a><a className="button button-outline" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteLink)}`} target="_blank" rel="noreferrer">Facebook</a><a className="button button-outline" href={`sms:?body=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`}>Mesaj SMS</a><a className="button button-outline" href={`mailto:?subject=${encodeURIComponent('Invitație CasaSmart')}&body=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`}>E-mail</a><button className="button button-outline" type="button" onClick={copyInvite} disabled={!inviteLink}><Copy size={16} />Copiază linkul</button><p>„Trimite în altă aplicație” deschide opțiunile de distribuire ale telefonului, inclusiv TikTok dacă este disponibil. Oricine are linkul se poate alătura gospodăriei tale; distribuie-l doar cu persoane de încredere.</p></div></Modal>}
