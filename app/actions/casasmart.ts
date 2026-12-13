@@ -299,11 +299,11 @@ export async function lookupProductByBarcode(value: string) {
 }
 
 export async function searchProductsByName(value: string) {
-  const query = String(value ?? '').trim().replace(/\\s+/g, ' ').slice(0, 80)
+  const query = String(value ?? '').trim().replace(/\s+/g, ' ').slice(0, 80)
   if (query.length < 3) return []
 
   await ensureProductCatalogTable()
-  const pattern = `%${query.replace(/[\\\\%_]/g, '\\\\$&')}%`
+  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
   const catalogMatches = await db.select().from(productCatalog)
     .where(or(ilike(productCatalog.name, pattern), ilike(productCatalog.brand, pattern)))
     .orderBy(desc(productCatalog.updatedAt))
@@ -314,13 +314,7 @@ export async function searchProductsByName(value: string) {
   const inventoryMatches = await db.select({
     barcode: inventoryItems.barcode,
     name: inventoryItems.name,
-    brand: sql<string>``,
-    quantity: sql<string>``,
-    categories: inventoryItems.category,
-    productType: sql<string>`'Produs'`,
     category: inventoryItems.category,
-    imageUrl: sql<string>``,
-    productUrl: sql<string>``,
   }).from(inventoryItems).where(and(
     eq(inventoryItems.householdId, householdId),
     ilike(inventoryItems.name, pattern),
@@ -337,8 +331,25 @@ export async function searchProductsByName(value: string) {
     imageUrl: string
     productUrl: string
   }>()
-  for (const item of [...catalogMatches.map((item) => ({ ...productCatalogResult(item), barcode: item.barcode })), ...inventoryMatches]) {
-    if (item.barcode && !results.has(item.barcode)) results.set(item.barcode, item as (typeof results extends Map<string, infer T> ? T : never))
+
+  for (const item of catalogMatches) {
+    if (!results.has(item.barcode)) {
+      results.set(item.barcode, { ...productCatalogResult(item), barcode: item.barcode })
+    }
+  }
+  for (const item of inventoryMatches) {
+    if (!item.barcode || results.has(item.barcode)) continue
+    results.set(item.barcode, {
+      barcode: item.barcode,
+      name: item.name,
+      brand: '',
+      quantity: '',
+      categories: item.category,
+      productType: 'Produs',
+      category: item.category,
+      imageUrl: '',
+      productUrl: '',
+    })
   }
   return [...results.values()].slice(0, 8)
 }
