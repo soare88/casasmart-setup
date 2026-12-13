@@ -16,6 +16,10 @@ const cookieOptions = {
 }
 
 export async function POST(request: Request) {
+  if (process.env.CASASMART_PUBLIC_ACCESS !== 'true') {
+    return Response.json({ error: 'Accesul familiei nu este configurat.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+  }
+
   const requestOrigin = new URL(request.url).origin
   if (request.headers.get('origin') !== requestOrigin) {
     return Response.json({ error: 'Cerere nepermisă.' }, { status: 403, headers: { 'Cache-Control': 'no-store' } })
