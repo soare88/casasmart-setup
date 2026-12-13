@@ -42,6 +42,26 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 - O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
 - Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
 
+## Acces pentru familie fără autentificare interactivă
+
+CasaSmart acceptă accesul la Utilități fie prin sesiune, fie printr-un link privat al gospodăriei. Pentru al doilea mod, setează `CASASMART_PUBLIC_ACCESS=true` și configurează în proiectul Vercel variabila `CASASMART_UTILITIES_LINK_SECRET` ca Secret, numai pentru Production.
+
+Generează un token aleator de 32 de octeți (43 caractere Base64URL), de exemplu local cu Node.js:
+
+```bash
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Folosește aceeași valoare ca secret Vercel și construiește linkul privat:
+
+```
+https://casasmart-setup.vercel.app/utilities/access#access=TOKENUL_GENERAT
+```
+
+Trimite linkul numai familiei, printr-un canal privat. Tokenul este în fragmentul URL, iar pagina îl schimbă într-un cookie HttpOnly, SameSite Strict, valabil 7 zile; fragmentul este eliminat din adresă înainte de schimb. Oricine primește linkul poate accesa facturile gospodăriei, deci tratează-l ca pe o cheie de acces. Linkul nu identifică separat membrii familiei. Pentru revocare, rotește secretul în Vercel și redeployează; cookie-urile și linkurile anterioare nu vor mai fi acceptate. Dacă secretul lipsește ori nu are formatul cerut, accesul privat rămâne dezactivat.
+
+`CASASMART_UTILITIES_LINK_SECRET` nu trebuie introdus în cod, în variabile cu prefix `NEXT_PUBLIC_`, în loguri sau în conversații publice.
+
 ## Runtime propus pe Vercel pentru stiva CasaSmart
 
 CasaSmart folosește Next.js App Router și PostgreSQL. Vercel publică Route Handlers din `app/api/.../route.ts` ca Functions; pentru integrarea cu furnizorul se va folosi runtime-ul Node.js, potrivit pentru accesul actual la PostgreSQL și la bibliotecile Node ale aplicației. Endpointurile de checkout și cele pentru callback/status trebuie să fie server-side și separate de interfață. Sursa: https://vercel.com/docs/functions/functions-api-reference
