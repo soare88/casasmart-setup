@@ -29,3 +29,23 @@ După obținerea accesului oficial, un adapter server-side poate căuta produsul
 ## Interimar
 
 După identificarea produsului, CasaSmart oferă un link spre pagina Retail a Monitorului Prețurilor. Utilizatorul alege localitatea/raza și caută manual produsul pe platforma oficială. Acest pas nu transmite adresa de acasă din CasaSmart și nu este afișat ca rezultat automat.
+
+
+## Candidat pentru prețuri cu dovadă pe sucursală: Open Prices
+
+Open Prices (proiect Open Food Facts) are un model public în care o observație de preț este legată de produs, dovadă și locație. Dovada poate proveni dintr-o fotografie de etichetă de raft sau dintr-un bon; locația fizică este legată de identificatori OpenStreetMap. API-ul de producție este documentat la https://prices.openfoodfacts.org/api/docs, iar pre-producția la https://prices.openfoodfacts.net/api/docs. Unele endpointuri necesită token Bearer. Datele publice sunt disponibile și ca exporturi zilnice JSONL; reutilizarea cere atribuirea sursei și respectarea ODbL.
+
+Această sursă poate susține un rezultat strict pe sucursală numai dacă adaptorul CasaSmart verifică toate condițiile următoare înainte de afișare:
+
+- codul produsului din preț este identic cu EAN/GTIN scanat;
+- observația are o dovadă asociată de tip bon sau etichetă de raft;
+- locația este o sucursală fizică identificată și are coordonate/adresă utilizabile;
+- data observației și moneda sunt prezente;
+- observațiile duplicate sau marcate pentru moderare sunt excluse;
+- interfața arată magazinul, prețul, data observației și faptul că prețul a fost observat, nu garantat la casa de marcat.
+
+Open Prices este o contribuție comunitară, nu un flux oficial al retailerilor. O fotografie documentează prețul la momentul și locația trimiterii; nu demonstrează că prețul este încă valabil acum sau că sucursala are produsul în stoc. CasaSmart trebuie să impună o limită de vechime configurabilă și să nu numească „actual” un preț în afara ei. Nici API-ul, nici exportul public nu garantează cinci sucursale apropiate în România. Dacă rămân mai puțin de cinci rezultate eligibile, aplicația afișează doar acele rezultate; dacă nu există niciunul, comunică limpede că nu are prețuri verificate disponibile. Nu completează lista cu prețuri la nivel de lanț sau estimări.
+
+Înainte de integrarea runtime trebuie verificată acoperirea efectivă pentru România și condițiile API/licență la momentul implementării. Interogarea trebuie făcută server-side, după codul de bare și zona sucursalelor apropiate de adresa salvată. CasaSmart nu trimite adresa de acasă către Open Prices; trimite coordonatele aproximative ale zonei doar dacă endpointul ales are nevoie de filtrare geografică. Cheile de API, dacă sunt necesare pentru endpointul folosit, se păstrează în variabile server-side și nu ajung în browser.
+
+Documentație: [API și medii](https://openfoodfacts.github.io/open-prices/guides/API/), [modelul de date](https://openfoodfacts.github.io/open-prices/topics/core/), [validarea și calitatea datelor](https://openfoodfacts.github.io/open-prices/topics/data-quality/), [accesul la exporturi și licență](https://github.com/openfoodfacts/open-prices/blob/main/docs/guides/data.md).
