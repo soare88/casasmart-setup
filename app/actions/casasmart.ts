@@ -2,6 +2,7 @@
 
 import { and, asc, desc, eq, gt, ilike, or, sql } from 'drizzle-orm'
 import { headers } from 'next/headers'
+import { hasUtilitiesAccessCookie } from '@/lib/utility-access'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { auth } from '@/lib/auth'
@@ -13,8 +14,12 @@ import { householdInvites, householdMembers, households, inventoryItems, product
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Autentifică-te pentru a accesa secțiunea Utilități.')
-  return session.user
+  if (session?.user) return session.user
+
+  if (process.env.CASASMART_PUBLIC_ACCESS === 'true' && await hasUtilitiesAccessCookie()) {
+    return getUser()
+  }
+  throw new Error('Deschide linkul privat al familiei pentru a accesa Utilitățile.')
 }
 
 async function getUser() {
