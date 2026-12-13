@@ -36,4 +36,4 @@ curl.exe --fail --location "https://static.openfoodfacts.org/data/openfoodfacts-
 node scripts/import-openfoodfacts-romania.mjs --file .\openfoodfacts-products.jsonl.gz
 ```
 
-După ce ai verificat previzualizarea, setează `DATABASE_URL` către o bază PostgreSQL de staging și adaugă `--apply` pentru a importa loturile. Scriptul este reluabil: cheile de bare existente din sursa Open Food Facts sunt actualizate, iar înregistrările cu alte surse sunt păstrate. Nu rula importul pe producție înainte să verifici licența, atribuirea și rezultatele staging.
+După ce ai verificat previzualizarea, setează `DATABASE_URL` către o bază PostgreSQL de staging și adaugă `--apply` pentru a importa loturile. Scriptul este reluabil: actualizează doar rândurile create de importurile lui anterioare; datele mai noi salvate prin scanarea individuală și rândurile cu alte surse sunt păstrate. Nu rula importul pe producție înainte să verifici licența, atribuirea și rezultatele staging.
