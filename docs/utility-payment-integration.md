@@ -42,6 +42,19 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 - O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
 - Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
 
+## Runtime propus pe Vercel pentru stiva CasaSmart
+
+CasaSmart folosește Next.js App Router și PostgreSQL. Vercel publică Route Handlers din `app/api/.../route.ts` ca Functions; pentru integrarea cu furnizorul se va folosi runtime-ul Node.js, potrivit pentru accesul actual la PostgreSQL și la bibliotecile Node ale aplicației. Endpointurile de checkout și cele pentru callback/status trebuie să fie server-side și separate de interfață. Sursa: https://vercel.com/docs/functions/functions-api-reference
+
+Certificatele, cheile private, identificatorii de client și tokenurile vor fi configurate ca variabile Vercel de tip Secret pentru mediul necesar, numai pe server și fără prefix `NEXT_PUBLIC_`. Valorile de tip Secret nu sunt recuperabile din dashboard după salvare; după configurare este necesar un deployment nou. Sursă: https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types
+
+Rutele propuse, care nu sunt încă implementate:
+- `POST /api/utilities/payments/checkout`: primește ID-ul facturii, verifică sesiunea și gospodăria, citește suma din PostgreSQL și cere checkoutul furnizorului folosind cheia de idempotency.
+- `POST /api/utilities/payments/callback`: verifică autenticitatea notificării strict după specificația partenerului, apoi actualizează tranzacția și factura în aceeași tranzacție PostgreSQL. Un redirect al browserului nu este confirmare de plată.
+- `GET /api/utilities/payments/[id]`: întoarce utilizatorului autentificat doar statusul tranzacției sale; la nevoie, confirmarea se recitește server-side de la furnizor.
+
+Regiunea Function trebuie aleasă după verificarea regiunii PostgreSQL, pentru a limita latența. Protocolul de semnare, câmpurile, algoritmul anti-replay, tranzițiile de status și confirmarea finală se implementează numai după primirea specificațiilor furnizorului; valorile de mai sus nu pretind că descriu un API deja disponibil.
+
 ## Pașii tehnici după obținerea accesului de partener
 
 1. Confirmă în scris suportul web/PWA, lista furnizorilor români, fluxul utilizatorului, redirectul de checkout și fluxul de confirmare a unei plăți simple.
