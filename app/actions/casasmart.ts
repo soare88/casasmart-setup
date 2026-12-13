@@ -8,6 +8,7 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
+import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
 
@@ -104,6 +105,7 @@ export async function getUtilityBills() {
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureUtilityBillsTable()
+  await ensureUtilityPaymentsTable()
   const bills = await db.select().from(utilityBills)
     .where(eq(utilityBills.householdId, householdId))
     .orderBy(asc(utilityBills.dueDate), desc(utilityBills.createdAt))
