@@ -4,6 +4,8 @@
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Nu inițiază și nu confirmă plăți online. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
 
+Fundația bazei de date pentru integrarea viitoare este pregătită în PR-ul curent: registrul separat `utility_payment` păstrează starea tranzacției, suma copiată din factură, cheia de idempotency, referința furnizorului și ID-ul evenimentului de confirmare. Cheile unice previn procesarea dublă; tabela nu stochează date de card, tokenuri sau corpuri brute de webhook. Crearea registrului este idempotentă și legată de gospodărie/factură. Nu există încă endpoint de checkout sau confirmare, iar facturile continuă să fie marcate manual.
+
 ## Opțiuni de parteneriat cercetate
 
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
