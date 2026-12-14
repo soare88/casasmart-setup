@@ -26,6 +26,10 @@ export async function ensureUtilityBillsTable() {
       CREATE INDEX IF NOT EXISTS "utility_bill_household_due_idx"
       ON "utility_bill" ("householdId", "dueDate")
     `)
+    await db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS "utility_bill_id_household_unique"
+      ON "utility_bill" ("id", "householdId")
+    `)
   })()
   await utilityBillsTableReady
 }
