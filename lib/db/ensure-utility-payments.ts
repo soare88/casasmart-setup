@@ -20,7 +20,6 @@ export async function ensureUtilityPaymentsTable() {
         "idempotencyKey" text NOT NULL UNIQUE,
         "providerReference" text,
         "providerEventId" text,
-        "checkoutUrl" text,
         "createdAt" timestamp NOT NULL DEFAULT now(),
         "updatedAt" timestamp NOT NULL DEFAULT now(),
         "confirmedAt" timestamp
