@@ -1,4 +1,4 @@
-import { boolean, index, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { boolean, foreignKey, index, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -127,12 +127,14 @@ export const utilityBills = pgTable('utility_bill', {
   paidAt: timestamp('paidAt'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})
+}, (table) => [
+  uniqueIndex('utility_bill_id_household_unique').on(table.id, table.householdId),
+])
 
 export const utilityPayments = pgTable('utility_payment', {
   id: text('id').primaryKey(),
   householdId: text('householdId').notNull(),
-  billId: text('billId').notNull().references(() => utilityBills.id, { onDelete: 'cascade' }),
+  billId: text('billId').notNull(),
   providerKey: text('providerKey').notNull(),
   status: text('status').notNull().default('pending'),
   amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
@@ -145,6 +147,11 @@ export const utilityPayments = pgTable('utility_payment', {
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
   confirmedAt: timestamp('confirmedAt'),
 }, (table) => [
+  foreignKey({
+    columns: [table.billId, table.householdId],
+    foreignColumns: [utilityBills.id, utilityBills.householdId],
+    name: 'utility_payment_bill_household_fk',
+  }).onDelete('cascade'),
   uniqueIndex('utility_payment_idempotency_unique').on(table.idempotencyKey),
   uniqueIndex('utility_payment_provider_ref_unique').on(table.providerKey, table.providerReference),
   uniqueIndex('utility_payment_provider_event_unique').on(table.providerKey, table.providerEventId),
