@@ -11,7 +11,7 @@ export async function ensureUtilityPaymentsTable() {
       CREATE TABLE IF NOT EXISTS "utility_payment" (
         "id" text PRIMARY KEY,
         "householdId" text NOT NULL,
-        "billId" text NOT NULL REFERENCES "utility_bill"("id") ON DELETE CASCADE,
+        "billId" text NOT NULL,
         "providerKey" text NOT NULL,
         "status" text NOT NULL DEFAULT 'pending'
           CHECK ("status" IN ('pending', 'processing', 'succeeded', 'failed', 'cancelled', 'expired', 'refunded')),
@@ -25,6 +25,24 @@ export async function ensureUtilityPaymentsTable() {
         "updatedAt" timestamp NOT NULL DEFAULT now(),
         "confirmedAt" timestamp
       )
+    `)
+    await db.execute(sql`
+      DO $
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM pg_constraint
+          WHERE conname = 'utility_payment_bill_household_fk'
+            AND conrelid = '"utility_payment"'::regclass
+        ) THEN
+          ALTER TABLE "utility_payment"
+          ADD CONSTRAINT "utility_payment_bill_household_fk"
+          FOREIGN KEY ("billId", "householdId")
+          REFERENCES "utility_bill" ("id", "householdId")
+          ON DELETE CASCADE;
+        END IF;
+      END
+      $
     `)
     await db.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_ref_unique"
