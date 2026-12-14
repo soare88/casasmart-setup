@@ -40,9 +40,9 @@ function toCatalogProduct(product) {
     ? product.categories_tags
         .map((tag) => String(tag ?? '').replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ').trim())
         .filter(Boolean)
-        .slice(0, 3)
+        .slice(0, 12)
         .join(', ')
-    : text(product.categories, 500).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 3).join(', ')
+    : text(product.categories, 500).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 12).join(', ')
 
   return {
     barcode,

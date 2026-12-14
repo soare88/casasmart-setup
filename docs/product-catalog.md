@@ -9,7 +9,9 @@ Catalogul local CasaSmart crește la utilizare:
 3. Dacă nici inventarul nu are produsul, cere detaliile după codul exact de la Open Food Facts.
 4. Un rezultat extern cu nume este salvat în catalog pentru scanările viitoare.
 
-Căutarea după nume începe după introducerea a cel puțin trei caractere și caută în catalogul local și în produsele cu cod de bare deja existente în inventarul gospodăriei. Rezultatele pot completa numele, categoria, marca, cantitatea și codul de bare.
+Căutarea după nume începe după introducerea a cel puțin trei caractere și caută numai în catalogul local și în produsele cu cod de bare deja existente în inventarul gospodăriei. Catalogul caută în nume, marcă și categoriile produsului; numele exacte și potrivirile de început sunt recomandate primele. Căutarea „bere” recunoaște și etichetele de categorie Open Food Facts în engleză („beer”, „beers”), astfel poate recomanda produsele categorisite ca bere chiar dacă numele comercial nu conține cuvântul. Căutarea „salam” verifică în același fel etichetele „salam”/„salami” atunci când sunt prezente în produsul importat. Rezultatele afișează numele, marca, cantitatea și categoriile disponibile.
+
+Chiar și înainte de popularea bazei PostgreSQL, căutarea „bere” sau „salam” oferă exemple orientative din `lib/product-name-suggestions.ts` (tipuri și câteva mărci). Aceste exemple nu sunt înregistrări verificate de produs, nu au cod de bare și nu confirmă disponibilitatea în magazine. Selectarea lor completează numele pentru inventarul gospodăriei; utilizatorul poate scana sau completa codul de bare ulterior.
 
 ## Limite
 
@@ -24,7 +26,7 @@ Integrarea folosește endpointul exact pentru cod de bare din API-ul Open Food F
 
 Baza Open Food Facts este sub Open Database License (ODbL), conținutul individual sub Database Contents License, iar imaginile produselor sub CC BY-SA. Orice extindere a cache-ului sau import trebuie să păstreze atribuirea și să respecte condițiile de reutilizare. Documentația API cere și informarea proiectului despre modul de folosire; importurile mari trebuie făcute din exportul CSV/JSONL pus la dispoziție, nu prin cereri individuale repetate. Căutările API sunt limitate la 10 cereri pe minut și nu trebuie folosite pentru autocomplete la fiecare tastă. [Licențele și regulile oficiale de reutilizare](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/), [reguli și limite API](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/)
 
-Pentru un catalog inițial, Open Food Facts publică exportul JSONL comprimat `https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz`. Scriptul `scripts/import-openfoodfacts-romania.mjs` îl citește în flux, păstrează doar produsele cu eticheta de țară România și coduri EAN/GTIN de lungime acceptată; nu copiază imaginile și nu încarcă fișierul în memoria aplicației. Modul implicit este simulare, cu număr și mostre, iar scrierea în PostgreSQL cere explicit `--apply`. Importul trebuie făcut întâi într-o bază de staging, după verificarea condițiilor ODbL și a datelor de atribuire. Produsele rămân date comunitare, nu o bază completă sau garantat corectă.
+Pentru un catalog inițial, Open Food Facts publică exportul JSONL comprimat `https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz`. Scriptul `scripts/import-openfoodfacts-romania.mjs` îl citește în flux, păstrează doar produsele cu eticheta de țară România și coduri EAN/GTIN de lungime acceptată, împreună cu până la 12 etichete de categorie pentru căutare; nu copiază imaginile și nu încarcă fișierul în memoria aplicației. Modul implicit este simulare, cu număr și mostre, iar scrierea în PostgreSQL cere explicit `--apply`. Importul trebuie făcut întâi într-o bază de staging, după verificarea condițiilor ODbL și a datelor de atribuire. Produsele rămân date comunitare, nu o bază completă sau garantat corectă.
 
 
 ## Rulare manuală a importului inițial
