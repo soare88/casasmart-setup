@@ -303,13 +303,37 @@ export async function searchProductsByName(value: string) {
   if (query.length < 3) return []
 
   await ensureProductCatalogTable()
-  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
+  const pattern = '%' + query.replace(/[\\%_]/g, '\\  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
   const namePrefix = `${query}%`
   const catalogMatches = await db.select().from(productCatalog)
     .where(or(
       ilike(productCatalog.name, pattern),
       ilike(productCatalog.brand, pattern),
       ilike(productCatalog.categories, pattern),
+    ))
+    .orderBy(
+      sql<number>`CASE
+        WHEN lower(${productCatalog.name}) = lower(${query}) THEN 0
+        WHEN ${productCatalog.name} ILIKE ${namePrefix} THEN 1
+        WHEN ${productCatalog.brand} ILIKE ${namePrefix} THEN 2
+        WHEN ${productCatalog.categories} ILIKE ${pattern} THEN 3
+        ELSE 4
+      END`,
+      asc(productCatalog.name),
+      desc(productCatalog.updatedAt),
+    )
+    .limit(8)') + '%'
+  const normalizedQuery = query.toLocaleLowerCase('ro-RO')
+  const categoryPatterns = normalizedQuery === 'bere'
+    ? [pattern, '%beer%', '%beers%']
+    : [pattern]
+  const namePrefix = `${query}%`
+  const categoryConditions = categoryPatterns.map((categoryPattern) => ilike(productCatalog.categories, categoryPattern))
+  const catalogMatches = await db.select().from(productCatalog)
+    .where(or(
+      ilike(productCatalog.name, pattern),
+      ilike(productCatalog.brand, pattern),
+      ...categoryConditions,
     ))
     .orderBy(
       sql<number>`CASE
