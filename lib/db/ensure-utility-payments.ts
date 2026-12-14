@@ -73,7 +73,7 @@ export async function ensureUtilityPaymentsTable() {
             AND conrelid = '"utility_payment"'::regclass
         ) THEN
           ALTER TABLE "utility_payment"
-          ADD CONSTRAINT "utility_payment_currency_check" CHECK (length("currency") = 3 AND "currency" = upper("currency"));
+          ADD CONSTRAINT "utility_payment_currency_check" CHECK ("currency" SIMILAR TO '[A-Z][A-Z][A-Z]');
         END IF;
         IF NOT EXISTS (
           SELECT 1 FROM pg_constraint
