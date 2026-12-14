@@ -27,7 +27,7 @@ export async function ensureUtilityPaymentsTable() {
       )
     `)
     await db.execute(sql`
-      DO $
+      DO $cs$
       BEGIN
         IF NOT EXISTS (
           SELECT 1
@@ -42,7 +42,7 @@ export async function ensureUtilityPaymentsTable() {
           ON DELETE CASCADE;
         END IF;
       END
-      $
+      $cs$
     `)
     await db.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_ref_unique"
