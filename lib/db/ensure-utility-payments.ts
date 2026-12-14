@@ -31,6 +31,16 @@ export async function ensureUtilityPaymentsTable() {
     await db.execute(sql`
       DO $cs$
       BEGIN
+        IF EXISTS (
+          SELECT 1
+          FROM pg_constraint
+          WHERE conname = 'utility_payment_bill_household_fk'
+            AND conrelid = '"utility_payment"'::regclass
+            AND pg_get_constraintdef(oid) ILIKE '%ON DELETE CASCADE%'
+        ) THEN
+          ALTER TABLE "utility_payment"
+          DROP CONSTRAINT "utility_payment_bill_household_fk";
+        END IF;
         IF NOT EXISTS (
           SELECT 1
           FROM pg_constraint
@@ -41,7 +51,7 @@ export async function ensureUtilityPaymentsTable() {
           ADD CONSTRAINT "utility_payment_bill_household_fk"
           FOREIGN KEY ("billId", "householdId")
           REFERENCES "utility_bill" ("id", "householdId")
-          ON DELETE CASCADE;
+          ON DELETE RESTRICT;
         END IF;
       END
       $cs$
