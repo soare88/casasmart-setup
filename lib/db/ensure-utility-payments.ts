@@ -57,6 +57,65 @@ export async function ensureUtilityPaymentsTable() {
       $cs$
     `)
     await db.execute(sql`
+      DO $cs$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'utility_payment_positive_amount_check'
+            AND conrelid = '"utility_payment"'::regclass
+        ) THEN
+          ALTER TABLE "utility_payment"
+          ADD CONSTRAINT "utility_payment_positive_amount_check" CHECK ("amount" > 0);
+        END IF;
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'utility_payment_currency_check'
+            AND conrelid = '"utility_payment"'::regclass
+        ) THEN
+          ALTER TABLE "utility_payment"
+          ADD CONSTRAINT "utility_payment_currency_check" CHECK ("currency" ~ '^[A-Z]{3}
+    await db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_event_unique"
+      ON "utility_payment" ("providerKey", "providerEventId")
+    `)
+    await db.execute(sql`
+      CREATE INDEX IF NOT EXISTS "utility_payment_household_created_idx"
+      ON "utility_payment" ("householdId", "createdAt")
+    `)
+    await db.execute(sql`
+      CREATE INDEX IF NOT EXISTS "utility_payment_bill_created_idx"
+      ON "utility_payment" ("billId", "createdAt")
+    `)
+  })()
+  await utilityPaymentsTableReady
+}
+);
+        END IF;
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'utility_payment_provider_key_check'
+            AND conrelid = '"utility_payment"'::regclass
+        ) THEN
+          ALTER TABLE "utility_payment"
+          ADD CONSTRAINT "utility_payment_provider_key_check" CHECK (length(btrim("providerKey")) > 0);
+        END IF;
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint
+          WHERE conname = 'utility_payment_idempotency_key_check'
+            AND conrelid = '"utility_payment"'::regclass
+        ) THEN
+          ALTER TABLE "utility_payment"
+          ADD CONSTRAINT "utility_payment_idempotency_key_check" CHECK (length(btrim("idempotencyKey")) > 0);
+        END IF;
+      END
+      $cs$
+    `)
+    await db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_bill_active_unique"
+      ON "utility_payment" ("billId")
+      WHERE "status" IN ('pending', 'processing')
+    `)
+    await db.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_ref_unique"
       ON "utility_payment" ("providerKey", "providerReference")
     `)
