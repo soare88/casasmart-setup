@@ -142,7 +142,6 @@ export const utilityPayments = pgTable('utility_payment', {
   idempotencyKey: text('idempotencyKey').notNull(),
   providerReference: text('providerReference'),
   providerEventId: text('providerEventId'),
-  checkoutUrl: text('checkoutUrl'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
   confirmedAt: timestamp('confirmedAt'),
