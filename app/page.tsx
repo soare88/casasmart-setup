@@ -10,5 +10,9 @@ export default async function HomePage() {
     if (!session?.user) redirect('/sign-in')
   }
   const initialData = await getDashboardData()
-  return <CasaSmartApp initialData={initialData} />
+  const now = new Date()
+  const timeZone = 'Europe/Bucharest'
+  const initialTodayLabel = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', timeZone }).format(now)
+  const initialWeekdayLabel = new Intl.DateTimeFormat('ro-RO', { weekday: 'long', timeZone }).format(now).toLocaleUpperCase('ro-RO')
+  return <CasaSmartApp initialData={initialData} initialTodayLabel={initialTodayLabel} initialWeekdayLabel={initialWeekdayLabel} />
 }
