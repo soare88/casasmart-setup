@@ -40,6 +40,7 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 - CasaSmart nu colectează și nu stochează numărul cardului sau CVV-ul.
 - Suma și beneficiarul plății se citesc din factura stocată sau din răspunsul verificat al agregatorului, nu se acceptă din nou ca valori neverificate din browser.
 - Se validează gazda redirectului returnat de partener; nu se folosește un URL furnizat direct de browser.
+- URL-ul temporar de checkout nu se salvează în registru sau în loguri; după validarea gazdei, este returnat o singură dată utilizatorului autentificat.
 - Plata are o stare separată de factura manual marcată achitată. Se salvează referința tranzacției, suma, moneda, starea, marcajul temporal și cheile de idempotency necesare, fără date de card.
 - O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
 - Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
