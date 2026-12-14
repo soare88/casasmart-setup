@@ -11,6 +11,8 @@ Catalogul local CasaSmart crește la utilizare:
 
 Căutarea după nume începe după introducerea a cel puțin trei caractere și caută numai în catalogul local și în produsele cu cod de bare deja existente în inventarul gospodăriei. Catalogul caută în nume, marcă și categoriile produsului; numele exacte și potrivirile de început sunt recomandate primele. Căutarea „bere” recunoaște și etichetele de categorie Open Food Facts în engleză („beer”, „beers”), astfel poate recomanda produsele categorisite ca bere chiar dacă numele comercial nu conține cuvântul. Căutarea „salam” verifică în același fel etichetele „salam”/„salami” atunci când sunt prezente în produsul importat. Rezultatele afișează numele, marca, cantitatea și categoriile disponibile.
 
+Chiar și înainte de popularea bazei PostgreSQL, căutarea „bere” sau „salam” oferă exemple orientative din `lib/product-name-suggestions.ts` (tipuri și câteva mărci). Aceste exemple nu sunt înregistrări verificate de produs, nu au cod de bare și nu confirmă disponibilitatea în magazine. Selectarea lor completează numele pentru inventarul gospodăriei; utilizatorul poate scana sau completa codul de bare ulterior.
+
 ## Limite
 
 - Catalogul nu descarcă date la runtime și nu include dump-ul în bundle-ul aplicației. Scanările îl populează treptat; administratorul poate rula separat scriptul de import filtrat pentru România.
