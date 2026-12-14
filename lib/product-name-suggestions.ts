@@ -10,10 +10,13 @@ const suggestions: ProductNameSuggestion[] = [
   { name: 'Bere blondă', brand: 'Timișoreana', category: 'Alimente', categories: 'Bere · blondă' },
   { name: 'Bere blondă', brand: 'Bergenbier', category: 'Alimente', categories: 'Bere · blondă' },
   { name: 'Bere blondă', brand: 'Ciuc', category: 'Alimente', categories: 'Bere · blondă' },
+  { name: 'Bere blondă', brand: 'Skol', category: 'Alimente', categories: 'Bere · blondă' },
+  { name: 'Bere blondă', brand: 'Tuborg', category: 'Alimente', categories: 'Bere · blondă' },
   { name: 'Bere blondă', brand: 'Heineken', category: 'Alimente', categories: 'Bere · blondă' },
   { name: 'Bere fără alcool', brand: 'Ursus', category: 'Alimente', categories: 'Bere · fără alcool' },
   { name: 'Bere fără alcool', brand: 'Bergenbier', category: 'Alimente', categories: 'Bere · fără alcool' },
   { name: 'Bere IPA', brand: '', category: 'Alimente', categories: 'Bere · IPA' },
+  { name: 'Bere neagră', brand: '', category: 'Alimente', categories: 'Bere · neagră' },
   { name: 'Salam de Sibiu', brand: 'Agricola', category: 'Alimente', categories: 'Salam · crud-uscat' },
   { name: 'Salam de Sibiu', brand: 'Cris-Tim', category: 'Alimente', categories: 'Salam · crud-uscat' },
   { name: 'Salam Victoria', brand: 'Cris-Tim', category: 'Alimente', categories: 'Salam · fiert' },
@@ -35,7 +38,7 @@ export function searchLocalProductSuggestions(query: string, limit: number) {
   const matches = suggestions
     .filter((item) => normalize(`${item.name} ${item.brand} ${item.categories}`).includes(normalizedQuery))
   const broadPicks: Array<[string, string]> | null = normalizedQuery === 'bere'
-    ? [['Bere blondă', 'Ursus'], ['Bere blondă', 'Timișoreana'], ['Bere fără alcool', 'Ursus'], ['Bere fără alcool', 'Bergenbier'], ['Bere IPA', '']]
+    ? [['Bere blondă', 'Skol'], ['Bere blondă', 'Tuborg'], ['Bere blondă', 'Heineken'], ['Bere blondă', 'Ursus'], ['Bere blondă', 'Timișoreana'], ['Bere fără alcool', 'Bergenbier'], ['Bere IPA', ''], ['Bere neagră', '']]
     : normalizedQuery === 'salam'
       ? [['Salam de Sibiu', 'Agricola'], ['Salam Victoria', 'Cris-Tim'], ['Salam de vară', 'Caroli'], ['Salam crud-uscat', ''], ['Salam picant', '']]
       : null
