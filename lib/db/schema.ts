@@ -153,7 +153,7 @@ export const utilityPayments = pgTable('utility_payment', {
     name: 'utility_payment_bill_household_fk',
   }).onDelete('restrict'),
   check('utility_payment_positive_amount_check', sql`${table.amount} > 0`),
-  check('utility_payment_currency_check', sql`length(${table.currency}) = 3 AND ${table.currency} = upper(${table.currency})`),
+  check('utility_payment_currency_check', sql`${table.currency} SIMILAR TO '[A-Z][A-Z][A-Z]'`),
   check('utility_payment_provider_key_check', sql`length(btrim(${table.providerKey})) > 0`),
   check('utility_payment_idempotency_key_check', sql`length(btrim(${table.idempotencyKey})) > 0`),
   uniqueIndex('utility_payment_idempotency_unique').on(table.idempotencyKey),
