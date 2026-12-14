@@ -321,7 +321,7 @@ async function compressProductPhoto(file: File): Promise<string> {
 function cameraPermissionMessage(error: unknown) {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Accesul la cameră este blocat. Deschide permisiunile site-ului din pictograma de lângă adresă, setează Camera pe „Permite”, apoi închide și redeschide scanerul.'
+    return 'Camera este blocată. Dacă ai deschis CasaSmart din shortcut, deschide site-ul în Chrome și mergi la ⋮ > Setări > Setări pentru site-uri > Cameră; permite casasmart-setup.vercel.app. Verifică și Android > Setări > Aplicații > Chrome > Permisiuni > Cameră. Apoi închide și redeschide scanerul.'
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
     return 'Nu am găsit o cameră conectată la acest dispozitiv.'
