@@ -32,7 +32,20 @@ export function searchLocalProductSuggestions(query: string, limit: number) {
   const normalizedQuery = normalize(query)
   if (normalizedQuery.length < 3) return []
 
-  return suggestions
+  const matches = suggestions
     .filter((item) => normalize(`${item.name} ${item.brand} ${item.categories}`).includes(normalizedQuery))
-    .slice(0, Math.max(0, limit))
+  const broadPicks: Array<[string, string]> | null = normalizedQuery === 'bere'
+    ? [['Bere blondă', 'Ursus'], ['Bere blondă', 'Timișoreana'], ['Bere fără alcool', 'Ursus'], ['Bere fără alcool', 'Bergenbier'], ['Bere IPA', '']]
+    : normalizedQuery === 'salam'
+      ? [['Salam de Sibiu', 'Agricola'], ['Salam Victoria', 'Cris-Tim'], ['Salam de vară', 'Caroli'], ['Salam crud-uscat', ''], ['Salam picant', '']]
+      : null
+
+  if (broadPicks) {
+    return broadPicks
+      .map(([name, brand]) => matches.find((item) => item.name === name && item.brand === brand))
+      .filter((item): item is ProductNameSuggestion => Boolean(item))
+      .slice(0, Math.max(0, limit))
+  }
+
+  return matches.slice(0, Math.max(0, limit))
 }
