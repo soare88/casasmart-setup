@@ -303,31 +303,10 @@ export async function searchProductsByName(value: string) {
   if (query.length < 3) return []
 
   await ensureProductCatalogTable()
-  const pattern = '%' + query.replace(/[\\%_]/g, '\\  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
-  const namePrefix = `${query}%`
-  const catalogMatches = await db.select().from(productCatalog)
-    .where(or(
-      ilike(productCatalog.name, pattern),
-      ilike(productCatalog.brand, pattern),
-      ilike(productCatalog.categories, pattern),
-    ))
-    .orderBy(
-      sql<number>`CASE
-        WHEN lower(${productCatalog.name}) = lower(${query}) THEN 0
-        WHEN ${productCatalog.name} ILIKE ${namePrefix} THEN 1
-        WHEN ${productCatalog.brand} ILIKE ${namePrefix} THEN 2
-        WHEN ${productCatalog.categories} ILIKE ${pattern} THEN 3
-        ELSE 4
-      END`,
-      asc(productCatalog.name),
-      desc(productCatalog.updatedAt),
-    )
-    .limit(8)') + '%'
-  const normalizedQuery = query.toLocaleLowerCase('ro-RO')
-  const categoryPatterns = normalizedQuery === 'bere'
-    ? [pattern, '%beer%', '%beers%']
-    : [pattern]
-  const namePrefix = `${query}%`
+  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
+  const namePrefix = query + '%'
+  const isRomanianBeerQuery = query.toLocaleLowerCase('ro-RO') === 'bere'
+  const categoryPatterns = isRomanianBeerQuery ? [pattern, '%beer%'] : [pattern]
   const categoryConditions = categoryPatterns.map((categoryPattern) => ilike(productCatalog.categories, categoryPattern))
   const catalogMatches = await db.select().from(productCatalog)
     .where(or(
@@ -340,7 +319,7 @@ export async function searchProductsByName(value: string) {
         WHEN lower(${productCatalog.name}) = lower(${query}) THEN 0
         WHEN ${productCatalog.name} ILIKE ${namePrefix} THEN 1
         WHEN ${productCatalog.brand} ILIKE ${namePrefix} THEN 2
-        WHEN ${productCatalog.categories} ILIKE ${pattern} THEN 3
+        WHEN ${productCatalog.categories} ILIKE ${pattern} OR (${isRomanianBeerQuery} AND ${productCatalog.categories} ILIKE '%beer%') THEN 3
         ELSE 4
       END`,
       asc(productCatalog.name),
@@ -392,7 +371,6 @@ export async function searchProductsByName(value: string) {
   }
   return [...results.values()].slice(0, 8)
 }
-
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
   const [existing] = await db.select({ id: shoppingItems.id }).from(shoppingItems).where(and(
     eq(shoppingItems.householdId, householdId), eq(shoppingItems.name, name), eq(shoppingItems.checked, false),
