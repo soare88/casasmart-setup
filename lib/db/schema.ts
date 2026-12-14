@@ -150,7 +150,7 @@ export const utilityPayments = pgTable('utility_payment', {
     columns: [table.billId, table.householdId],
     foreignColumns: [utilityBills.id, utilityBills.householdId],
     name: 'utility_payment_bill_household_fk',
-  }).onDelete('cascade'),
+  }).onDelete('restrict'),
   uniqueIndex('utility_payment_idempotency_unique').on(table.idempotencyKey),
   uniqueIndex('utility_payment_provider_ref_unique').on(table.providerKey, table.providerReference),
   uniqueIndex('utility_payment_provider_event_unique').on(table.providerKey, table.providerEventId),
