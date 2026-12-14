@@ -10,7 +10,7 @@ import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
-import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
+import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -161,12 +161,35 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
   revalidatePath('/utilities')
 }
 
+function hasUtilityPaymentBillConstraint(error: unknown) {
+  let current: unknown = error
+  for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth += 1) {
+    const details = current as { code?: unknown; constraint?: unknown; cause?: unknown }
+    if (details.code === '23503' && details.constraint === 'utility_payment_bill_household_fk') return true
+    current = details.cause
+  }
+  return false
+}
+
 export async function deleteUtilityBill(id: string) {
   if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  await ensureUtilityBillsTable()
-  await db.delete(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  await ensureUtilityPaymentsTable()
+  const [payment] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+    eq(utilityPayments.billId, id),
+    eq(utilityPayments.householdId, householdId),
+  )).limit(1)
+  if (payment) throw new Error('Factura are istoric de plată și nu poate fi ștearsă.')
+
+  try {
+    await db.delete(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  } catch (error) {
+    if (hasUtilityPaymentBillConstraint(error)) {
+      throw new Error('Factura are istoric de plată și nu poate fi ștearsă.')
+    }
+    throw error
+  }
   revalidatePath('/utilities')
 }
 
