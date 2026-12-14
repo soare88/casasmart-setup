@@ -9,7 +9,7 @@ Catalogul local CasaSmart crește la utilizare:
 3. Dacă nici inventarul nu are produsul, cere detaliile după codul exact de la Open Food Facts.
 4. Un rezultat extern cu nume este salvat în catalog pentru scanările viitoare.
 
-Căutarea după nume începe după introducerea a cel puțin trei caractere și caută în catalogul local și în produsele cu cod de bare deja existente în inventarul gospodăriei. Rezultatele pot completa numele, categoria, marca, cantitatea și codul de bare.
+Căutarea după nume începe după introducerea a cel puțin trei caractere și caută numai în catalogul local și în produsele cu cod de bare deja existente în inventarul gospodăriei. Catalogul caută în nume, marcă și categoriile produsului; numele exacte și potrivirile de început sunt recomandate primele. Astfel, căutarea „bere” poate recomanda produse ale căror categorii includ bere, chiar dacă numele de pe etichetă nu conține cuvântul. Rezultatele afișează numele, marca, cantitatea și categoriile disponibile.
 
 ## Limite
 
