@@ -372,7 +372,7 @@ export async function searchProductsByName(value: string) {
     })
   }
   const catalogResults = [...results.values()].slice(0, 8)
-  const suggestions = searchLocalProductSuggestions(query, 5).map((item) => ({
+  const suggestions = searchLocalProductSuggestions(query, 8).map((item) => ({
     ...item,
     quantity: '',
     barcode: null,
