@@ -44,6 +44,12 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 - O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
 - Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
 
+## Datele facturii necesare înainte de checkout
+
+Formularul și tabela curente păstrează furnizorul, tipul utilității, suma, moneda, scadența și perioada facturată. Nu păstrează codul de client/loc de consum, numărul sau codul de bare al facturii și nici datele exacte ale beneficiarului. Aceste înregistrări pot organiza și urmări facturile, dar nu identifică singure o factură care poate fi achitată.
+
+Înaintea unui adapter de plată, specificația partenerului trebuie să clarifice dacă poate găsi factura după o referință de client sau dacă utilizatorul trebuie să o introducă. Dacă este necesară stocarea unei referințe sensibile, se adaugă un câmp separat, limitat la gospodăria autentificată, protejat la stocare și exclus din loguri; retenția se stabilește după cerințele partenerului. Până atunci, checkoutul nu se inițiază și beneficiarul nu se deduce doar din numele furnizorului.
+
 ## Runtime propus pe Vercel pentru stiva CasaSmart
 
 CasaSmart folosește Next.js App Router și PostgreSQL. Vercel publică Route Handlers din `app/api/.../route.ts` ca Functions; pentru integrarea cu furnizorul se va folosi runtime-ul Node.js, potrivit pentru accesul actual la PostgreSQL și la bibliotecile Node ale aplicației. Endpointurile de checkout și cele pentru callback/status trebuie să fie server-side și separate de interfață. Sursa: https://vercel.com/docs/functions/functions-api-reference
