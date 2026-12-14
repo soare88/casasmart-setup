@@ -38,12 +38,11 @@ Open Prices (proiect Open Food Facts) are un model public în care o observație
 Această sursă poate susține un rezultat strict pe sucursală numai dacă adaptorul CasaSmart verifică toate condițiile următoare înainte de afișare:
 
 - codul produsului din preț este identic cu EAN/GTIN scanat;
-- observația are o dovadă asociată de tip bon sau etichetă de raft;
-- locația este o sucursală fizică identificată și are coordonate/adresă utilizabile;
-- data observației și moneda sunt prezente;
+- dovada asociată este de tip `PRICE_TAG` sau `RECEIPT`;
+- locația este o sucursală fizică OpenStreetMap din România, cu identificator și adresă utilizabile;
+- data observației și moneda sunt prezente, iar data se încadrează în limita de vechime stabilită;
 - observațiile duplicate sunt excluse prin `duplicate_of__isnull=true`;
-- prețul trebuie să aibă dovadă și să fie asociat unei locații fizice cu identificator OpenStreetMap și țării România;
-- interfața arată magazinul, prețul, data observației și faptul că prețul a fost observat, nu garantat la casa de marcat.
+- interfața arată magazinul, sucursala, prețul, data observației și legătura către dovadă, explicând că prețul a fost observat la acea dată și nu este o ofertă oficială garantată de retailer.
 
 Open Prices este o contribuție comunitară, nu un flux oficial al retailerilor. O fotografie documentează prețul la momentul și locația trimiterii; nu demonstrează că prețul este încă valabil acum sau că sucursala are produsul în stoc. API-ul public de prețuri nu expune starea unui flag de moderare, iar endpointul `/api/v1/flags` este rezervat moderatorilor. CasaSmart nu poate exclude automat prețurile semnalate doar din răspunsul public; dacă lipsa unui flag deschis este criteriu obligatoriu, integrarea nu poate prezenta rezultatele ca verificate până când Open Prices nu oferă un câmp public pentru această stare sau acces autorizat la datele de moderare. CasaSmart trebuie să impună o limită de vechime configurabilă și să nu numească „actual” un preț în afara ei. La verificarea din 14 decembrie 2026, pagina publică de țări Open Prices indica 341 de prețuri în 32 de locații pentru România; cifrele se pot schimba și trebuie reverificate înainte de lansare. Acest nivel de acoperire nu permite promisiunea a cinci rezultate apropiate pentru fiecare adresă. Nici API-ul, nici exportul public nu garantează cinci sucursale apropiate în România. Dacă rămân mai puțin de cinci rezultate eligibile, aplicația afișează doar acele rezultate; dacă nu există niciunul, comunică limpede că nu are prețuri verificate disponibile. Nu completează lista cu prețuri la nivel de lanț sau estimări.
 
