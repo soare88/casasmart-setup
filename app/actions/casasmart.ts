@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
+import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, user as users } from '@/lib/db/schema'
 
 async function getAuthenticatedUserForUtilities() {
@@ -339,7 +340,8 @@ export async function searchProductsByName(value: string) {
   )).limit(8)
 
   const results = new Map<string, {
-    barcode: string
+    barcode: string | null
+    suggestion?: boolean
     name: string
     brand: string
     quantity: string
@@ -369,7 +371,16 @@ export async function searchProductsByName(value: string) {
       productUrl: '',
     })
   }
-  return [...results.values()].slice(0, 8)
+  const catalogResults = [...results.values()].slice(0, 8)
+  const suggestions = searchLocalProductSuggestions(query, 5).map((item) => ({
+    ...item,
+    barcode: null,
+    productType: 'Sugestie orientativă',
+    imageUrl: '',
+    productUrl: '',
+    suggestion: true,
+  }))
+  return [...catalogResults, ...suggestions]
 }
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
   const [existing] = await db.select({ id: shoppingItems.id }).from(shoppingItems).where(and(
