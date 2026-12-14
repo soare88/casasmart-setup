@@ -1,4 +1,5 @@
-import { boolean, foreignKey, index, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { boolean, check, foreignKey, index, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -151,7 +152,17 @@ export const utilityPayments = pgTable('utility_payment', {
     foreignColumns: [utilityBills.id, utilityBills.householdId],
     name: 'utility_payment_bill_household_fk',
   }).onDelete('restrict'),
+  check('utility_payment_positive_amount_check', sql`${table.amount} > 0`),
+  check('utility_payment_currency_check', sql`${table.currency} ~ '^[A-Z]{3}
+  uniqueIndex('utility_payment_provider_event_unique').on(table.providerKey, table.providerEventId),
+  index('utility_payment_household_created_idx').on(table.householdId, table.createdAt),
+  index('utility_payment_bill_created_idx').on(table.billId, table.createdAt),
+])
+`),
+  check('utility_payment_provider_key_check', sql`length(btrim(${table.providerKey})) > 0`),
+  check('utility_payment_idempotency_key_check', sql`length(btrim(${table.idempotencyKey})) > 0`),
   uniqueIndex('utility_payment_idempotency_unique').on(table.idempotencyKey),
+  uniqueIndex('utility_payment_bill_active_unique').on(table.billId).where(sql`${table.status} IN ('pending', 'processing')`),
   uniqueIndex('utility_payment_provider_ref_unique').on(table.providerKey, table.providerReference),
   uniqueIndex('utility_payment_provider_event_unique').on(table.providerKey, table.providerEventId),
   index('utility_payment_household_created_idx').on(table.householdId, table.createdAt),
