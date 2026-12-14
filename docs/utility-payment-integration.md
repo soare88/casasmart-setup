@@ -8,6 +8,15 @@ Fundația bazei de date pentru integrarea viitoare este pregătită în PR-ul cu
 
 ## Opțiuni de parteneriat cercetate
 
+| Opțiune | Rol publicat | Ce rămâne de confirmat pentru CasaSmart PWA |
+|---|---|---|
+| myb.expert | API B2B pentru încasarea facturilor, peste 30 de companii/furnizori | Suport web/redirect, identificarea facturii, metoda și statusul final al plății; accesul la API cere parteneriat și documente semnate |
+| Pago B2B | Peste 400 de furnizori, integrare prin SDK white-label nativ | Compatibilitate PWA; pagina publică descrie SDK nativ, nu un API web public |
+| SmartPay | Inițiere A2A și status pentru plată individuală, prin bănci suportate | Nu este catalog de facturi; trebuie deja cunoscute beneficiarul și referința facturii, iar accesul cere KYC, contract și mTLS X.509 |
+
+Pentru CasaSmart PWA, myb.expert este prima opțiune de evaluat ca serviciu de facturi. SmartPay poate fi evaluat separat ca rail de plată dacă integrarea de facturi nu gestionează plata. Pago rămâne o opțiune dacă oferă explicit suport web/PWA sau dacă produsul devine aplicație nativă.
+
+
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
 
 Pagina oficială descrie o singură integrare B2B pentru peste 30 de companii/furnizori de utilități. Accesul la specificații se acordă după discuția de integrare, stabilirea condițiilor comerciale și semnarea documentelor. Este prima opțiune de evaluat pentru CasaSmart; paginile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate cu specificația partenerului înainte de codul de checkout.
