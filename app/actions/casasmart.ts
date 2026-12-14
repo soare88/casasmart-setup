@@ -283,7 +283,7 @@ export async function lookupProductByBarcode(value: string) {
     productType: productType === 'food' ? 'Aliment' : productType === 'beauty' ? 'Produs de igienă sau cosmetic' : productType === 'petfood' ? 'Hrană pentru animale' : 'Produs',
     category,
     imageUrl: product.image_front_url?.trim().slice(0, 500) || '',
-    productUrl: product.url?.trim().slice(0, 500) || '',
+    productUrl: `https://world.openfoodfacts.org/product/${encodeURIComponent(barcode)}`,
   }
 
   await db.insert(productCatalog).values({
