@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
+import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
 
@@ -329,9 +330,27 @@ export async function searchProductsByName(value: string) {
 
   await ensureProductCatalogTable()
   const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
+  const namePrefix = query + '%'
+  const isRomanianBeerQuery = query.toLocaleLowerCase('ro-RO') === 'bere'
+  const categoryPatterns = isRomanianBeerQuery ? [pattern, '%beer%'] : [pattern]
+  const categoryConditions = categoryPatterns.map((categoryPattern) => ilike(productCatalog.categories, categoryPattern))
   const catalogMatches = await db.select().from(productCatalog)
-    .where(or(ilike(productCatalog.name, pattern), ilike(productCatalog.brand, pattern)))
-    .orderBy(desc(productCatalog.updatedAt))
+    .where(or(
+      ilike(productCatalog.name, pattern),
+      ilike(productCatalog.brand, pattern),
+      ...categoryConditions,
+    ))
+    .orderBy(
+      sql<number>`CASE
+        WHEN lower(${productCatalog.name}) = lower(${query}) THEN 0
+        WHEN ${productCatalog.name} ILIKE ${namePrefix} THEN 1
+        WHEN ${productCatalog.brand} ILIKE ${namePrefix} THEN 2
+        WHEN ${productCatalog.categories} ILIKE ${pattern} OR (${isRomanianBeerQuery} AND ${productCatalog.categories} ILIKE '%beer%') THEN 3
+        ELSE 4
+      END`,
+      asc(productCatalog.name),
+      desc(productCatalog.updatedAt),
+    )
     .limit(8)
 
   const user = await getUser()
@@ -346,7 +365,8 @@ export async function searchProductsByName(value: string) {
   )).limit(8)
 
   const results = new Map<string, {
-    barcode: string
+    barcode: string | null
+    suggestion?: boolean
     name: string
     brand: string
     quantity: string
@@ -376,9 +396,18 @@ export async function searchProductsByName(value: string) {
       productUrl: '',
     })
   }
-  return [...results.values()].slice(0, 8)
+  const catalogResults = [...results.values()].slice(0, 8)
+  const suggestions = searchLocalProductSuggestions(query, 8).map((item) => ({
+    ...item,
+    quantity: '',
+    barcode: null,
+    productType: 'Sugestie orientativă',
+    imageUrl: '',
+    productUrl: '',
+    suggestion: true,
+  }))
+  return [...catalogResults, ...suggestions]
 }
-
 async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
   const [existing] = await db.select({ id: shoppingItems.id }).from(shoppingItems).where(and(
     eq(shoppingItems.householdId, householdId), eq(shoppingItems.name, name), eq(shoppingItems.checked, false),
