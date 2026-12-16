@@ -124,6 +124,7 @@ export const utilityBills = pgTable('utility_bill', {
   currency: text('currency').notNull().default('RON'),
   dueDate: text('dueDate').notNull(),
   billingPeriod: text('billingPeriod').notNull(),
+  referenceEncrypted: text('referenceEncrypted'),
   paid: boolean('paid').notNull().default(false),
   paidAt: timestamp('paidAt'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),

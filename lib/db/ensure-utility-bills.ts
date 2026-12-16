@@ -23,6 +23,9 @@ export async function ensureUtilityBillsTable() {
       )
     `)
     await db.execute(sql`
+      ALTER TABLE "utility_bill" ADD COLUMN IF NOT EXISTS "referenceEncrypted" text
+    `)
+    await db.execute(sql`
       CREATE INDEX IF NOT EXISTS "utility_bill_household_due_idx"
       ON "utility_bill" ("householdId", "dueDate")
     `)

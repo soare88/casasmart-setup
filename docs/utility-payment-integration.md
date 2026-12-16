@@ -56,9 +56,9 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 
 ## Datele facturii necesare înainte de checkout
 
-Formularul și tabela curente păstrează furnizorul, tipul utilității, suma, moneda, scadența și perioada facturată. Nu păstrează codul de client/loc de consum, numărul sau codul de bare al facturii și nici datele exacte ale beneficiarului. Aceste înregistrări pot organiza și urmări facturile, dar nu identifică singure o factură care poate fi achitată.
+Formularul păstrează furnizorul, tipul utilității, suma, moneda, scadența și perioada facturată. Dacă este configurată cheia de criptare, utilizatorul poate adăuga opțional o referință a facturii. Referința este introdusă manual și nu este validată la furnizor. Codul de client/loc de consum, codul de bare și datele exacte ale beneficiarului nu sunt colectate. Înregistrarea nu este suficientă pentru inițierea unei plăți.
 
-Înaintea unui adapter de plată, specificația partenerului trebuie să clarifice dacă poate găsi factura după o referință de client sau dacă utilizatorul trebuie să o introducă. Dacă este necesară stocarea unei referințe sensibile, se adaugă un câmp separat, limitat la gospodăria autentificată, protejat la stocare și exclus din loguri; retenția se stabilește după cerințele partenerului. Până atunci, checkoutul nu se inițiază și beneficiarul nu se deduce doar din numele furnizorului.
+Înaintea unui adapter de plată, specificația partenerului trebuie să clarifice dacă poate găsi factura după o referință de client sau dacă utilizatorul trebuie să o introducă. Nu colecta coduri de client până nu sunt necesare. Referința opțională este criptată cu AES-256-GCM și legată de gospodărie și factură. Interfața arată doar ultimele patru caractere când referința este suficient de lungă. Nu include referința în loguri. Retenția și câmpurile necesare plății se stabilesc după cerințele partenerului. Checkoutul nu se inițiază și beneficiarul nu se deduce doar din numele furnizorului.
 
 ## Runtime propus pe Vercel pentru stiva CasaSmart
 
@@ -82,3 +82,9 @@ Regiunea Function trebuie aleasă după verificarea regiunii PostgreSQL, pentru 
 5. Leagă plata confirmată de factura exactă și gospodăria ei, într-o tranzacție de bază de date.
 6. Testează anularea, expirarea, răspunsurile întârziate, plata dublă și rambursarea în sandbox înainte de activarea producției.
 7. Activează plata în producție numai după verificarea contractuală, de securitate și operațională a întregului flux.
+
+## Configurarea referinței opționale
+
+Setează `UTILITY_BILL_REFERENCE_KEY` ca secret de server în mediul Vercel. Valoarea trebuie să fie o cheie aleatorie de 32 de octeți codificată Base64, de exemplu generată local cu `openssl rand -base64 32`. Păstrează cheia în gestiunea de secrete și o copie de recuperare protejată. Nu o publica în Git și nu o expune prin variabile `NEXT_PUBLIC_`.
+
+Fără o cheie validă, câmpul nu este afișat, iar facturile obișnuite pot fi adăugate în continuare. Cheia trebuie să rămână disponibilă pentru decriptarea referințelor existente. Înainte de rotație, migrează datele cu cheia veche și verifică recuperarea. Nu există rotație automată.

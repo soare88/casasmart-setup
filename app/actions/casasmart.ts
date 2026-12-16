@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
+import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
 import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
@@ -118,13 +119,19 @@ export async function getUtilityBills() {
     currency: bill.currency,
     dueDate: bill.dueDate,
     billingPeriod: bill.billingPeriod,
+    referenceHint: utilityBillReferenceHint(bill.referenceEncrypted, householdId, bill.id),
     paid: bill.paid,
     paidAt: bill.paidAt?.toISOString() ?? null,
     createdAt: bill.createdAt.toISOString(),
   }))
 }
 
-export async function addUtilityBill(input: { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string }) {
+export async function getUtilityBillReferenceAvailability() {
+  await getAuthenticatedUserForUtilities()
+  return isUtilityBillReferenceConfigured()
+}
+
+export async function addUtilityBill(input: { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string; reference?: string }) {
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureUtilityBillsTable()
@@ -141,10 +148,25 @@ export async function addUtilityBill(input: { provider: string; serviceType: str
   if (!isValidDateOnly(dueDate)) throw new Error('Introdu o dată reală pentru scadență.')
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
 
+  const id = randomUUID()
+  const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, id)
   await db.insert(utilityBills).values({
-    id: randomUUID(), householdId, userId: user.id, provider, serviceType,
+    id, householdId, userId: user.id, provider, serviceType, referenceEncrypted,
     amount: amount.toFixed(2), currency: 'RON', dueDate, billingPeriod,
   })
+  revalidatePath('/utilities')
+}
+
+export async function setUtilityBillReference(id: string, reference: string) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  const referenceEncrypted = encryptUtilityBillReference(reference, householdId, id)
+  const [updated] = await db.update(utilityBills).set({ referenceEncrypted, updatedAt: new Date() })
+    .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+    .returning({ id: utilityBills.id })
+  if (!updated) throw new Error('Factura nu a fost găsită în gospodărie.')
   revalidatePath('/utilities')
 }
 

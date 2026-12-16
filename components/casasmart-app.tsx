@@ -10,7 +10,7 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, getUtilityBillReferenceAvailability, markUtilityBillPaid, setUtilityBillReference, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 
@@ -469,6 +469,13 @@ function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: str
 
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const [bills, setBills] = useState(initialBills)
+  const [referenceEnabled, setReferenceEnabled] = useState(false)
+  const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
+  useEffect(() => {
+    let active = true
+    void getUtilityBillReferenceAvailability().then((enabled) => { if (active) setReferenceEnabled(enabled) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -505,6 +512,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       amount: Number(formData.get('amount')),
       dueDate: String(formData.get('dueDate') ?? ''),
       billingPeriod: String(formData.get('billingPeriod') ?? ''),
+      reference: String(formData.get('reference') ?? ''),
     }), 'Factura a fost adăugată.')
     if (saved) (document.querySelector('.utility-form') as HTMLFormElement | null)?.reset()
   }
@@ -529,6 +537,12 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
           const isOverdue = !bill.paid && bill.dueDate < today
           return <article className="utility-bill" key={bill.id}>
             <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{money.format(bill.amount)}</strong></div>
+            {bill.referenceHint && <p className="field-note">Referință {bill.referenceHint}</p>}
+            {referenceEnabled && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'Modifică referința' : 'Adaugă referință'}</button></div>}
+            {referenceEnabled && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
+              const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'Referința a fost salvată.')
+              if (saved) setEditingReferenceId(null)
+            }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
             <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button><button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
           </article>
         })}</div>}
@@ -539,6 +553,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
           <label>Furnizor<input name="provider" required maxLength={100} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
           <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue="electricity"><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required placeholder="ex. 185,50" /></label></div>
           <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" required /></label><label>Data scadenței<input name="dueDate" type="date" required /></label></div>
+          {referenceEnabled && <label>Referința facturii <span className="optional">opțional</span><input name="reference" maxLength={120} autoComplete="off" placeholder="Numărul de pe factură" /></label>}
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Adaugă factura'}</button>
         </form>
         <div className="utility-payment-note"><strong>Plata online</strong><p>Plățile online nu sunt încă active. CasaSmart nu colectează date de card. Integrarea va porni după confirmarea unui furnizor de plăți și primirea accesului de partener.</p></div>
