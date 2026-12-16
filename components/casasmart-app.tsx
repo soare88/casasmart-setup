@@ -30,7 +30,7 @@ const categoryIcons: Record<string, typeof Package> = {
 }
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
 
-export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [] }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[] }) {
+export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [], initialTodayLabel, initialWeekdayLabel }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[]; initialTodayLabel: string; initialWeekdayLabel: string }) {
   const router = useRouter()
   const [data, setData] = useState(initialData)
   const [view, setView] = useState<View>(initialView)
@@ -250,12 +250,12 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">Astăzi, {initialTodayLabel}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">
           {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
-          {view === 'overview' && <Overview data={data} lowStock={lowStock} estimatedTotal={estimatedTotal} setView={setView} onAdd={() => setModal('inventory')} onInvite={handleInvite} />}
+          {view === 'overview' && <Overview data={data} lowStock={lowStock} estimatedTotal={estimatedTotal} setView={setView} onAdd={() => setModal('inventory')} onInvite={handleInvite} weekdayLabel={initialWeekdayLabel} />}
           {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} query={query} setQuery={setQuery} onAdd={() => setModal('inventory')} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} />}
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
           {view === 'budget' && <BudgetView items={data.shopping} total={estimatedTotal} />}
@@ -553,11 +553,11 @@ function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof
   return <button className={`nav-item${active ? ' is-active' : ''}`} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={active ? 2.2 : 1.8} /><span>{label}</span>{typeof count === 'number' && count > 0 && <span className="nav-count">{count}</span>}</button>
 }
 
-function Overview({ data, lowStock, estimatedTotal, setView, onAdd, onInvite }: { data: DashboardData; lowStock: InventoryItem[]; estimatedTotal: number; setView: (view: View) => void; onAdd: () => void; onInvite: () => void }) {
+function Overview({ data, lowStock, estimatedTotal, setView, onAdd, onInvite, weekdayLabel }: { data: DashboardData; lowStock: InventoryItem[]; estimatedTotal: number; setView: (view: View) => void; onAdd: () => void; onInvite: () => void; weekdayLabel: string }) {
   const firstName = data.user.name.split(' ')[0]
   const progress = data.inventory.length ? Math.round(((data.inventory.length - lowStock.length) / data.inventory.length) * 100) : 100
   return <>
-    <section className="welcome-row"><div><p className="eyebrow">{new Intl.DateTimeFormat('ro-RO', { weekday: 'long' }).format(new Date()).toLocaleUpperCase('ro-RO')}, O ZI BUNĂ PENTRU ORDINE</p><h1>Bună, {firstName} <span className="greeting-period">.</span></h1><p className="welcome-subtitle">Casa ta e în echilibru. Uite ce se întâmplă astăzi.</p></div><button className="button button-primary add-main" type="button" onClick={onAdd}><Plus size={17} />Adaugă produs</button></section>
+    <section className="welcome-row"><div><p className="eyebrow">{weekdayLabel}, O ZI BUNĂ PENTRU ORDINE</p><h1>Bună, {firstName} <span className="greeting-period">.</span></h1><p className="welcome-subtitle">Casa ta e în echilibru. Uite ce se întâmplă astăzi.</p></div><button className="button button-primary add-main" type="button" onClick={onAdd}><Plus size={17} />Adaugă produs</button></section>
     <section className="summary-grid" aria-label="Rezumatul gospodăriei">
       <SummaryCard icon={Boxes} label="Produse în casă" value={String(data.inventory.length).padStart(2, '0')} note="în inventarul tău" tone="green" />
       <SummaryCard icon={CircleAlert} label="Stoc redus" value={String(lowStock.length).padStart(2, '0')} note={lowStock.length ? 'necesită atenție' : 'totul este în regulă'} tone="amber" onClick={() => setView('inventory')} />
