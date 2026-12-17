@@ -1,4 +1,5 @@
-import { boolean, numeric, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { boolean, check, foreignKey, index, numeric, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -123,8 +124,44 @@ export const utilityBills = pgTable('utility_bill', {
   currency: text('currency').notNull().default('RON'),
   dueDate: text('dueDate').notNull(),
   billingPeriod: text('billingPeriod').notNull(),
+  referenceEncrypted: text('referenceEncrypted'),
   paid: boolean('paid').notNull().default(false),
   paidAt: timestamp('paidAt'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})
+}, (table) => [
+  uniqueIndex('utility_bill_id_household_unique').on(table.id, table.householdId),
+])
+
+export const utilityPayments = pgTable('utility_payment', {
+  id: text('id').primaryKey(),
+  householdId: text('householdId').notNull(),
+  billId: text('billId').notNull(),
+  providerKey: text('providerKey').notNull(),
+  status: text('status').notNull().default('pending'),
+  amount: numeric('amount', { precision: 12, scale: 2 }).notNull(),
+  currency: text('currency').notNull().default('RON'),
+  idempotencyKey: text('idempotencyKey').notNull(),
+  providerReference: text('providerReference'),
+  providerEventId: text('providerEventId'),
+  providerSecretEncrypted: text('providerSecretEncrypted'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+  confirmedAt: timestamp('confirmedAt'),
+}, (table) => [
+  foreignKey({
+    columns: [table.billId, table.householdId],
+    foreignColumns: [utilityBills.id, utilityBills.householdId],
+    name: 'utility_payment_bill_household_fk',
+  }).onDelete('restrict'),
+  check('utility_payment_positive_amount_check', sql`${table.amount} > 0`),
+  check('utility_payment_currency_check', sql`${table.currency} SIMILAR TO '[A-Z][A-Z][A-Z]'`),
+  check('utility_payment_provider_key_check', sql`length(btrim(${table.providerKey})) > 0`),
+  check('utility_payment_idempotency_key_check', sql`length(btrim(${table.idempotencyKey})) > 0`),
+  uniqueIndex('utility_payment_idempotency_unique').on(table.idempotencyKey),
+  uniqueIndex('utility_payment_bill_active_unique').on(table.billId).where(sql`${table.status} IN ('pending', 'processing')`),
+  uniqueIndex('utility_payment_provider_ref_unique').on(table.providerKey, table.providerReference),
+  uniqueIndex('utility_payment_provider_event_unique').on(table.providerKey, table.providerEventId),
+  index('utility_payment_household_created_idx').on(table.householdId, table.createdAt),
+  index('utility_payment_bill_created_idx').on(table.billId, table.createdAt),
+])

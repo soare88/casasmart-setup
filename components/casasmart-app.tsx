@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
@@ -10,9 +10,10 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, getUtilityBillReferenceAvailability, markUtilityBillPaid, setUtilityBillReference, searchProductsByName, startUtilityPayment, checkUtilityPayment,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
+import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
@@ -271,7 +272,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
       </nav>
 
-      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => { setProductName(event.target.value); setBarcode(''); setProductDetails(null); setBarcodeMessage('') }} /></label>{catalogSearchBusy && productName.trim().length >= 3 && <p className="field-note" role="status">Caut în baza de produse CasaSmart…</p>}{catalogMatches.filter((item) => item.barcode !== barcode).length > 0 && <div className="catalog-results" role="listbox" aria-label="Produse și sugestii CasaSmart">{catalogMatches.filter((item) => item.barcode !== barcode).map((item) => <button key={item.barcode || `${item.name}-${item.brand}-${item.suggestion ? 'suggestion' : 'local'}`} className="catalog-result" type="button" role="option" onClick={() => { setBarcode(item.barcode ?? ''); setProductName(item.brand ? `${item.brand} ${item.name}` : item.name); setProductCategory(item.category); setProductDetails(item.suggestion ? null : item); setBarcodeMessage(item.suggestion ? 'Sugestie orientativă selectată; poți adăuga codul de bare mai târziu.' : 'Produs selectat din baza CasaSmart.') }}><strong>{item.brand ? `${item.brand} · ${item.name}` : item.name}</strong><small>{[item.quantity, item.categories].filter(Boolean).join(' · ') || item.category}{item.suggestion ? ' · sugestie, fără cod de bare' : ` · cod ${item.barcode}`}</small></button>)}</div>}{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">Caută „{productName.trim()}” pe Monitorul Prețurilor <ArrowRight size={14} /></a><p className="field-note">Căutarea se face manual pe pagina oficială; verifică marca și cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
+      {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => { setProductName(event.target.value); setBarcode(''); setProductDetails(null); setBarcodeMessage('') }} /></label>{catalogSearchBusy && productName.trim().length >= 3 && <p className="field-note" role="status">Caut în baza de produse CasaSmart…</p>}{catalogMatches.filter((item) => item.barcode !== barcode).length > 0 && <div className="catalog-results" role="listbox" aria-label="Produse și sugestii CasaSmart">{catalogMatches.filter((item) => item.barcode !== barcode).map((item) => <button key={item.barcode || `${item.name}-${item.brand}-${item.suggestion ? 'suggestion' : 'local'}`} className="catalog-result" type="button" role="option" onClick={() => { setBarcode(item.barcode ?? ''); setProductName(item.brand ? `${item.brand} ${item.name}` : item.name); setProductCategory(item.category); setProductDetails(item.suggestion ? null : item); setBarcodeMessage(item.suggestion ? 'Sugestie orientativă selectată; poți adăuga codul de bare mai târziu.' : 'Produs selectat din baza CasaSmart.') }}><strong>{item.brand ? `${item.brand} · ${item.name}` : item.name}</strong><small>{[item.quantity, item.categories].filter(Boolean).join(' · ') || item.category}{item.suggestion ? ' · sugestie, fără cod de bare' : ` · cod ${item.barcode}`}</small></button>)}</div>}{catalogMatches.some((item) => item.productUrl.includes('openfoodfacts.org')) && <p className="field-note">Date din <a href="https://openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a> · <a href="https://www.feed-me-app.com/open-data.html" target="_blank" rel="noreferrer">Export Feed Me</a></p>}{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">Caută „{productName.trim()}” pe Monitorul Prețurilor <ArrowRight size={14} /></a><p className="field-note">Căutarea se face manual pe pagina oficială; verifică marca și cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
       {scannerOpen && <BarcodeScannerDialog onDetected={handleBarcodeDetected} onClose={() => setScannerOpen(false)} />}
       {modal === 'shopping' && <Modal title="Adaugă pe listă" description="Notează ce ai nevoie pentru următoarea cumpărătură." onClose={() => setModal(null)}><form className="modal-form" action={submitShopping}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Lapte" /></label><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0.1" step="0.1" defaultValue="1" required /></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><label>Preț estimat <span className="optional">RON · opțional</span><input name="price" type="number" min="0" step="0.01" placeholder="0,00" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se adaugă…' : 'Adaugă pe listă'}</button></form></Modal>}
       {modal === 'invite' && <Modal title="Invită familia" description="Trimite acest link membrilor familiei. Este valabil 14 zile." onClose={() => setModal(null)}><div className="invite-content"><div className="invite-url">{inviteLink || 'Se pregătește linkul…'}</div><button className="button button-primary" type="button" onClick={shareInvite} disabled={!inviteLink}><Share2 size={16} />Trimite în altă aplicație</button><a className="button button-outline" href={`https://wa.me/?text=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`} target="_blank" rel="noreferrer">WhatsApp</a><a className="button button-outline" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteLink)}`} target="_blank" rel="noreferrer">Facebook</a><a className="button button-outline" href={`sms:?body=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`}>Mesaj SMS</a><a className="button button-outline" href={`mailto:?subject=${encodeURIComponent('Invitație CasaSmart')}&body=${encodeURIComponent(`Te invit să te alături gospodăriei noastre CasaSmart: ${inviteLink}`)}`}>E-mail</a><button className="button button-outline" type="button" onClick={copyInvite} disabled={!inviteLink}><Copy size={16} />Copiază linkul</button><p>„Trimite în altă aplicație” deschide opțiunile de distribuire ale telefonului, inclusiv TikTok dacă este disponibil. Oricine are linkul se poate alătura gospodăriei tale; distribuie-l doar cu persoane de încredere.</p></div></Modal>}
@@ -318,157 +319,15 @@ async function compressProductPhoto(file: File): Promise<string> {
   }
 }
 
-function cameraPermissionMessage(error: unknown) {
-  const name = error instanceof DOMException ? error.name : ''
-  if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Accesul la cameră este blocat. Deschide permisiunile site-ului din pictograma de lângă adresă, setează Camera pe „Permite”, apoi închide și redeschide scanerul.'
-  }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'Nu am găsit o cameră conectată la acest dispozitiv.'
-  }
-  if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Camera este folosită de altă aplicație sau nu poate porni. Închide aplicațiile care folosesc camera și încearcă din nou.'
-  }
-  if (!window.isSecureContext) {
-    return 'Camera funcționează doar pe o conexiune securizată. Deschide CasaSmart la adresa HTTPS.'
-  }
-  return 'Nu am putut porni camera. Verifică permisiunea pentru acest site și încearcă din nou.'
-}
-
-type BarcodeDetectorResult = { rawValue: string }
-type BarcodeDetectorInstance = { detect(source: HTMLVideoElement): Promise<BarcodeDetectorResult[]> }
-type BarcodeDetectorConstructor = {
-  new(options?: { formats?: string[] }): BarcodeDetectorInstance
-  getSupportedFormats?: () => Promise<string[]>
-}
-type ZXingResult = { getText(): string }
-type ZXingControls = { stop(): void }
-type ZXingReader = {
-  decodeFromVideoDevice(deviceId: string | null, video: HTMLVideoElement, callback: (result: ZXingResult | undefined) => void): Promise<ZXingControls>
-}
-type ZXingBrowserModule = { BrowserMultiFormatReader: new() => ZXingReader }
-
-let zxingBrowserPromise: Promise<ZXingBrowserModule> | null = null
-
-function loadZXingBrowser() {
-  const browserWindow = window as Window & { ZXingBrowser?: ZXingBrowserModule }
-  if (browserWindow.ZXingBrowser) return Promise.resolve(browserWindow.ZXingBrowser)
-  if (!zxingBrowserPromise) {
-    zxingBrowserPromise = new Promise<ZXingBrowserModule>((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js'
-      script.async = true
-      script.onload = () => {
-        if (browserWindow.ZXingBrowser) resolve(browserWindow.ZXingBrowser)
-        else {
-          zxingBrowserPromise = null
-          reject(new Error('Scannerul nu s-a putut încărca.'))
-        }
-      }
-      script.onerror = () => {
-        zxingBrowserPromise = null
-        reject(new Error('Scannerul nu s-a putut încărca.'))
-      }
-      document.head.appendChild(script)
-    })
-  }
-  return zxingBrowserPromise
-}
-
-function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const onDetectedRef = useRef(onDetected)
-  onDetectedRef.current = onDetected
-  const [error, setError] = useState('')
-  const [permissionRequested, setPermissionRequested] = useState(false)
-
-  useEffect(() => {
-    let stream: MediaStream | null = null
-    let controls: ZXingControls | null = null
-    let cancelled = false
-    let frame = 0
-    let detecting = false
-
-    if (!permissionRequested) return
-
-    async function startScanner() {
-      if (!window.isSecureContext) {
-        setError('Camera funcționează doar pe HTTPS. Deschide CasaSmart la adresa HTTPS.')
-        return
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setError('Acest browser nu oferă acces la cameră. Deschide CasaSmart într-un browser actual sau introdu codul manual.')
-        return
-      }
-      const video = videoRef.current
-      if (!video) return
-      try {
-        const Detector = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
-        if (Detector) {
-          const supported = Detector.getSupportedFormats
-            ? await Detector.getSupportedFormats()
-            : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
-          const formats = supported.filter((format) => ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'].includes(format))
-          if (formats.length) {
-            const detector = new Detector({ formats })
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-            if (cancelled) {
-              stream.getTracks().forEach((track) => track.stop())
-              return
-            }
-            video.srcObject = stream
-            await video.play()
-
-            const scanFrame = async () => {
-              if (cancelled) return
-              if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-                detecting = true
-                try {
-                  const [result] = await detector.detect(video)
-                  if (result?.rawValue) {
-                    onDetectedRef.current(result.rawValue)
-                    return
-                  }
-                } catch {
-                  // Keep scanning while the camera focuses.
-                } finally {
-                  detecting = false
-                }
-              }
-              if (!cancelled) frame = requestAnimationFrame(scanFrame)
-            }
-            scanFrame()
-            return
-          }
-        }
-
-        const zxing = await loadZXingBrowser()
-        if (cancelled) return
-        controls = await new zxing.BrowserMultiFormatReader().decodeFromVideoDevice(null, video, (result) => {
-          if (result && !cancelled) {
-            onDetectedRef.current(result.getText())
-            controls?.stop()
-          }
-        })
-      } catch (error) {
-        if (!cancelled) setError(cameraPermissionMessage(error))
-      }
-    }
-
-    void startScanner()
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(frame)
-      controls?.stop()
-      stream?.getTracks().forEach((track) => track.stop())
-    }
-  }, [permissionRequested])
-
-  return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>{permissionRequested ? 'Îndreaptă camera spre cod.' : 'Permiți accesul la cameră pentru a scana produsul?'}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div>{permissionRequested ? <><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>{error ? 'Închide și verifică permisiunea' : 'Introdu codul manual'}</button></> : <div className="modal-form"><p className="field-note">CasaSmart va folosi camera numai pentru citirea codului de bare. Browserul poate afișa separat confirmarea permisiunii.</p><button type="button" className="button button-primary" onClick={() => setPermissionRequested(true)}>Activează camera</button><button type="button" className="button button-outline scanner-close" onClick={onClose}>Nu acum</button></div>}</section></div>
-}
-
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const [bills, setBills] = useState(initialBills)
+  const [referenceEnabled, setReferenceEnabled] = useState(false)
+  const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
+  useEffect(() => {
+    let active = true
+    void getUtilityBillReferenceAvailability().then((enabled) => { if (active) setReferenceEnabled(enabled) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -505,8 +364,36 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       amount: Number(formData.get('amount')),
       dueDate: String(formData.get('dueDate') ?? ''),
       billingPeriod: String(formData.get('billingPeriod') ?? ''),
+      reference: String(formData.get('reference') ?? ''),
     }), 'Factura a fost adăugată.')
     if (saved) (document.querySelector('.utility-form') as HTMLFormElement | null)?.reset()
+  }
+
+  async function startPayment(bill: UtilityBill) {
+    const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: bill.currency }).format(bill.amount)
+    const mode = bill.paymentMode === 'sandbox' ? ' în mediul de test' : ''
+    if (!window.confirm(`Continui plata${mode} pentru ${bill.provider}, ${amount}? Verifică datele și pe pagina furnizorului de plăți.`)) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await startUtilityPayment(bill.id)
+      if (!result.ok) {
+        setError(result.message)
+        setBills(await getUtilityBills())
+        return
+      }
+      window.location.assign(result.redirectUrl)
+    } catch {
+      setError('Plata nu poate fi inițiată acum. Verifică starea înainte de a încerca din nou.')
+    } finally { setBusy(false) }
+  }
+
+  async function checkPayment(bill: UtilityBill) {
+    await runBillAction(async () => {
+      const result = await checkUtilityPayment(bill.id)
+      if (!result.ok) throw new Error(result.message)
+    }, 'Starea plății a fost actualizată.')
   }
 
   function displayDate(value: string) {
@@ -527,9 +414,20 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
         <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
         {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
           const isOverdue = !bill.paid && bill.dueDate < today
+          const paymentLocked = ['pending', 'processing', 'succeeded'].includes(bill.paymentStatus ?? '')
           return <article className="utility-bill" key={bill.id}>
             <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{money.format(bill.amount)}</strong></div>
-            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button><button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
+            {bill.referenceHint && <p className="field-note">Referință {bill.referenceHint}</p>}
+            {referenceEnabled && !paymentLocked && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'Modifică referința' : 'Adaugă referință'}</button></div>}
+            {referenceEnabled && !paymentLocked && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
+              const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'Referința a fost salvată.')
+              if (saved) setEditingReferenceId(null)
+            }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
+            {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
+            {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
+            {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
+            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions">{!paymentLocked && <button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button>}<button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
           </article>
         })}</div>}
       </section>
@@ -539,9 +437,10 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
           <label>Furnizor<input name="provider" required maxLength={100} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
           <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue="electricity"><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required placeholder="ex. 185,50" /></label></div>
           <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" required /></label><label>Data scadenței<input name="dueDate" type="date" required /></label></div>
+          {referenceEnabled && <label>Referința facturii <span className="optional">opțional</span><input name="reference" maxLength={120} autoComplete="off" placeholder="Numărul de pe factură" /></label>}
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Adaugă factura'}</button>
         </form>
-        <div className="utility-payment-note"><strong>Plata online</strong><p>Plățile online nu sunt încă active. CasaSmart nu colectează date de card. Integrarea va porni după confirmarea unui furnizor de plăți și primirea accesului de partener.</p></div>
+        <div className="utility-payment-note"><strong>Plata online</strong><p>Plata online apare pentru furnizorii configurați și facturile cu referință. CasaSmart nu colectează date de card. Confirmarea se verifică prin furnizorul de plăți.</p></div>
       </section>
     </div>
   </section>
