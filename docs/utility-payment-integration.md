@@ -108,3 +108,13 @@ Setează `SMARTPAY_CHECKOUT_ENABLED=true` numai după validarea integrării în 
 Folosește o bază de date separată pentru sandbox. Aplicația blochează sandboxul în mediul Vercel Production și nu marchează factura ca achitată la o plată de test. Pentru producție sunt necesare `SMARTPAY_ENV=production`, `SMARTPAY_ENABLE_LIVE=true`, credențiale de producție și activarea checkoutului după validarea contractuală și tehnică. Păstrează cheile disponibile pentru verificarea tranzacțiilor în curs. Nu comuta o bază de test la producție.
 
 Factura și referința sunt introduse de utilizator și nu sunt validate automat la furnizor. Verifică sursa facturii și câmpurile cerute de partener înainte de lansare. Confirmarea în aplicație se face la apăsarea „Verifică starea plății”. Este necesară o procedură operațională de reconciliere pentru răspunsuri incerte, expirări și rambursări. Verifică în sandbox formatul răspunsului de status și comportamentul real al redirectului. Nu s-au efectuat plăți și nu s-a validat accesul bancar real.
+
+## Reconciliere automată
+
+Ruta `GET /api/cron/smartpay-reconciliation` verifică plățile existente, fără a iniția altele. Schedules rulează la 15 minute și procesează cel mult patru înregistrări pe execuție, cu maximum două cereri simultane. Înregistrările cu erori sunt mutate la sfârșitul cozii pentru a permite progresul celorlalte. Rezervările vechi de peste 15 minute fără referință de furnizor sunt închise ca eșuate. Inițierea trebuie să revendice atomic rezervarea înainte de orice cerere de plată.
+
+Configurează `CRON_SECRET` cu un secret aleator de cel puțin 32 de caractere în Vercel și setează `SMARTPAY_RECONCILIATION_ENABLED=true` după validarea în sandbox. Ruta respinge cererile fără antetul Bearer corect. Cu reconcilierea dezactivată, ruta nu accesează baza de date sau furnizorul. Configurează monitorizarea execuțiilor cu HTTP 503 și a tranzacțiilor rămase în curs. Un răspuns incert al furnizorului rămâne blocat pentru verificare, fără reinițiere automată.
+
+Programarea folosește [Vercel Schedules](https://vercel.com/docs/schedules), disponibil în beta. Verifică limitele planului și regulile furnizorului pentru frecvența cererilor înainte de activare. Execuțiile din producție nu verifică tranzacții din sandbox. Pentru un volum mai mare, ajustează capacitatea și monitorizarea înainte de lansare.
+
+Testează autentificarea rutei cu `node --test lib/payments/cron-auth.test.mjs`. Reconcilierea reală necesită verificare cu baza de date și sandboxul partenerului.

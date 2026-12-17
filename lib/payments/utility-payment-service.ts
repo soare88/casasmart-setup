@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { db } from '@/lib/db'
 import { utilityBills, utilityPayments } from '@/lib/db/schema'
@@ -87,9 +87,11 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
   try {
     const session = await client.authenticate()
     const sealed = sealPaymentTokens({ token: session.token, refreshToken: session.refreshToken }, scope)
-    await db.update(utilityPayments).set({
+    const [claimed] = await db.update(utilityPayments).set({
       providerReference: session.paymentId, providerSecretEncrypted: sealed, updatedAt: new Date(),
-    }).where(eq(utilityPayments.id, paymentId))
+    }).where(and(eq(utilityPayments.id, paymentId), eq(utilityPayments.status, 'pending'), isNull(utilityPayments.providerReference)))
+      .returning({ id: utilityPayments.id })
+    if (!claimed) throw new Error('Reservation expired')
     attempted = true
     const checkout = await client.initiate(session, {
       creditorName: reservation.payee.creditorName, creditorIban: reservation.payee.creditorIban,
@@ -100,7 +102,7 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
   } catch {
     // An ambiguous initiation must never be retried automatically.
     if (!attempted) {
-      await db.update(utilityPayments).set({ status: 'failed', providerSecretEncrypted: null, updatedAt: new Date() }).where(eq(utilityPayments.id, paymentId))
+      await db.update(utilityPayments).set({ status: 'failed', providerSecretEncrypted: null, updatedAt: new Date() }).where(and(eq(utilityPayments.id, paymentId), eq(utilityPayments.status, 'pending')))
     }
     throw new UtilityPaymentError(attempted
       ? 'Rezultatul inițierii este incert. Verifică starea înainte de orice altă plată.'
@@ -108,11 +110,12 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
   }
 }
 
-export async function checkSmartPay(householdId: string, billId: string): Promise<{ state: State }> {
+export async function checkSmartPay(householdId: string, billId: string, paymentId?: string): Promise<{ state: State }> {
   const client = configuredClient()
   await ensureUtilityPaymentsTable()
   const [payment] = await db.select().from(utilityPayments).where(and(
     eq(utilityPayments.householdId, householdId), eq(utilityPayments.billId, billId), eq(utilityPayments.providerKey, 'smartpay-' + paymentEnvironment()),
+    paymentId ? eq(utilityPayments.id, paymentId) : undefined,
   )).orderBy(desc(utilityPayments.createdAt)).limit(1)
   if (payment && ['succeeded', 'failed', 'cancelled'].includes(payment.status)) return { state: payment.status as State }
   if (!payment || !payment.providerReference || !payment.providerSecretEncrypted) throw new UtilityPaymentError('Plata necesită verificare manuală.')
@@ -159,4 +162,48 @@ export async function checkSmartPay(householdId: string, billId: string): Promis
   })
   const [current] = await db.select({ status: utilityPayments.status }).from(utilityPayments).where(eq(utilityPayments.id, payment.id)).limit(1)
   return { state: current.status === 'succeeded' || current.status === 'failed' || current.status === 'cancelled' ? current.status : 'processing' }
+}
+
+/** Reconcile existing payments only. This never initiates a payment. */
+export async function reconcileSmartPayBatch() {
+  configuredClient()
+  await ensureUtilityPaymentsTable()
+  const providerKey = 'smartpay-' + paymentEnvironment()
+  const now = new Date()
+  // No provider reference means initiation cannot have happened. The checkout
+  // path must claim the pending row before it can call the provider.
+  const abandoned = await db.select({ id: utilityPayments.id }).from(utilityPayments)
+    .where(and(eq(utilityPayments.providerKey, providerKey), eq(utilityPayments.status, 'pending'),
+      isNull(utilityPayments.providerReference), lt(utilityPayments.createdAt, new Date(now.getTime() - 15 * 60_000))))
+    .orderBy(asc(utilityPayments.createdAt)).limit(100)
+  const expired = abandoned.length ? await db.update(utilityPayments).set({ status: 'failed', updatedAt: now })
+    .where(and(inArray(utilityPayments.id, abandoned.map((row) => row.id)), eq(utilityPayments.status, 'pending'),
+      isNull(utilityPayments.providerReference))).returning({ id: utilityPayments.id }) : []
+  const candidates = await db.select({
+    id: utilityPayments.id, householdId: utilityPayments.householdId, billId: utilityPayments.billId,
+  }).from(utilityPayments).where(and(
+    eq(utilityPayments.providerKey, providerKey), inArray(utilityPayments.status, ['pending', 'processing']),
+    isNotNull(utilityPayments.providerReference), isNotNull(utilityPayments.providerSecretEncrypted),
+    lt(utilityPayments.updatedAt, new Date(now.getTime() - 60_000)),
+  )).orderBy(asc(utilityPayments.updatedAt)).limit(4)
+
+  const counts = { checked: 0, processing: 0, succeeded: 0, failed: 0, cancelled: 0, errors: 0, expiredReservations: expired.length }
+  // Limit concurrent provider requests and rotate unsuccessful candidates to the back.
+  for (let i = 0; i < candidates.length; i += 2) {
+    await Promise.all(candidates.slice(i, i + 2).map(async (candidate) => {
+      try {
+        const { state } = await checkSmartPay(candidate.householdId, candidate.billId, candidate.id)
+        counts.checked += 1
+        counts[state] += 1
+      } catch {
+        counts.errors += 1
+        try {
+          await db.update(utilityPayments).set({ updatedAt: new Date() }).where(and(
+            eq(utilityPayments.id, candidate.id), inArray(utilityPayments.status, ['pending', 'processing']),
+          ))
+        } catch { /* The next scheduled run can retry. */ }
+      }
+    }))
+  }
+  return counts
 }
