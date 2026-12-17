@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm'
+import { inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { productCatalog } from '@/lib/db/schema'
 import { romanianProductSeed } from '@/lib/data/romanian-product-seed'
@@ -24,12 +24,14 @@ async function prepareProductCatalog() {
     )
   `)
 
-  // The seed is inserted in one statement. Existing catalog entries always win.
-  const [existingSeed] = await db.select({ barcode: productCatalog.barcode })
-    .from(productCatalog).where(eq(productCatalog.source, seedSource)).limit(1)
-  if (existingSeed) return
+  // Fill missing entries without replacing products already in the catalog.
+  const existing = await db.select({ barcode: productCatalog.barcode }).from(productCatalog)
+    .where(inArray(productCatalog.barcode, romanianProductSeed.map(([barcode]) => barcode)))
+  const existingCodes = new Set(existing.map((item) => item.barcode))
+  const missing = romanianProductSeed.filter(([barcode]) => !existingCodes.has(barcode))
+  if (!missing.length) return
 
-  await db.insert(productCatalog).values(romanianProductSeed.map(([barcode, name, brand, beer]) => ({
+  await db.insert(productCatalog).values(missing.map(([barcode, name, brand, beer]) => ({
     barcode, name, brand,
     categories: beer ? 'bere, beer' : '',
     productType: 'Aliment',
