@@ -2,33 +2,44 @@
 
 ## Starea curentă
 
-CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Nu inițiază și nu confirmă plăți online. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
+CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
+
+Fundația bazei de date pentru integrarea viitoare este pregătită în PR-ul curent: registrul separat `utility_payment` păstrează starea tranzacției, suma copiată din factură, cheia de idempotency, referința furnizorului și ID-ul evenimentului de confirmare. Cheile unice previn procesarea dublă, iar o singură plată poate rămâne în starea `pending` sau `processing` pentru fiecare factură. Suma trebuie să fie pozitivă, moneda un cod ISO de trei litere, iar cheile furnizorului și de idempotency ne-goale. Adapterul viitor trebuie să refuze o factură deja achitată înainte de a crea o nouă tentativă. Tabela nu stochează date de card, tokenuri sau corpuri brute de webhook. Crearea registrului este idempotentă și legată de gospodărie/factură. O factură asociată unei tranzacții nu poate fi ștearsă, astfel încât istoricul plăților nu dispare odată cu factura. Inițierea și verificarea sunt disponibile prin acțiuni server atunci când integrarea este configurată. În lipsa configurării, facturile pot fi marcate manual.
 
 ## Opțiuni de parteneriat cercetate
 
+| Opțiune | Rol publicat | Ce rămâne de confirmat pentru CasaSmart PWA |
+|---|---|---|
+| myb.expert | API B2B pentru încasarea facturilor, peste 30 de companii/furnizori | Suport web/redirect, identificarea facturii, metoda și statusul final al plății; accesul la API cere parteneriat și documente semnate |
+| Pago B2B | Peste 400 de furnizori, integrare prin SDK white-label nativ | Compatibilitate PWA; pagina publică descrie SDK nativ, nu un API web public |
+| SmartPay | Inițiere A2A și status pentru plată individuală, prin bănci suportate | Nu este catalog de facturi; trebuie deja cunoscute beneficiarul și referința facturii, iar accesul cere KYC, contract și mTLS X.509 |
+
+Pentru CasaSmart PWA, myb.expert este prima opțiune de evaluat ca serviciu de facturi. SmartPay poate fi evaluat separat ca rail de plată dacă integrarea de facturi nu gestionează plata. Pago rămâne o opțiune dacă oferă explicit suport web/PWA sau dacă produsul devine aplicație nativă.
+
+
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
 
-Pagina oficială descrie un API B2B de încasare a facturilor pentru aplicații, site-uri și platforme digitale, cu peste 30 de furnizori de utilități în România. Documentația API este furnizată după stabilirea parteneriatului și semnarea documentelor. Acest model pare potrivit pentru un frontend Next.js/PWA, dar compatibilitatea tehnică și comercială, fluxul de onboarding al utilizatorului și acoperirea furnizorilor trebuie confirmate înainte de integrare.
+Pagina oficială descrie o singură integrare B2B pentru peste 30 de companii/furnizori de utilități. Accesul la specificații se acordă după discuția de integrare, stabilirea condițiilor comerciale și semnarea documentelor. Este prima opțiune de evaluat pentru CasaSmart; paginile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate cu specificația partenerului înainte de codul de checkout.
 
-Sursă: https://myb.expert/ro/api-services/romania-utility-bill-payment-api
+Surse oficiale: https://myb.expert/en/api-services/romania-utility-bill-payment-api și https://myb.expert/en/developers
 
-### Pago B2B: acoperire mai largă, compatibilitatea web trebuie clarificată
+### Pago B2B: acoperire mai largă, integrarea publicată este nativă
 
-Pagina publică Pago descrie o integrare white-label cu peste 400 de furnizori din România, printr-un SDK nativ și un proces de parteneriat/configurare/testare. Informațiile publice nu confirmă că SDK-ul nativ poate fi folosit într-o aplicație web/PWA Next.js.
+Pagina B2B Pago descrie acces la peste 400 de furnizori și un SDK white-label nativ; partenerii îl primesc după discuție și configurare, apoi echipele testează integrarea împreună. CasaSmart rulează ca PWA web, iar pagina publică nu documentează suport web/PWA. Compatibilitatea trebuie cerută explicit; dacă soluția cere SDK nativ, ar necesita o aplicație nativă sau un wrapper și nu se poate conecta direct în Next.js.
 
-Sursă: https://www.pago.ro/en/b2b
+Sursă oficială: https://www.pago.ro/b2b
 
 ### SmartPay: componentă A2A pentru checkout, nu catalog de facturi
 
-SmartPay publică o API de inițiere a plăților account-to-account. API-ul de plată simplă primește beneficiar, IBAN-ul creditorului, suma, detaliile plății și URL-ul de întoarcere, apoi întoarce o adresă web de checkout către care aplicația redirecționează utilizatorul. Acest flux poate evita colectarea datelor de card de CasaSmart.
+SmartPay publică o API de inițiere a plăților account-to-account. API-ul de plată individuală primește beneficiarul, IBAN-ul creditorului, suma, detaliile plății și URL-ul de întoarcere, apoi întoarce o adresă web de checkout către care aplicația redirecționează utilizatorul. Acest flux poate evita colectarea datelor de card de CasaSmart.
 
-SmartPay nu identifică singur furnizorul și factura de utilitate: datele exacte ale beneficiarului și facturii trebuie obținute dintr-un serviciu de facturi autorizat sau din factura verificată de utilizator. Documentația publică afișează un API de verificare a statusului pentru plăți în lot; documentația vizibilă nu stabilește suficient fluxul de confirmare finală pentru o plată simplă de factură. Nu trebuie marcată o factură ca plătită până nu există confirmarea finală specificată pentru partener.
+SmartPay nu identifică singur furnizorul și factura de utilitate: datele exacte ale beneficiarului și facturii trebuie obținute dintr-un serviciu de facturi sau din factura verificată de utilizator. Documentația curentă include atât inițierea unei plăți individuale, cât și un API de status pentru plata individuală, care solicită băncii debitoare statusul real. Este o cale documentată de verificare; interpretarea statusurilor care înseamnă plată finală și momentul în care factura poate fi marcată achitată trebuie mapate exact după specificația de partener. Un redirect de întoarcere singur nu este confirmare.
 
-Integrarea SmartPay cere onboarding de partener, KYC, contract, certificat X.509 client și un client_id asociat certificatului. Pentru sandbox sunt enumerate NDA și certificat de test separat. API-urile folosesc mTLS, iar tokenurile sunt asociate identificatorului de plată. Aceste cerințe exclud o integrare sigură doar cu o cheie API publică și trebuie implementate server-side.
+Integrarea SmartPay cere onboarding de partener, KYC și contract; client_id este asociat certificatului X.509 al partenerului, iar documentația cere certificat de sandbox separat de cel de producție. Tokenurile sunt legate de identificatorul plății; certificatele și tokenurile trebuie păstrate exclusiv server-side. Astfel, plata A2A poate fi evaluată ca rail după accesul contractual, dar nu înlocuiește registrul de facturare și identificarea furnizorului.
 
-Sursa: https://docs.pay.smartfintech.eu/
+Sursa oficială: https://docs.pay.smartfintech.eu/
 
-CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori SDK. Prima evaluare tehnică trebuie să clarifice dacă un singur partener de facturi poate și încasa plata prin redirect web sau dacă e nevoie de un API de facturi împreună cu un furnizor A2A separat. Compatibilitatea web/PWA, acoperirea furnizorilor, confirmarea plății simple și condițiile contractuale sunt criterii obligatorii de go/no-go.
+CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori SDK. Pentru aplicația web/PWA, prima evaluare este myb.expert: să confirme furnizorii acoperiți, identificarea facturii, metoda și statusul de plată, plus compatibilitatea redirectului web. SmartPay poate fi evaluat separat ca rail A2A numai dacă fluxul de factură furnizează beneficiarul și referința necesară; API-ul său public descrie inițiere și status pentru o plată individuală, dar accesul este condiționat de onboarding. Pago are cea mai mare acoperire publicată, însă SDK-ul prezentat este nativ, deci nu se presupune compatibilitate cu PWA. Nu s-au trimis solicitări către parteneri.
 
 ## Cerințe înainte de lansarea plăților reale
 
@@ -38,9 +49,16 @@ CasaSmart nu contactează furnizorii și nu presupune că are acces la API ori S
 - CasaSmart nu colectează și nu stochează numărul cardului sau CVV-ul.
 - Suma și beneficiarul plății se citesc din factura stocată sau din răspunsul verificat al agregatorului, nu se acceptă din nou ca valori neverificate din browser.
 - Se validează gazda redirectului returnat de partener; nu se folosește un URL furnizat direct de browser.
+- URL-ul temporar de checkout nu se salvează în registru sau în loguri; după validarea gazdei, este returnat o singură dată utilizatorului autentificat.
 - Plata are o stare separată de factura manual marcată achitată. Se salvează referința tranzacției, suma, moneda, starea, marcajul temporal și cheile de idempotency necesare, fără date de card.
 - O factură se marchează ca plătită online doar după confirmarea finală autentică definită de partener. Un redirect de succes în browser sau o stare intermediară nu este confirmare de decontare.
-- Până la conectarea și verificarea furnizorului, acțiunea disponibilă este doar marcarea manuală a unei facturi plătite extern.
+- Până la configurarea și verificarea furnizorului, acțiunea disponibilă este marcarea manuală a unei facturi plătite extern.
+
+## Datele facturii necesare înainte de checkout
+
+Formularul păstrează furnizorul, tipul utilității, suma, moneda, scadența și perioada facturată. Dacă este configurată cheia de criptare, utilizatorul poate adăuga opțional o referință a facturii. Referința este introdusă manual și nu este validată la furnizor. Codul de client/loc de consum, codul de bare și datele exacte ale beneficiarului nu sunt colectate. Înregistrarea nu este suficientă pentru inițierea unei plăți.
+
+Înaintea unui adapter de plată, specificația partenerului trebuie să clarifice dacă poate găsi factura după o referință de client sau dacă utilizatorul trebuie să o introducă. Nu colecta coduri de client până nu sunt necesare. Referința opțională este criptată cu AES-256-GCM și legată de gospodărie și factură. Interfața arată doar ultimele patru caractere când referința este suficient de lungă. Nu include referința în loguri. Retenția și câmpurile necesare plății se stabilesc după cerințele partenerului. Checkoutul nu se inițiază și beneficiarul nu se deduce doar din numele furnizorului.
 
 ## Runtime propus pe Vercel pentru stiva CasaSmart
 
@@ -48,7 +66,7 @@ CasaSmart folosește Next.js App Router și PostgreSQL. Vercel publică Route Ha
 
 Certificatele, cheile private, identificatorii de client și tokenurile vor fi configurate ca variabile Vercel de tip Secret pentru mediul necesar, numai pe server și fără prefix `NEXT_PUBLIC_`. Valorile de tip Secret nu sunt recuperabile din dashboard după salvare; după configurare este necesar un deployment nou. Sursă: https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types
 
-Rutele propuse, care nu sunt încă implementate:
+Arhitectura inițial propusă includea următoarele rute. Implementarea curentă folosește acțiuni server autentificate pentru inițiere și verificare la cerere:
 - `POST /api/utilities/payments/checkout`: primește ID-ul facturii, verifică sesiunea și gospodăria, citește suma din PostgreSQL și cere checkoutul furnizorului folosind cheia de idempotency.
 - `POST /api/utilities/payments/callback`: verifică autenticitatea notificării strict după specificația partenerului, apoi actualizează tranzacția și factura în aceeași tranzacție PostgreSQL. Un redirect al browserului nu este confirmare de plată.
 - `GET /api/utilities/payments/[id]`: întoarce utilizatorului autentificat doar statusul tranzacției sale; la nevoie, confirmarea se recitește server-side de la furnizor.
@@ -64,3 +82,45 @@ Regiunea Function trebuie aleasă după verificarea regiunii PostgreSQL, pentru 
 5. Leagă plata confirmată de factura exactă și gospodăria ei, într-o tranzacție de bază de date.
 6. Testează anularea, expirarea, răspunsurile întârziate, plata dublă și rambursarea în sandbox înainte de activarea producției.
 7. Activează plata în producție numai după verificarea contractuală, de securitate și operațională a întregului flux.
+
+## Configurarea referinței opționale
+
+Setează `UTILITY_BILL_REFERENCE_KEY` ca secret de server în mediul Vercel. Valoarea trebuie să fie o cheie aleatorie de 32 de octeți codificată Base64, de exemplu generată local cu `openssl rand -base64 32`. Păstrează cheia în gestiunea de secrete și o copie de recuperare protejată. Nu o publica în Git și nu o expune prin variabile `NEXT_PUBLIC_`.
+
+Fără o cheie validă, câmpul nu este afișat, iar facturile obișnuite pot fi adăugate în continuare. Cheia trebuie să rămână disponibilă pentru decriptarea referințelor existente. Înainte de rotație, migrează datele cu cheia veche și verifică recuperarea. Nu există rotație automată.
+
+## Adaptor SmartPay pregătit pentru sandbox
+
+`lib/payments/smartpay.mjs` implementează transportul HTTPS cu mTLS, autentificarea, inițierea, reîmprospătarea tokenurilor și citirea statusului conform [specificației publice SmartPay](https://docs.pay.smartfintech.eu/). Hosturile sunt fixe, redirectul este verificat, iar suma este exprimată în bani întregi la intrare. Numai ACSC/ACCC este clasificat ca decontare finală. `lib/payments/payment-secrets.mjs` oferă criptare autentificată pentru tokenuri, legată de gospodărie, factură și înregistrarea plății.
+
+Adaptorul este conectat prin acțiuni server autentificate la registru și interfață. Este dezactivat implicit. Inițierea rezervă plata într-o tranzacție, păstrează tokenurile criptat și blochează o nouă încercare dacă rezultatul este incert. Verificarea statusului actualizează atomic factura doar după ACSC/ACCC în producție. Revenirea din browser nu confirmă plata. Operațiunile incerte fără referință necesită reconciliere manuală la partener.
+
+### Configurare de test
+
+Configurează exclusiv pe server, în mediul de test, `SMARTPAY_ENV=sandbox`, `SMARTPAY_CLIENT_ID`, `SMARTPAY_CERT_BASE64`, `SMARTPAY_KEY_BASE64`, `SMARTPAY_RETURN_URL` (HTTPS pe domeniul aplicației) și `UTILITY_PAYMENT_TOKEN_KEY` (32 de octeți aleatorii în Base64). Certificatele și credențialele se obțin numai prin înrolarea contractuală. Nu le publica în Git sau în variabile NEXT_PUBLIC_. Cheia de criptare trebuie păstrată pentru recuperarea tokenurilor și rotită prin migrare controlată. Producția necesită suplimentar `SMARTPAY_ENABLE_LIVE=true`; această setare singură nu conectează plata la aplicație.
+
+Pentru testele fără rețea rulează `node --test lib/payments/smartpay.test.mjs`. Ele verifică fluxul cu transport simulat, blocarea redirecturilor nepermise, statusurile și criptarea tokenurilor. Nu verifică accesul mTLS real, formatul efectiv al răspunsului sandbox sau decontarea bancară. Confirmă aceste elemente cu sandboxul partenerului înainte de activare. Documentația descrie `transactionStatus` în payload generic, deci maparea răspunsului trebuie confirmată în sandbox. La reîmprospătare specificația transmite refresh_token în query; evită jurnalizarea URL-urilor în infrastructură.
+
+### Activarea controlată
+
+Setează `SMARTPAY_CHECKOUT_ENABLED=true` numai după validarea integrării în sandbox. `SMARTPAY_VERIFIED_PAYEES` este un tablou JSON de obiecte cu `provider` (eticheta exactă folosită în factură), `creditorName` și `creditorIban`. Operatorul trebuie să verifice independent fiecare beneficiar și IBAN cu furnizorul. Un nume introdus de utilizator nu stabilește destinația banilor. Nu adăuga conturi bancare din surse neverificate.
+
+Folosește o bază de date separată pentru sandbox. Aplicația blochează sandboxul în mediul Vercel Production și nu marchează factura ca achitată la o plată de test. Pentru producție sunt necesare `SMARTPAY_ENV=production`, `SMARTPAY_ENABLE_LIVE=true`, credențiale de producție și activarea checkoutului după validarea contractuală și tehnică. Păstrează cheile disponibile pentru verificarea tranzacțiilor în curs. Nu comuta o bază de test la producție.
+
+Factura și referința sunt introduse de utilizator și nu sunt validate automat la furnizor. Verifică sursa facturii și câmpurile cerute de partener înainte de lansare. Confirmarea în aplicație se face la apăsarea „Verifică starea plății”. Este necesară o procedură operațională de reconciliere pentru răspunsuri incerte, expirări și rambursări. Verifică în sandbox formatul răspunsului de status și comportamentul real al redirectului. Nu s-au efectuat plăți și nu s-a validat accesul bancar real.
+
+## Reconciliere automată
+
+Ruta `GET /api/cron/smartpay-reconciliation` verifică plățile existente, fără a iniția altele. Schedules rulează la 15 minute și procesează cel mult patru înregistrări pe execuție, cu maximum două cereri simultane. Înregistrările cu erori sunt mutate la sfârșitul cozii pentru a permite progresul celorlalte. Rezervările vechi de peste 15 minute fără referință de furnizor sunt închise ca eșuate. Inițierea trebuie să revendice atomic rezervarea înainte de orice cerere de plată.
+
+Configurează `CRON_SECRET` cu un secret aleator de cel puțin 32 de caractere în Vercel și setează `SMARTPAY_RECONCILIATION_ENABLED=true` după validarea în sandbox. Ruta respinge cererile fără antetul Bearer corect. Cu reconcilierea dezactivată, ruta nu accesează baza de date sau furnizorul. Configurează monitorizarea execuțiilor cu HTTP 503 și a tranzacțiilor rămase în curs. Un răspuns incert al furnizorului rămâne blocat pentru verificare, fără reinițiere automată.
+
+Programarea folosește [Vercel Schedules](https://vercel.com/docs/schedules), disponibil în beta. Verifică limitele planului și regulile furnizorului pentru frecvența cererilor înainte de activare. Execuțiile din producție nu verifică tranzacții din sandbox. Pentru un volum mai mare, ajustează capacitatea și monitorizarea înainte de lansare.
+
+Testează autentificarea rutei cu `node --test lib/payments/cron-auth.test.mjs`. Reconcilierea reală necesită verificare cu baza de date și sandboxul partenerului.
+
+## Test de integrare local
+
+Rulează `pnpm test:payments:integration` după instalarea dependențelor. Testul pornește PostgreSQL WASM în memorie, ascultă doar pe localhost și simulează răspunsurile SmartPay. Nu are nevoie de credențiale și nu efectuează plăți reale.
+
+Suita verifică izolarea gospodăriilor, prevenirea încercărilor duplicate, răspunsurile incerte, recuperarea rezervărilor abandonate, reconcilierea și diferența dintre sandbox și producție. Testele locale nu înlocuiesc verificarea mTLS, a contractului API și a decontării în sandboxul partenerului. PostgreSQL WASM nu reproduce toate condițiile de concurență ale unei baze PostgreSQL distribuite.
