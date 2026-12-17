@@ -144,11 +144,9 @@ export async function getUtilityBillReferenceAvailability() {
   return isUtilityBillReferenceConfigured()
 }
 
-export async function addUtilityBill(input: { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string; reference?: string }) {
-  const user = await getAuthenticatedUserForUtilities()
-  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  await ensureUtilityBillsTable()
+type UtilityBillInput = { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string; reference?: string }
 
+function validateUtilityBill(input: UtilityBillInput) {
   const provider = String(input.provider ?? '').trim().slice(0, 100)
   const serviceType = String(input.serviceType ?? '')
   const allowedServices = ['electricity', 'gas', 'water', 'internet', 'mobile', 'other']
@@ -157,15 +155,41 @@ export async function addUtilityBill(input: { provider: string; serviceType: str
   const billingPeriod = String(input.billingPeriod ?? '')
   if (!provider) throw new Error('Introdu numele furnizorului.')
   if (!allowedServices.includes(serviceType)) throw new Error('Alege un tip valid de utilitate.')
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) throw new Error('Introdu o sumă validă în lei.')
+  const cents = Math.round(amount * 100)
+  if (!Number.isFinite(amount) || cents < 1 || amount > 1000000 || Math.abs(amount * 100 - cents) > 0.000001) throw new Error('Introdu o sumă validă în lei, cu cel mult două zecimale.')
   if (!isValidDateOnly(dueDate)) throw new Error('Introdu o dată reală pentru scadență.')
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
+  return { provider, serviceType, amount: amount.toFixed(2), dueDate, billingPeriod }
+}
 
+export async function addUtilityBill(input: UtilityBillInput) {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  const values = validateUtilityBill(input)
   const id = randomUUID()
   const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, id)
   await db.insert(utilityBills).values({
-    id, householdId, userId: user.id, provider, serviceType, referenceEncrypted,
-    amount: amount.toFixed(2), currency: 'RON', dueDate, billingPeriod,
+    id, householdId, userId: user.id, ...values, referenceEncrypted, currency: 'RON',
+  })
+  revalidatePath('/utilities')
+}
+
+export async function updateUtilityBill(id: string, input: UtilityBillInput) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const values = validateUtilityBill(input)
+  await ensureUtilityPaymentsTable()
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ paid: utilityBills.paid, provider: utilityBills.provider }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost găsită în gospodărie.')
+    if (bill.paid) throw new Error('O factură achitată nu poate fi modificată.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments)
+      .where(and(eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId))).limit(1)
+    if (payment) throw new Error('Factura are istoric de plată și nu poate fi modificată.')
+    await tx.update(utilityBills).set({ ...values, ...(bill.provider !== values.provider ? { referenceEncrypted: null } : {}), updatedAt: new Date() }).where(eq(utilityBills.id, id))
   })
   revalidatePath('/utilities')
 }
