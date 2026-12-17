@@ -27,6 +27,7 @@ function cameraError(error: unknown) {
 }
 
 export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
+  const cameraInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const controlsRef = useRef<ScanControls | null>(null)
@@ -193,21 +194,20 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
       {status === 'live' && <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}
       {(status === 'starting' || status === 'reading') && <p className="field-note" role="status">{status === 'starting' ? 'Se deschide camera…' : 'Se citește fotografia…'}</p>}
       <div className="modal-form">
-        {status !== 'live' && <button type="button" className="button button-primary" disabled={status !== 'idle'} onClick={() => void startCamera()}>Activează camera</button>}
+        {status !== 'live' && <div><button type="button" className="button button-primary scanner-close" disabled={status !== 'idle'} onClick={() => cameraInputRef.current?.click()}>Deschide camera telefonului</button>
+          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden disabled={status !== 'idle'}
+            onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void readPhoto(file) }} />
+        </div>}
+        {status !== 'live' && <button type="button" className="button button-outline" disabled={status !== 'idle'} onClick={() => void startCamera()}>Scanează video în browser</button>}
         {status !== 'live' && <button type="button" className="button button-outline scanner-close" aria-expanded={permissionPanel}
           aria-controls="camera-permission-settings" onClick={() => setPermissionPanel(!permissionPanel)}>Setări permisiune cameră</button>}
         {permissionPanel && <div id="camera-permission-settings" className="field-note">
           <p>În Chrome, permite camera pentru site-ul <strong>{typeof window !== 'undefined' ? window.location.hostname : 'CasaSmart'}</strong>.</p>
           <button type="button" className="button button-outline scanner-close" onClick={openCameraSettings}>Încearcă deschiderea setărilor Chrome</button>
           <p>{settingsAttempted ? 'Dacă setările nu s-au deschis, ' : 'Dacă browserul nu permite deschiderea directă, '}deschide site-ul în Chrome, apasă pictograma din stânga adresei → Permisiuni → Cameră → Permite.</p>
-          <p>Verifică și Android → Setări → Aplicații → Chrome → Permisiuni → Cameră. Revino aici și apasă „Activează camera”.</p>
+          <p>Verifică și Android → Setări → Aplicații → Chrome → Permisiuni → Cameră. Revino aici și apasă „Scanează video în browser”.</p>
           <a href="https://support.google.com/chrome/answer/2693767?co=GENIE.Platform%3DAndroid" target="_blank" rel="noreferrer">Ajutor Google pentru permisiunea camerei</a>
         </div>}
-        <label className="button button-outline scanner-close">
-          Fă o fotografie a codului
-          <input type="file" accept="image/*" capture="environment" hidden disabled={status === 'reading' || status === 'starting'}
-            onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void readPhoto(file) }} />
-        </label>
         <label className="button button-outline scanner-close">
           Alege din galerie
           <input type="file" accept="image/*" hidden disabled={status === 'reading' || status === 'starting'}
