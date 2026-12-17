@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
@@ -13,6 +13,7 @@ import {
   addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
+import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
@@ -316,155 +317,6 @@ async function compressProductPhoto(file: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
-}
-
-function cameraPermissionMessage(error: unknown) {
-  const name = error instanceof DOMException ? error.name : ''
-  if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Accesul la cameră este blocat. Deschide permisiunile site-ului din pictograma de lângă adresă, setează Camera pe „Permite”, apoi închide și redeschide scanerul.'
-  }
-  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'Nu am găsit o cameră conectată la acest dispozitiv.'
-  }
-  if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Camera este folosită de altă aplicație sau nu poate porni. Închide aplicațiile care folosesc camera și încearcă din nou.'
-  }
-  if (!window.isSecureContext) {
-    return 'Camera funcționează doar pe o conexiune securizată. Deschide CasaSmart la adresa HTTPS.'
-  }
-  return 'Nu am putut porni camera. Verifică permisiunea pentru acest site și încearcă din nou.'
-}
-
-type BarcodeDetectorResult = { rawValue: string }
-type BarcodeDetectorInstance = { detect(source: HTMLVideoElement): Promise<BarcodeDetectorResult[]> }
-type BarcodeDetectorConstructor = {
-  new(options?: { formats?: string[] }): BarcodeDetectorInstance
-  getSupportedFormats?: () => Promise<string[]>
-}
-type ZXingResult = { getText(): string }
-type ZXingControls = { stop(): void }
-type ZXingReader = {
-  decodeFromVideoDevice(deviceId: string | null, video: HTMLVideoElement, callback: (result: ZXingResult | undefined) => void): Promise<ZXingControls>
-}
-type ZXingBrowserModule = { BrowserMultiFormatReader: new() => ZXingReader }
-
-let zxingBrowserPromise: Promise<ZXingBrowserModule> | null = null
-
-function loadZXingBrowser() {
-  const browserWindow = window as Window & { ZXingBrowser?: ZXingBrowserModule }
-  if (browserWindow.ZXingBrowser) return Promise.resolve(browserWindow.ZXingBrowser)
-  if (!zxingBrowserPromise) {
-    zxingBrowserPromise = new Promise<ZXingBrowserModule>((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js'
-      script.async = true
-      script.onload = () => {
-        if (browserWindow.ZXingBrowser) resolve(browserWindow.ZXingBrowser)
-        else {
-          zxingBrowserPromise = null
-          reject(new Error('Scannerul nu s-a putut încărca.'))
-        }
-      }
-      script.onerror = () => {
-        zxingBrowserPromise = null
-        reject(new Error('Scannerul nu s-a putut încărca.'))
-      }
-      document.head.appendChild(script)
-    })
-  }
-  return zxingBrowserPromise
-}
-
-function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const onDetectedRef = useRef(onDetected)
-  onDetectedRef.current = onDetected
-  const [error, setError] = useState('')
-  const [permissionRequested, setPermissionRequested] = useState(false)
-
-  useEffect(() => {
-    let stream: MediaStream | null = null
-    let controls: ZXingControls | null = null
-    let cancelled = false
-    let frame = 0
-    let detecting = false
-
-    if (!permissionRequested) return
-
-    async function startScanner() {
-      if (!window.isSecureContext) {
-        setError('Camera funcționează doar pe HTTPS. Deschide CasaSmart la adresa HTTPS.')
-        return
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setError('Acest browser nu oferă acces la cameră. Deschide CasaSmart într-un browser actual sau introdu codul manual.')
-        return
-      }
-      const video = videoRef.current
-      if (!video) return
-      try {
-        const Detector = (window as Window & { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector
-        if (Detector) {
-          const supported = Detector.getSupportedFormats
-            ? await Detector.getSupportedFormats()
-            : ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf']
-          const formats = supported.filter((format) => ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf'].includes(format))
-          if (formats.length) {
-            const detector = new Detector({ formats })
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-            if (cancelled) {
-              stream.getTracks().forEach((track) => track.stop())
-              return
-            }
-            video.srcObject = stream
-            await video.play()
-
-            const scanFrame = async () => {
-              if (cancelled) return
-              if (!detecting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-                detecting = true
-                try {
-                  const [result] = await detector.detect(video)
-                  if (result?.rawValue) {
-                    onDetectedRef.current(result.rawValue)
-                    return
-                  }
-                } catch {
-                  // Keep scanning while the camera focuses.
-                } finally {
-                  detecting = false
-                }
-              }
-              if (!cancelled) frame = requestAnimationFrame(scanFrame)
-            }
-            scanFrame()
-            return
-          }
-        }
-
-        const zxing = await loadZXingBrowser()
-        if (cancelled) return
-        controls = await new zxing.BrowserMultiFormatReader().decodeFromVideoDevice(null, video, (result) => {
-          if (result && !cancelled) {
-            onDetectedRef.current(result.getText())
-            controls?.stop()
-          }
-        })
-      } catch (error) {
-        if (!cancelled) setError(cameraPermissionMessage(error))
-      }
-    }
-
-    void startScanner()
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(frame)
-      controls?.stop()
-      stream?.getTracks().forEach((track) => track.stop())
-    }
-  }, [permissionRequested])
-
-  return <div className="modal-backdrop" role="presentation"><section className="modal-card scanner-card" role="dialog" aria-modal="true" aria-labelledby="scanner-title"><div className="modal-heading"><div><h2 id="scanner-title">Scanează codul de bare</h2><p>{permissionRequested ? 'Îndreaptă camera spre cod.' : 'Permiți accesul la cameră pentru a scana produsul?'}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Închide scanarea"><X size={19} /></button></div>{permissionRequested ? <><video ref={videoRef} className="scanner-video" muted playsInline autoPlay />{error ? <p className="field-note" role="alert">{error}</p> : <p className="field-note" role="status">Ține codul în cadru până este recunoscut.</p>}<button type="button" className="button button-outline scanner-close" onClick={onClose}>{error ? 'Închide și verifică permisiunea' : 'Introdu codul manual'}</button></> : <div className="modal-form"><p className="field-note">CasaSmart va folosi camera numai pentru citirea codului de bare. Browserul poate afișa separat confirmarea permisiunii.</p><button type="button" className="button button-primary" onClick={() => setPermissionRequested(true)}>Activează camera</button><button type="button" className="button button-outline scanner-close" onClick={onClose}>Nu acum</button></div>}</section></div>
 }
 
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
