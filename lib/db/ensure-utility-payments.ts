@@ -26,6 +26,9 @@ export async function ensureUtilityPaymentsTable() {
       )
     `)
     await db.execute(sql`
+      ALTER TABLE "utility_payment" ADD COLUMN IF NOT EXISTS "providerSecretEncrypted" text
+    `)
+    await db.execute(sql`
       ALTER TABLE "utility_payment" DROP COLUMN IF EXISTS "checkoutUrl"
     `)
     await db.execute(sql`

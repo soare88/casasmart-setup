@@ -1,6 +1,6 @@
 'use server'
 
-import { and, asc, desc, eq, gt, ilike, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, ilike, inArray, or, sql } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -10,6 +10,7 @@ import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
+import { beginSmartPay, canStartSmartPay, checkSmartPay, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
 import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
@@ -111,7 +112,19 @@ export async function getUtilityBills() {
   const bills = await db.select().from(utilityBills)
     .where(eq(utilityBills.householdId, householdId))
     .orderBy(asc(utilityBills.dueDate), desc(utilityBills.createdAt))
+  const payments = await db.select({
+    billId: utilityPayments.billId, status: utilityPayments.status, providerKey: utilityPayments.providerKey,
+    providerReference: utilityPayments.providerReference, hasToken: sql<boolean>` ${utilityPayments.providerSecretEncrypted} IS NOT NULL`,
+  }).from(utilityPayments).where(eq(utilityPayments.householdId, householdId)).orderBy(desc(utilityPayments.createdAt))
+  const latestPayments = new Map<string, (typeof payments)[number]>()
+  for (const payment of payments) if (!latestPayments.has(payment.billId)) latestPayments.set(payment.billId, payment)
+
   return bills.map((bill) => ({
+    paymentStatus: latestPayments.get(bill.id)?.status ?? null,
+    paymentMode: latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
+    canCheckPayment: !!(latestPayments.get(bill.id)?.providerReference && latestPayments.get(bill.id)?.hasToken
+      && latestPayments.get(bill.id)?.providerKey === 'smartpay-' + (process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox')),
+    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '') && canStartSmartPay(bill.provider, !!bill.referenceEncrypted),
     id: bill.id,
     provider: bill.provider,
     serviceType: bill.serviceType,
@@ -161,12 +174,19 @@ export async function setUtilityBillReference(id: string, reference: string) {
   if (!isUtilityBillId(id)) throw new Error('Factura selectată nu este validă.')
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  await ensureUtilityBillsTable()
+  await ensureUtilityPaymentsTable()
   const referenceEncrypted = encryptUtilityBillReference(reference, householdId, id)
-  const [updated] = await db.update(utilityBills).set({ referenceEncrypted, updatedAt: new Date() })
-    .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
-    .returning({ id: utilityBills.id })
-  if (!updated) throw new Error('Factura nu a fost găsită în gospodărie.')
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ id: utilityBills.id }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost găsită în gospodărie.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) throw new Error('Referința unei facturi cu plată activă sau confirmată nu poate fi modificată.')
+    await tx.update(utilityBills).set({ referenceEncrypted, updatedAt: new Date() }).where(eq(utilityBills.id, id))
+  })
   revalidatePath('/utilities')
 }
 
@@ -175,13 +195,45 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
   if (typeof paid !== 'boolean') throw new Error('Starea plății nu este validă.')
   const user = await getAuthenticatedUserForUtilities()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  await ensureUtilityBillsTable()
-  await db.update(utilityBills).set({
-    paid,
-    paidAt: paid ? new Date() : null,
-    updatedAt: new Date(),
-  }).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  await ensureUtilityPaymentsTable()
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ id: utilityBills.id }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost găsită în gospodărie.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) throw new Error('Starea unei plăți online nu poate fi modificată manual.')
+    await tx.update(utilityBills).set({ paid, paidAt: paid ? new Date() : null, updatedAt: new Date() }).where(eq(utilityBills.id, id))
+  })
   revalidatePath('/utilities')
+}
+
+export async function startUtilityPayment(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    const result = await beginSmartPay(householdId, id, user.id)
+    revalidatePath('/utilities')
+    return { ok: true as const, redirectUrl: result.redirectUrl }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Plata nu poate fi inițiată acum. Verifică starea înainte de a încerca din nou.' }
+  }
+}
+
+export async function checkUtilityPayment(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    const result = await checkSmartPay(householdId, id)
+    revalidatePath('/utilities')
+    return { ok: true as const, state: result.state }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Starea plății nu poate fi verificată acum.' }
+  }
 }
 
 function hasUtilityPaymentBillConstraint(error: unknown) {

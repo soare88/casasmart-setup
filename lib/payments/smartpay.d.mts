@@ -7,6 +7,7 @@ export type SmartPayInvoice = {
   details: string
   customerId: string
 }
+export function isValidSmartPayIban(value: string): boolean
 export function classifySmartPayStatus(status: string): 'succeeded' | 'failed' | 'cancelled' | 'processing'
 export function createSmartPayClient(env?: NodeJS.ProcessEnv): {
   authenticate(): Promise<SmartPaySession>

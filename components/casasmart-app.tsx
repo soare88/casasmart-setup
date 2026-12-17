@@ -10,7 +10,7 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, getUtilityBillReferenceAvailability, markUtilityBillPaid, setUtilityBillReference, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, getUtilityBillReferenceAvailability, markUtilityBillPaid, setUtilityBillReference, searchProductsByName, startUtilityPayment, checkUtilityPayment,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 
@@ -517,6 +517,33 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
     if (saved) (document.querySelector('.utility-form') as HTMLFormElement | null)?.reset()
   }
 
+  async function startPayment(bill: UtilityBill) {
+    const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: bill.currency }).format(bill.amount)
+    const mode = bill.paymentMode === 'sandbox' ? ' în mediul de test' : ''
+    if (!window.confirm(`Continui plata${mode} pentru ${bill.provider}, ${amount}? Verifică datele și pe pagina furnizorului de plăți.`)) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await startUtilityPayment(bill.id)
+      if (!result.ok) {
+        setError(result.message)
+        setBills(await getUtilityBills())
+        return
+      }
+      window.location.assign(result.redirectUrl)
+    } catch {
+      setError('Plata nu poate fi inițiată acum. Verifică starea înainte de a încerca din nou.')
+    } finally { setBusy(false) }
+  }
+
+  async function checkPayment(bill: UtilityBill) {
+    await runBillAction(async () => {
+      const result = await checkUtilityPayment(bill.id)
+      if (!result.ok) throw new Error(result.message)
+    }, 'Starea plății a fost actualizată.')
+  }
+
   function displayDate(value: string) {
     return new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00`))
   }
@@ -535,15 +562,20 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
         <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
         {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
           const isOverdue = !bill.paid && bill.dueDate < today
+          const paymentLocked = ['pending', 'processing', 'succeeded'].includes(bill.paymentStatus ?? '')
           return <article className="utility-bill" key={bill.id}>
             <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{money.format(bill.amount)}</strong></div>
             {bill.referenceHint && <p className="field-note">Referință {bill.referenceHint}</p>}
-            {referenceEnabled && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'Modifică referința' : 'Adaugă referință'}</button></div>}
-            {referenceEnabled && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
+            {referenceEnabled && !paymentLocked && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'Modifică referința' : 'Adaugă referință'}</button></div>}
+            {referenceEnabled && !paymentLocked && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
               const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'Referința a fost salvată.')
               if (saved) setEditingReferenceId(null)
             }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
-            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button><button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
+            {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
+            {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
+            {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
+            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions">{!paymentLocked && <button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button>}<button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
           </article>
         })}</div>}
       </section>
@@ -556,7 +588,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
           {referenceEnabled && <label>Referința facturii <span className="optional">opțional</span><input name="reference" maxLength={120} autoComplete="off" placeholder="Numărul de pe factură" /></label>}
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Adaugă factura'}</button>
         </form>
-        <div className="utility-payment-note"><strong>Plata online</strong><p>Plățile online nu sunt încă active. CasaSmart nu colectează date de card. Integrarea va porni după confirmarea unui furnizor de plăți și primirea accesului de partener.</p></div>
+        <div className="utility-payment-note"><strong>Plata online</strong><p>Plata online apare pentru furnizorii configurați și facturile cu referință. CasaSmart nu colectează date de card. Confirmarea se verifică prin furnizorul de plăți.</p></div>
       </section>
     </div>
   </section>
