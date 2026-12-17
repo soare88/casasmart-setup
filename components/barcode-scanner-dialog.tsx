@@ -19,7 +19,7 @@ function loadZXing() {
 function cameraError(error: unknown) {
   const name = error && typeof error === 'object' && 'name' in error ? String(error.name) : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Camera este blocată. Deschide CasaSmart în Chrome, apoi mergi la ⋮ → Setări → Setări pentru site-uri → Cameră și permite casasmart-setup.vercel.app. Verifică și Android → Setări → Aplicații → Chrome → Permisiuni → Cameră. Poți încerca și scanarea din fotografie.'
+    return 'Accesul la cameră a fost blocat. Deschide setările de permisiuni de mai jos sau scanează din fotografie.'
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return 'Nu am găsit o cameră pe acest dispozitiv.'
   if (name === 'NotReadableError' || name === 'TrackStartError') return 'Camera este folosită de altă aplicație. Închide acea aplicație și încearcă din nou.'
@@ -36,6 +36,8 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
   detectedRef.current = onDetected
   const [status, setStatus] = useState<'idle' | 'starting' | 'live' | 'reading'>('idle')
   const [error, setError] = useState('')
+  const [permissionPanel, setPermissionPanel] = useState(false)
+  const [settingsAttempted, setSettingsAttempted] = useState(false)
 
   const stopCamera = useCallback(() => {
     generation.current += 1
@@ -72,6 +74,7 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
         stream.getTracks().forEach((track) => track.stop())
         return
       }
+      setPermissionPanel(false)
       streamRef.current = stream
       const video = videoRef.current
       if (!video) { stopCamera(); return }
@@ -128,8 +131,18 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
         stopCamera()
         setStatus('idle')
         setError(cameraError(cause))
+        const name = cause && typeof cause === 'object' && 'name' in cause ? String(cause.name) : ''
+        if (name === 'NotAllowedError' || name === 'SecurityError') setPermissionPanel(true)
       }
     }
+  }
+
+  function openCameraSettings() {
+    setSettingsAttempted(true)
+    const site = encodeURIComponent(window.location.origin)
+    // Browsers may block navigation from a website to Chrome's internal pages.
+    try { window.open('chrome://settings/content/siteDetails?site=' + site, '_blank', 'noopener,noreferrer') }
+    catch { /* The manual steps remain visible. */ }
   }
 
   async function readPhoto(file: File) {
@@ -181,6 +194,15 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
       {(status === 'starting' || status === 'reading') && <p className="field-note" role="status">{status === 'starting' ? 'Se deschide camera…' : 'Se citește fotografia…'}</p>}
       <div className="modal-form">
         {status !== 'live' && <button type="button" className="button button-primary" disabled={status !== 'idle'} onClick={() => void startCamera()}>Activează camera</button>}
+        {status !== 'live' && <button type="button" className="button button-outline scanner-close" aria-expanded={permissionPanel}
+          aria-controls="camera-permission-settings" onClick={() => setPermissionPanel(!permissionPanel)}>Setări permisiune cameră</button>}
+        {permissionPanel && <div id="camera-permission-settings" className="field-note">
+          <p>În Chrome, permite camera pentru site-ul <strong>{typeof window !== 'undefined' ? window.location.hostname : 'CasaSmart'}</strong>.</p>
+          <button type="button" className="button button-outline scanner-close" onClick={openCameraSettings}>Încearcă deschiderea setărilor Chrome</button>
+          <p>{settingsAttempted ? 'Dacă setările nu s-au deschis, ' : 'Dacă browserul nu permite deschiderea directă, '}deschide site-ul în Chrome, apasă pictograma din stânga adresei → Permisiuni → Cameră → Permite.</p>
+          <p>Verifică și Android → Setări → Aplicații → Chrome → Permisiuni → Cameră. Revino aici și apasă „Activează camera”.</p>
+          <a href="https://support.google.com/chrome/answer/2693767?co=GENIE.Platform%3DAndroid" target="_blank" rel="noreferrer">Ajutor Google pentru permisiunea camerei</a>
+        </div>}
         <label className="button button-outline scanner-close">
           Fă o fotografie a codului
           <input type="file" accept="image/*" capture="environment" hidden disabled={status === 'reading' || status === 'starting'}
