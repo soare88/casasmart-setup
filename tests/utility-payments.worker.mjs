@@ -21,6 +21,7 @@ let nextId = 100
 let status = 'ACSP'
 let calls = 0
 let failInitiation = false
+let expireNextStatus = false
 const originalRequest = https.request
 const originalFetch = globalThis.fetch
 globalThis.fetch = async () => { throw new Error('Network disabled in payment tests') }
@@ -29,7 +30,8 @@ https.request = (options, callback) => {
   calls++
   const request = new EventEmitter()
   request.setTimeout = () => request
-  request.write = () => true
+  let requestBody = ''
+  request.write = (chunk) => { requestBody += String(chunk); return true }
   request.destroy = () => request
   request.end = () => {
     let payload
@@ -43,8 +45,13 @@ https.request = (options, callback) => {
       }
       payload = { status: 200, redirectUri: 'https://' + (process.env.SMARTPAY_ENV === 'production' ? 'pay' : 'sandbox.pay') + '.smartfintech.eu/payment-initiation' }
     } else if (options.path.includes('/status/')) {
-      payload = { status: 200, payload: { transactionStatus: status } }
-    } else if (options.path.includes('/refreshToken?')) {
+      assert.match(options.headers.Authorisation, /^Bearer access-/)
+      if (expireNextStatus) { expireNextStatus = false; payload = { status: 401 } }
+      else payload = { status: 200, payload: status }
+    } else if (options.path.includes('/refreshToken')) {
+      assert.match(options.headers['Content-Type'], /^multipart\/form-data; boundary=/)
+      assert.match(requestBody, /name="client_id"\r\n\r\ntest/)
+      assert.match(requestBody, /name="refresh_token"\r\n\r\nrefresh-/)
       const id = Number(String(options.headers.access_token).split('-')[1])
       payload = { status: 200, result: { paymentId: id, access_token: 'access-' + id, refresh_token: 'refresh-' + id } }
     } else throw new Error('Unexpected mocked request')
@@ -87,6 +94,7 @@ try {
   assert.match((await beginSmartPay(household, sandboxBill, 'test-user')).redirectUrl, /sandbox\.pay/)
   await assert.rejects(() => beginSmartPay(household, sandboxBill, 'test-user'))
   await assert.rejects(() => checkSmartPay('other-household', sandboxBill))
+  expireNextStatus = true
   assert.equal((await checkSmartPay(household, sandboxBill)).state, 'processing')
   status = 'ACSC'
   assert.equal((await checkSmartPay(household, sandboxBill)).state, 'succeeded')

@@ -91,9 +91,9 @@ Fără o cheie validă, câmpul nu este afișat, iar facturile obișnuite pot fi
 
 ## Adaptor SmartPay pregătit pentru sandbox
 
-`lib/payments/smartpay.mjs` implementează transportul HTTPS cu mTLS, autentificarea, inițierea, reîmprospătarea tokenurilor și citirea statusului conform [specificației publice SmartPay](https://docs.pay.smartfintech.eu/). Hosturile sunt fixe, redirectul este verificat, iar suma este exprimată în bani întregi la intrare. Numai ACSC este clasificat ca decontare finală. `lib/payments/payment-secrets.mjs` oferă criptare autentificată pentru tokenuri, legată de gospodărie, factură și înregistrarea plății.
+`lib/payments/smartpay.mjs` implementează transportul HTTPS cu mTLS, autentificarea, inițierea, reîmprospătarea tokenurilor și citirea statusului conform [specificației publice SmartPay](https://docs.pay.smartfintech.eu/). Hosturile sunt fixe, redirectul este verificat, iar suma este exprimată în bani întregi la intrare. Numai ACSC/ACCC este clasificat ca decontare finală. `lib/payments/payment-secrets.mjs` oferă criptare autentificată pentru tokenuri, legată de gospodărie, factură și înregistrarea plății.
 
-Adaptorul este conectat prin acțiuni server autentificate la registru și interfață. Este dezactivat implicit. Inițierea rezervă plata într-o tranzacție, păstrează tokenurile criptat și blochează o nouă încercare dacă rezultatul este incert. Verificarea statusului actualizează atomic factura doar după ACSC în producție. Revenirea din browser nu confirmă plata. Operațiunile incerte fără referință necesită reconciliere manuală la partener.
+Adaptorul este conectat prin acțiuni server autentificate la registru și interfață. Este dezactivat implicit. Inițierea rezervă plata într-o tranzacție, păstrează tokenurile criptat și blochează o nouă încercare dacă rezultatul este incert. Verificarea statusului actualizează atomic factura doar după ACSC/ACCC în producție. Revenirea din browser nu confirmă plata. Operațiunile incerte fără referință necesită reconciliere manuală la partener.
 
 ### Configurare de test
 
