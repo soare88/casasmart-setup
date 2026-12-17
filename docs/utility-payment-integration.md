@@ -118,3 +118,9 @@ Configurează `CRON_SECRET` cu un secret aleator de cel puțin 32 de caractere �
 Programarea folosește [Vercel Schedules](https://vercel.com/docs/schedules), disponibil în beta. Verifică limitele planului și regulile furnizorului pentru frecvența cererilor înainte de activare. Execuțiile din producție nu verifică tranzacții din sandbox. Pentru un volum mai mare, ajustează capacitatea și monitorizarea înainte de lansare.
 
 Testează autentificarea rutei cu `node --test lib/payments/cron-auth.test.mjs`. Reconcilierea reală necesită verificare cu baza de date și sandboxul partenerului.
+
+## Test de integrare local
+
+Rulează `pnpm test:payments:integration` după instalarea dependențelor. Testul pornește PostgreSQL WASM în memorie, ascultă doar pe localhost și simulează răspunsurile SmartPay. Nu are nevoie de credențiale și nu efectuează plăți reale.
+
+Suita verifică izolarea gospodăriilor, prevenirea încercărilor duplicate, răspunsurile incerte, recuperarea rezervărilor abandonate, reconcilierea și diferența dintre sandbox și producție. Testele locale nu înlocuiesc verificarea mTLS, a contractului API și a decontării în sandboxul partenerului. PostgreSQL WASM nu reproduce toate condițiile de concurență ale unei baze PostgreSQL distribuite.
