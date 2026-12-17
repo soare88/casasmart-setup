@@ -10,40 +10,10 @@ type DetectorConstructor = {
   getSupportedFormats?: () => Promise<string[]>
 }
 type ScanControls = { stop(): void }
-type ScanResult = { getText(): string }
-type MultiFormatReader = {
-  decodeFromStream(stream: MediaStream, video: HTMLVideoElement, callback: (result?: ScanResult) => void): Promise<ScanControls>
-  decodeFromImageUrl(url: string): Promise<ScanResult>
-}
-type ZXingModule = { BrowserMultiFormatReader: new() => MultiFormatReader }
-
-let zxingPromise: Promise<ZXingModule> | null = null
-
 function loadZXing() {
-  const browser = window as Window & { ZXingBrowser?: ZXingModule }
-  if (browser.ZXingBrowser) return Promise.resolve(browser.ZXingBrowser)
-  if (!zxingPromise) {
-    zxingPromise = new Promise<ZXingModule>((resolve, reject) => {
-      const script = document.createElement('script')
-      script.src = 'https://unpkg.com/@zxing/browser@0.2.1'
-      script.async = true
-      const fail = () => {
-        clearTimeout(timeout)
-        script.remove()
-        zxingPromise = null
-        reject(new Error('Scannerul nu s-a putut încărca. Verifică accesul la internet.'))
-      }
-      const timeout = window.setTimeout(fail, 15000)
-      script.onerror = fail
-      script.onload = () => {
-        clearTimeout(timeout)
-        if (browser.ZXingBrowser) resolve(browser.ZXingBrowser)
-        else fail()
-      }
-      document.head.appendChild(script)
-    })
-  }
-  return zxingPromise
+  return import('@zxing/browser').catch(() => {
+    throw new Error('Scannerul nu s-a putut încărca. Verifică accesul la internet.')
+  })
 }
 
 function cameraError(error: unknown) {
