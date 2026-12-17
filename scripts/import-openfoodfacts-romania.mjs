@@ -90,14 +90,14 @@ async function upsertBatch(pool, batch) {
   const update = columns
     .filter((column) => !['barcode', 'source', 'imageUrl'].includes(column))
     .map((column) => `"${column}" = EXCLUDED."${column}"`)
-    .concat('"updatedAt" = now()')
+    .concat('"source" = EXCLUDED."source"', '"updatedAt" = now()')
     .join(', ')
 
   const result = await pool.query(
     `INSERT INTO "product_catalog" (${columns.map((column) => `"${column}"`).join(', ')})
      VALUES ${values.join(', ')}
      ON CONFLICT ("barcode") DO UPDATE SET ${update}
-     WHERE "product_catalog"."source" = 'open-food-facts-bulk'`,
+     WHERE "product_catalog"."source" IN ('open-food-facts-bulk', 'open-food-facts-ro-seed')`,
     params,
   )
   return result.rowCount ?? 0
