@@ -1,10 +1,13 @@
-import { sql } from 'drizzle-orm'
+import { inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
+import { productCatalog } from '@/lib/db/schema'
+import { romanianProductSeed } from '@/lib/data/romanian-product-seed'
 
-let productCatalogTableReady: Promise<unknown> | undefined
+const seedSource = 'open-food-facts-ro-seed'
+let productCatalogTableReady: Promise<void> | undefined
 
-export async function ensureProductCatalogTable() {
-  productCatalogTableReady ??= db.execute(sql`
+async function prepareProductCatalog() {
+  await db.execute(sql`
     CREATE TABLE IF NOT EXISTS "product_catalog" (
       "barcode" text PRIMARY KEY,
       "name" text NOT NULL,
@@ -20,5 +23,28 @@ export async function ensureProductCatalogTable() {
       "updatedAt" timestamp NOT NULL DEFAULT now()
     )
   `)
+
+  // Fill missing entries without replacing products already in the catalog.
+  const existing = await db.select({ barcode: productCatalog.barcode }).from(productCatalog)
+    .where(inArray(productCatalog.barcode, romanianProductSeed.map(([barcode]) => barcode)))
+  const existingCodes = new Set(existing.map((item) => item.barcode))
+  const missing = romanianProductSeed.filter(([barcode]) => !existingCodes.has(barcode))
+  if (!missing.length) return
+
+  await db.insert(productCatalog).values(missing.map(([barcode, name, brand, beer]) => ({
+    barcode, name, brand,
+    categories: beer ? 'bere, beer' : '',
+    productType: 'Aliment',
+    category: 'Alimente',
+    productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
+    source: seedSource,
+  }))).onConflictDoNothing()
+}
+
+export async function ensureProductCatalogTable() {
+  productCatalogTableReady ??= prepareProductCatalog().catch((error: unknown) => {
+    productCatalogTableReady = undefined
+    throw error
+  })
   await productCatalogTableReady
 }

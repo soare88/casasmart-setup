@@ -13,9 +13,17 @@ Căutarea după nume începe după introducerea a cel puțin trei caractere și 
 
 Chiar și înainte de popularea bazei PostgreSQL, căutarea „bere” sau „salam” oferă exemple orientative din `lib/product-name-suggestions.ts` (tipuri și câteva mărci). Aceste exemple nu sunt înregistrări verificate de produs, nu au cod de bare și nu confirmă disponibilitatea în magazine. Selectarea lor completează numele pentru inventarul gospodăriei; utilizatorul poate scana sau completa codul de bare ulterior.
 
+## Catalog inițial pentru România
+
+La prima folosire a catalogului, aplicația inserează 585 de produse dintr-un eșantion al exportului pentru România. Codurile au fost filtrate după lungime și cifra de control GTIN, iar înregistrările existente au prioritate. Un cod valid nu garantează că numele sau marca sunt corecte. Eticheta de căutare „bere” este dedusă din nume și poate necesita corectare. Datele nu confirmă stocuri sau prețuri.
+
+Eșantionul provine din [exportul Feed Me pentru România](https://www.feed-me-app.com/open-food-data/v1/off-ro.c169bcfd.txt), derivat din Open Food Facts. Exportul din 23 noiembrie 2026 are SHA-256 `c169bcfd9ddb604b5ce2c438d463e4d5db79f8efea5920146c0225a159187491`. Au fost păstrate codul, numele și marca, iar unele produse au primit o etichetă de căutare pentru bere. Fotografiile și datele nutriționale nu sunt incluse.
+
+Conține informații de la contribuitorii Open Food Facts, disponibile sub [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Conținutul individual este disponibil sub [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/). [Feed Me descrie modificările și limitele exportului](https://www.feed-me-app.com/open-data.html). Datele derivate din eșantion sunt oferite sub ODbL 1.0. Verifică obligațiile ODbL înainte de distribuirea unei baze derivate.
+
 ## Limite
 
-- Catalogul nu descarcă date la runtime și nu include dump-ul în bundle-ul aplicației. Scanările îl populează treptat; administratorul poate rula separat scriptul de import filtrat pentru România.
+- Catalogul nu descarcă date la runtime. Eșantionul inițial este inclus în codul serverului, iar scanările îl populează treptat. Administratorul poate rula separat scriptul de import filtrat pentru România.
 - Produsele introduse manual în inventar rămân în inventarul gospodăriei; numele lor nu sunt copiate în catalogul comun.
 - Open Food Facts furnizează informațiile despre produs, nu prețuri de magazin. Prețurile pe sucursală rămân o integrare separată, autorizată.
 - Căutarea după nume în CasaSmart caută în datele deja salvate local. Dacă produsul lipsește, utilizatorul poate introduce numele și continua căutarea manuală pe Monitorul Prețurilor.
@@ -38,4 +46,4 @@ curl.exe --fail --location "https://static.openfoodfacts.org/data/openfoodfacts-
 node scripts/import-openfoodfacts-romania.mjs --file .\openfoodfacts-products.jsonl.gz
 ```
 
-După ce ai verificat previzualizarea, setează `DATABASE_URL` către o bază PostgreSQL de staging și adaugă `--apply` pentru a importa loturile. Scriptul este reluabil: actualizează doar rândurile create de importurile lui anterioare; datele mai noi salvate prin scanarea individuală și rândurile cu alte surse sunt păstrate. Nu rula importul pe producție înainte să verifici licența, atribuirea și rezultatele staging.
+După ce ai verificat previzualizarea, setează `DATABASE_URL` către o bază PostgreSQL de staging și adaugă `--apply` pentru a importa loturile. Scriptul este reluabil: actualizează rândurile create de importurile lui anterioare și cele din eșantionul inițial; datele mai noi salvate prin scanarea individuală și rândurile cu alte surse sunt păstrate. Nu rula importul pe producție înainte să verifici licența, atribuirea și rezultatele staging.
