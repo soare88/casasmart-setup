@@ -10,7 +10,7 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, startUtilityPayment, checkUtilityPayment, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
@@ -333,6 +333,16 @@ async function compressProductPhoto(file: File): Promise<string> {
 
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const [bills, setBills] = useState(initialBills)
+  const [referenceEnabled, setReferenceEnabled] = useState(false)
+  const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
+  const [editingBillId, setEditingBillId] = useState<string | null>(null)
+  const editingBill = bills.find((bill) => bill.id === editingBillId)
+  const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
+  useEffect(() => {
+    let active = true
+    void getUtilityBillReferenceAvailability().then((enabled) => { if (active) setReferenceEnabled(enabled) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -363,14 +373,50 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   }
 
   async function submitBill(formData: FormData) {
-    const saved = await runBillAction(() => addUtilityBill({
+    const input = {
       provider: String(formData.get('provider') ?? ''),
       serviceType: String(formData.get('serviceType') ?? ''),
       amount: Number(formData.get('amount')),
       dueDate: String(formData.get('dueDate') ?? ''),
       billingPeriod: String(formData.get('billingPeriod') ?? ''),
-    }), 'Factura a fost adăugată.')
-    if (saved) (document.querySelector('.utility-form') as HTMLFormElement | null)?.reset()
+      reference: String(formData.get('reference') ?? ''),
+    }
+    const saved = await runBillAction(
+      () => editingBillId ? updateUtilityBill(editingBillId, input) : addUtilityBill(input),
+      editingBillId ? 'Factura a fost actualizată.' : 'Factura a fost adăugată.',
+    )
+    if (saved) {
+      setEditingBillId(null)
+      const form = document.getElementById('utility-bill-form') as HTMLFormElement | null
+      form?.reset()
+    }
+  }
+
+  async function startPayment(bill: UtilityBill) {
+    const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: bill.currency }).format(bill.amount)
+    const mode = bill.paymentMode === 'sandbox' ? ' în mediul de test' : ''
+    if (!window.confirm(`Continui plata${mode} pentru ${bill.provider}, ${amount}? Verifică datele și pe pagina furnizorului de plăți.`)) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await startUtilityPayment(bill.id)
+      if (!result.ok) {
+        setError(result.message)
+        setBills(await getUtilityBills())
+        return
+      }
+      window.location.assign(result.redirectUrl)
+    } catch {
+      setError('Plata nu poate fi inițiată acum. Verifică starea înainte de a încerca din nou.')
+    } finally { setBusy(false) }
+  }
+
+  async function checkPayment(bill: UtilityBill) {
+    await runBillAction(async () => {
+      const result = await checkUtilityPayment(bill.id)
+      if (!result.ok) throw new Error(result.message)
+    }, 'Starea plății a fost actualizată.')
   }
 
   function displayDate(value: string) {
@@ -382,7 +428,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
     {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
     {error && <div className="toast-message" role="alert"><span>{error}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setError('')}><X size={15} /></button></div>}
     <div className="utility-summary">
-      <div className="summary-card"><span className="summary-label">DE PLATĂ</span><strong>{money.format(totalDue)}</strong><small>{unpaid.length} facturi neachitate</small></div>
+      <div className="summary-card"><span className="summary-label">DE PLATĂ</span><strong>{utilityMoney.format(totalDue)}</strong><small>{unpaid.length} facturi neachitate</small></div>
       <div className="summary-card"><span className="summary-label">SCADENTE</span><strong>{overdue.length}</strong><small>facturi cu termen depășit</small></div>
       <div className="summary-card"><span className="summary-label">ÎNREGISTRATE</span><strong>{bills.length}</strong><small>facturi în gospodărie</small></div>
     </div>
@@ -391,21 +437,42 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
         <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
         {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
           const isOverdue = !bill.paid && bill.dueDate < today
+          const paymentLocked = ['pending', 'processing', 'succeeded'].includes(bill.paymentStatus ?? '')
           return <article className="utility-bill" key={bill.id}>
-            <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{money.format(bill.amount)}</strong></div>
-            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button><button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
+            <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} · {bill.billingPeriod}</span></div><strong className="utility-amount">{utilityMoney.format(bill.amount)}</strong></div>
+            {bill.referenceHint && <p className="field-note">Referință {bill.referenceHint}</p>}
+            {referenceEnabled && !paymentLocked && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'Modifică referința' : 'Adaugă referință'}</button></div>}
+            {referenceEnabled && !paymentLocked && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
+              const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'Referința a fost salvată.')
+              if (saved) setEditingReferenceId(null)
+            }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
+            {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
+            {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
+            {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
+            {!bill.paid && <div className="utility-actions">
+              <a className="text-button" href={`/api/utilities/bills/${bill.id}/calendar`} download>Adaugă scadența în calendar</a>
+              {!bill.paymentStatus && <button className="text-button" type="button" disabled={busy} onClick={() => {
+                setEditingBillId(bill.id)
+                document.getElementById('utility-bill-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              }}>Editează factura</button>}
+            </div>}
+            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'Achitată' : isOverdue ? `Scadentă de la ${displayDate(bill.dueDate)}` : `Scadentă la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions">{!paymentLocked && <button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcată ca neachitată.' : 'Factura a fost marcată ca achitată.')}>{bill.paid ? 'Marchează neachitată' : 'Marchează achitată'}</button>}<button className="icon-button small" type="button" disabled={busy} aria-label={`Șterge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost ștearsă.')}><Trash2 size={15} /></button></div></div>
           </article>
         })}</div>}
       </section>
       <section className="panel utility-card">
-        <div className="panel-heading"><div><span className="panel-kicker">FACTURĂ NOUĂ</span><h2>Adaugă o factură</h2></div></div>
-        <form className="utility-form modal-form" action={submitBill}>
-          <label>Furnizor<input name="provider" required maxLength={100} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
-          <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue="electricity"><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" required placeholder="ex. 185,50" /></label></div>
-          <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" required /></label><label>Data scadenței<input name="dueDate" type="date" required /></label></div>
-          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Adaugă factura'}</button>
+        <div className="panel-heading"><div><span className="panel-kicker">{editingBill ? 'MODIFICARE FACTURĂ' : 'FACTURĂ NOUĂ'}</span><h2>{editingBill ? 'Editează factura' : 'Adaugă o factură'}</h2></div></div>
+        <form id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form" action={submitBill}>
+          <label>Furnizor<input name="provider" required maxLength={100} defaultValue={editingBill?.provider ?? ''} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
+          <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue={editingBill?.serviceType ?? 'electricity'}><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" defaultValue={editingBill?.amount ?? ''} required placeholder="ex. 185,50" /></label></div>
+          <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" defaultValue={editingBill?.billingPeriod ?? ''} required /></label><label>Data scadenței<input name="dueDate" type="date" defaultValue={editingBill?.dueDate ?? ''} required /></label></div>
+          {referenceEnabled && !editingBill && <label>Referința facturii <span className="optional">opțional</span><input name="reference" maxLength={120} autoComplete="off" placeholder="Numărul de pe factură" /></label>}
+          {editingBill && <p className="field-note">Dacă schimbi furnizorul, referința facturii va fi eliminată.</p>}
+          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : editingBill ? 'Salvează modificările' : 'Adaugă factura'}</button>
+          {editingBill && <button type="button" className="text-button" onClick={() => setEditingBillId(null)}>Anulează modificarea</button>}
         </form>
-        <div className="utility-payment-note"><strong>Plata online</strong><p>Plățile online nu sunt încă active. CasaSmart nu colectează date de card. Integrarea va porni după confirmarea unui furnizor de plăți și primirea accesului de partener.</p></div>
+        <div className="utility-payment-note"><strong>Plata online</strong><p>Plata online apare pentru furnizorii configurați și facturile cu referință. CasaSmart nu colectează date de card. Confirmarea se verifică prin furnizorul de plăți.</p></div>
       </section>
     </div>
   </section>
