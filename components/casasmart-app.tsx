@@ -10,7 +10,7 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, startUtilityPayment, checkUtilityPayment, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, getUtilityPaymentQuote, startUtilityPayment, checkUtilityPayment, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
@@ -393,14 +393,17 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   }
 
   async function startPayment(bill: UtilityBill) {
-    const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: bill.currency }).format(bill.amount)
-    const mode = bill.paymentMode === 'sandbox' ? ' în mediul de test' : ''
-    if (!window.confirm(`Continui plata${mode} pentru ${bill.provider}, ${amount}? Verifică datele și pe pagina furnizorului de plăți.`)) return
     setBusy(true)
     setError('')
     setMessage('')
     try {
-      const result = await startUtilityPayment(bill.id)
+      const preview = await getUtilityPaymentQuote(bill.id)
+      if (!preview.ok) { setError(preview.message); return }
+      const quote = preview.quote
+      const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: quote.currency }).format(Number(quote.amount))
+      const mode = quote.mode === 'sandbox' ? ' în mediul de test' : ''
+      if (!window.confirm(`Confirmi plata${mode}?\nFurnizor: ${quote.provider}\nBeneficiar: ${quote.creditorName}\nIBAN: ${quote.creditorIban}\nSumă: ${amount}\nReferință: ${quote.referenceHint}\nVerifică datele cu factura originală.`)) return
+      const result = await startUtilityPayment(bill.id, quote.token)
       if (!result.ok) {
         setError(result.message)
         setBills(await getUtilityBills())
