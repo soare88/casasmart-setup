@@ -22,6 +22,8 @@ async function getAuthenticatedUserForUtilities() {
 }
 
 async function getUser() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (session?.user) return session.user
   if (process.env.CASASMART_PUBLIC_ACCESS === 'true') {
     const [householdOwner] = await db
       .select({ id: users.id, name: users.name })
@@ -35,9 +37,7 @@ async function getUser() {
     return firstUser ? { ...firstUser, email: '' } : { id: 'casasmart-public-household', name: 'Casa', email: '' }
   }
 
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
-  return session.user
+  throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
 }
 
 async function getHouseholdId(userId: string, displayName: string) {
@@ -559,9 +559,11 @@ export async function deleteInventoryItem(id: string) {
 }
 
 export async function createHouseholdInvite() {
-  const user = await getUser()
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return null
+  const user = session.user
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  const token = randomBytes(24).toString('base64url')
+  const token = 'v2_' + randomBytes(24).toString('base64url')
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
   await db.insert(householdInvites).values({ id: randomUUID(), householdId, userId: user.id, token, expiresAt })
   const origin = process.env.BETTER_AUTH_URL ??
@@ -574,7 +576,12 @@ export async function createHouseholdInvite() {
 }
 
 export async function acceptHouseholdInvite(token: string) {
-  const user = await getUser()
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) throw new Error('Autentifică-te pentru a accepta invitația.')
+  if (typeof token !== 'string' || !/^v2_[A-Za-z0-9_-]{32}$/.test(token)) {
+    throw new Error('Invitația a expirat sau nu mai este validă. Cere un link nou.')
+  }
+  const user = session.user
   const [invite] = await db.select().from(householdInvites).where(and(eq(householdInvites.token, token), gt(householdInvites.expiresAt, new Date()))).limit(1)
   if (!invite) throw new Error('Invitația a expirat sau nu este validă.')
   const [existingMembership] = await db.select({ id: householdMembers.id }).from(householdMembers).where(and(
