@@ -260,7 +260,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         </nav>
         <div className="sidebar-bottom">
           <div className="family-card"><span className="family-card-icon"><UsersRound size={18} /></span><strong>Casa e mai simplă împreună</strong><p>Invită-i pe cei dragi să țină casa în ordine.</p><button className="family-link" type="button" onClick={handleInvite} disabled={busy}>Invită un membru <ArrowRight size={14} /></button></div>
-          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>Administrator</small></span><button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button></div>
+          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>{data.user.id.startsWith('guest:') ? 'Acces public' : 'Administrator'}</small></span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button> : <button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button>}</div>
         </div>
       </aside>
 
@@ -269,7 +269,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span>{data.user.id.startsWith('guest:') && <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button>}<button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">

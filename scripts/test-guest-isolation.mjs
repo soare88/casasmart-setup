@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket'
+import { runPublicSmoke } from './smoke-public.mjs'
 
 async function freePort() {
   const server = createServer()
@@ -48,6 +49,7 @@ try {
     await new Promise(resolve => setTimeout(resolve, 250))
   }
   if (!ready) throw new Error('Next did not start: ' + logs)
+  await runPublicSmoke(origin)
   async function visit() {
     const response = await fetch(origin + '/')
     const cookie = response.headers.getSetCookie().find(value => value.startsWith('__Host-casasmart-guest='))?.split(';')[0]
