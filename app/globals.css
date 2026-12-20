@@ -246,6 +246,11 @@ button:disabled { cursor: wait; opacity: .65; }
 .auth-intro > p:last-child { margin: 9px 0 0; color: #818a81; font-size: 11px; line-height: 1.5; }
 .auth-form { display: flex; flex-direction: column; gap: 15px; margin-top: 25px; }
 .auth-form input { height: 43px; font-size: 12px; }
+.password-field { display: flex; flex-direction: column; gap: 6px; }
+.password-input-wrap { position: relative; }
+.password-input-wrap input { padding-right: 44px; }
+.password-visibility { position: absolute; right: 3px; top: 3px; bottom: 3px; width: 36px; display: grid; place-items: center; border: 0; background: transparent; color: #5c685d; cursor: pointer; border-radius: 6px; }
+.password-visibility:focus-visible { outline: 2px solid #2c6544; }
 .auth-submit { width: 100%; min-height: 43px; margin-top: 4px; }
 .form-error { margin: 0; color: #ad4a40; font-size: 10px; line-height: 1.5; }
 .auth-switch { margin: 20px 0 0; color: #737e74; font-size: 10px; text-align: center; }

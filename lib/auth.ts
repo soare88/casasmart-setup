@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { pool } from '@/lib/db'
+import { after } from 'next/server'
 
 export const auth = betterAuth({
   database: pool,
@@ -13,6 +14,29 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 3600,
+    ...(process.env.RESEND_API_KEY && process.env.AUTH_EMAIL_FROM ? {
+      sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {
+        after(async () => {
+          try {
+            const response = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                from: process.env.AUTH_EMAIL_FROM, to: [user.email],
+                subject: 'Resetare parolă CasaSmart',
+                text: 'Pentru o parolă nouă, deschide linkul de mai jos. Linkul expiră într-o oră. Dacă nu ai solicitat resetarea, ignoră mesajul.\n\n' + url,
+              }),
+              cache: 'no-store',
+            })
+            if (!response.ok) console.error('Trimiterea mesajului de resetare a eșuat.', response.status)
+          } catch {
+            console.error('Serviciul de e-mail pentru resetare nu este disponibil.')
+          }
+        })
+      },
+    } : {}),
   },
   trustedOrigins: [
     ...(process.env.NODE_ENV === 'development'
