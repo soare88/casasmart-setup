@@ -91,6 +91,8 @@ Fără o cheie validă, câmpul nu este afișat, iar facturile obișnuite pot fi
 
 ## Adaptor SmartPay pregătit pentru sandbox
 
+Înainte de inițiere, aplicația afișează beneficiarul verificat, IBAN-ul, suma și o referință mascată. Confirmarea este semnată pe server, legată de utilizator și de datele facturii și expiră după cinci minute. Inițierea verifică din nou datele sub blocare în baza de date. Dacă factura sau beneficiarul se schimbă, utilizatorul trebuie să confirme din nou.
+
 `lib/payments/smartpay.mjs` implementează transportul HTTPS cu mTLS, autentificarea, inițierea, reîmprospătarea tokenurilor și citirea statusului conform [specificației publice SmartPay](https://docs.pay.smartfintech.eu/). Hosturile sunt fixe, redirectul este verificat, iar suma este exprimată în bani întregi la intrare. Numai ACSC/ACCC este clasificat ca decontare finală. `lib/payments/payment-secrets.mjs` oferă criptare autentificată pentru tokenuri, legată de gospodărie, factură și înregistrarea plății.
 
 Adaptorul este conectat prin acțiuni server autentificate la registru și interfață. Este dezactivat implicit. Inițierea rezervă plata într-o tranzacție, păstrează tokenurile criptat și blochează o nouă încercare dacă rezultatul este incert. Verificarea statusului actualizează atomic factura doar după ACSC/ACCC în producție. Revenirea din browser nu confirmă plata. Operațiunile incerte fără referință necesită reconciliere manuală la partener.
@@ -124,3 +126,11 @@ Testează autentificarea rutei cu `node --test lib/payments/cron-auth.test.mjs`.
 Rulează `pnpm test:payments:integration` după instalarea dependențelor. Testul pornește PostgreSQL WASM în memorie, ascultă doar pe localhost și simulează răspunsurile SmartPay. Nu are nevoie de credențiale și nu efectuează plăți reale.
 
 Suita verifică izolarea gospodăriilor, prevenirea încercărilor duplicate, răspunsurile incerte, recuperarea rezervărilor abandonate, reconcilierea și diferența dintre sandbox și producție. Testele locale nu înlocuiesc verificarea mTLS, a contractului API și a decontării în sandboxul partenerului. PostgreSQL WASM nu reproduce toate condițiile de concurență ale unei baze PostgreSQL distribuite.
+
+## Verificare completă locală
+
+Rulează `pnpm test` pentru testele unitare și integrarea cu PostgreSQL în memorie și SmartPay simulat. Sunt necesare dependențele instalate și un port localhost disponibil. Nu se efectuează plăți reale. Testele disponibile sunt descoperite din `tests` și `lib/payments`.
+
+## Referințe duplicate
+
+La inițiere, aplicația verifică dacă aceeași referință de factură pentru același IBAN are deja o plată în curs sau confirmată în gospodărie. O factură marcată manual ca achitată este și ea luată în calcul. Inițierile concurente sunt serializate printr-un blocaj PostgreSQL. Referința este comparată exact după eliminarea spațiilor de la capete la salvare. Nu este verificată la furnizor. Dacă furnizorul reutilizează referința, verifică factura înainte de a încerca din nou.
