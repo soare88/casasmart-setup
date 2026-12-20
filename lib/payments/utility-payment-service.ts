@@ -6,6 +6,7 @@ import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { decryptUtilityBillReference } from '@/lib/utility-bill-reference'
 import { createSmartPayClient, isValidSmartPayIban, type SmartPaySession } from './smartpay.mjs'
 import { isPaymentTokenKeyConfigured, openPaymentTokens, sealPaymentTokens } from './payment-secrets.mjs'
+import { createPaymentQuote, verifyPaymentQuote } from './payment-quote.mjs'
 
 export class UtilityPaymentError extends Error {}
 
@@ -58,7 +59,34 @@ function amountInBani(amount: string) {
   return cents
 }
 
-export async function beginSmartPay(householdId: string, billId: string, userId: string) {
+function quoteDetails(householdId: string, userId: string, bill: typeof utilityBills.$inferSelect, payee: Payee) {
+  return [householdId, userId, paymentEnvironment(), process.env.SMARTPAY_CLIENT_ID, bill.id, bill.provider, bill.amount, bill.currency, bill.referenceEncrypted,
+    payee.creditorName, payee.creditorIban.replace(/\s/g, '').toUpperCase()]
+}
+
+export async function getSmartPayQuote(householdId: string, billId: string, userId: string) {
+  if (process.env.SMARTPAY_CHECKOUT_ENABLED !== 'true') throw new UtilityPaymentError('Plata online nu este activată.')
+  configuredClient()
+  await ensureUtilityPaymentsTable()
+  const [bill] = await db.select().from(utilityBills).where(and(eq(utilityBills.id, billId), eq(utilityBills.householdId, householdId))).limit(1)
+  const payee = bill && verifiedPayee(bill.provider)
+  if (!bill || bill.paid || !payee || !bill.referenceEncrypted || bill.currency !== 'RON') throw new UtilityPaymentError('Factura nu este disponibilă pentru plată.')
+  const [active] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+    eq(utilityPayments.billId, billId), eq(utilityPayments.householdId, householdId),
+    inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+  )).limit(1)
+  if (active) throw new UtilityPaymentError('Factura are deja o plată înregistrată sau în verificare.')
+  amountInBani(bill.amount)
+  const reference = decryptUtilityBillReference(bill.referenceEncrypted, householdId, billId)
+  return {
+    provider: bill.provider, amount: bill.amount, currency: bill.currency, mode: paymentEnvironment(),
+    creditorName: payee.creditorName, creditorIban: payee.creditorIban.replace(/\s/g, '').toUpperCase(),
+    referenceHint: reference.length > 4 ? '•••• ' + reference.slice(-4) : '••••',
+    token: createPaymentQuote(quoteDetails(householdId, userId, bill, payee)),
+  }
+}
+
+export async function beginSmartPay(householdId: string, billId: string, userId: string, quoteToken: string) {
   if (process.env.SMARTPAY_CHECKOUT_ENABLED !== 'true') throw new UtilityPaymentError('Plata online nu este activată.')
   const client = configuredClient()
   await ensureUtilityPaymentsTable()
@@ -75,6 +103,9 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
     if (active) throw new UtilityPaymentError('Factura are deja o plată înregistrată sau în verificare.')
     const payee = verifiedPayee(bill.provider)
     if (!payee || !bill.referenceEncrypted || bill.currency !== 'RON') throw new UtilityPaymentError('Beneficiarul sau referința facturii nu este disponibilă pentru plată.')
+    if (!verifyPaymentQuote(quoteToken, quoteDetails(householdId, userId, bill, payee))) {
+      throw new UtilityPaymentError('Datele plății s-au schimbat sau confirmarea a expirat. Verifică factura din nou.')
+    }
     const reference = decryptUtilityBillReference(bill.referenceEncrypted, householdId, billId)
     const cents = amountInBani(bill.amount)
     await tx.insert(utilityPayments).values({
