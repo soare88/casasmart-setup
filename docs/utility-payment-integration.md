@@ -1,5 +1,9 @@
 # Integrarea plăților de utilități în CasaSmart
 
+## Identificatori SmartPay
+
+Specificația publică [SmartPay OpenAPI](https://docs.pay.smartfintech.eu/swagger/sa-v2.yaml) declară `paymentId` ca întreg. Adaptorul păstrează cifrele exacte pentru valori care depășesc precizia sigură JavaScript și refuză identificatorii numerici deja rotunjiți. Testul `lib/payments/smartpay.test.mjs` acoperă aceste cazuri. Validarea cu răspunsuri reale rămâne necesară în sandbox.
+
 ## Starea curentă
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
