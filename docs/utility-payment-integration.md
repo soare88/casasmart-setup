@@ -91,6 +91,8 @@ Fără o cheie validă, câmpul nu este afișat, iar facturile obișnuite pot fi
 
 ## Adaptor SmartPay pregătit pentru sandbox
 
+Înainte de inițiere, aplicația afișează beneficiarul verificat, IBAN-ul, suma și o referință mascată. Confirmarea este semnată pe server, legată de utilizator și de datele facturii și expiră după cinci minute. Inițierea verifică din nou datele sub blocare în baza de date. Dacă factura sau beneficiarul se schimbă, utilizatorul trebuie să confirme din nou.
+
 `lib/payments/smartpay.mjs` implementează transportul HTTPS cu mTLS, autentificarea, inițierea, reîmprospătarea tokenurilor și citirea statusului conform [specificației publice SmartPay](https://docs.pay.smartfintech.eu/). Hosturile sunt fixe, redirectul este verificat, iar suma este exprimată în bani întregi la intrare. Numai ACSC/ACCC este clasificat ca decontare finală. `lib/payments/payment-secrets.mjs` oferă criptare autentificată pentru tokenuri, legată de gospodărie, factură și înregistrarea plății.
 
 Adaptorul este conectat prin acțiuni server autentificate la registru și interfață. Este dezactivat implicit. Inițierea rezervă plata într-o tranzacție, păstrează tokenurile criptat și blochează o nouă încercare dacă rezultatul este incert. Verificarea statusului actualizează atomic factura doar după ACSC/ACCC în producție. Revenirea din browser nu confirmă plata. Operațiunile incerte fără referință necesită reconciliere manuală la partener.
