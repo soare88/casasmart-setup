@@ -126,3 +126,7 @@ Testează autentificarea rutei cu `node --test lib/payments/cron-auth.test.mjs`.
 Rulează `pnpm test:payments:integration` după instalarea dependențelor. Testul pornește PostgreSQL WASM în memorie, ascultă doar pe localhost și simulează răspunsurile SmartPay. Nu are nevoie de credențiale și nu efectuează plăți reale.
 
 Suita verifică izolarea gospodăriilor, prevenirea încercărilor duplicate, răspunsurile incerte, recuperarea rezervărilor abandonate, reconcilierea și diferența dintre sandbox și producție. Testele locale nu înlocuiesc verificarea mTLS, a contractului API și a decontării în sandboxul partenerului. PostgreSQL WASM nu reproduce toate condițiile de concurență ale unei baze PostgreSQL distribuite.
+
+## Verificare completă locală
+
+Rulează `pnpm test` pentru testele unitare și integrarea cu PostgreSQL în memorie și SmartPay simulat. Sunt necesare dependențele instalate și un port localhost disponibil. Nu se efectuează plăți reale. Testele disponibile sunt descoperite din `tests` și `lib/payments`.
