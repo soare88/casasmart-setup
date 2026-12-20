@@ -10,11 +10,15 @@ import {
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
   deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
-  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, startUtilityPayment, checkUtilityPayment, searchProductsByName,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, getUtilityPaymentQuote, startUtilityPayment, checkUtilityPayment, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
+import { UtilityBankTransfer } from '@/components/utility-bank-transfer'
+import { GuestImportNotice } from '@/components/guest-import-notice'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
+import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
+import type { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
@@ -192,6 +196,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
     setMessage('')
     try {
       const link = await createHouseholdInvite()
+      if (!link) { router.push('/sign-in?next=%2F'); return }
       setInviteLink(link)
       setModal('invite')
     } catch (error) {
@@ -255,15 +260,16 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         </nav>
         <div className="sidebar-bottom">
           <div className="family-card"><span className="family-card-icon"><UsersRound size={18} /></span><strong>Casa e mai simplă împreună</strong><p>Invită-i pe cei dragi să țină casa în ordine.</p><button className="family-link" type="button" onClick={handleInvite} disabled={busy}>Invită un membru <ArrowRight size={14} /></button></div>
-          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>Administrator</small></span><button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button></div>
+          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>{data.user.id.startsWith('guest:') ? 'Acces public' : 'Administrator'}</small></span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button> : <button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button>}</div>
         </div>
       </aside>
 
       <main className="main-area">
+        {!data.user.id.startsWith('guest:') && <GuestImportNotice onImported={refresh} />}
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span><button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span>{data.user.id.startsWith('guest:') && <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button>}<button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">
@@ -332,10 +338,12 @@ async function compressProductPhoto(file: File): Promise<string> {
 }
 
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
+  const billForm = useRef<HTMLFormElement>(null)
   const [bills, setBills] = useState(initialBills)
   const [referenceEnabled, setReferenceEnabled] = useState(false)
   const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
   const [editingBillId, setEditingBillId] = useState<string | null>(null)
+  const [transferBillId, setTransferBillId] = useState<string | null>(null)
   const editingBill = bills.find((bill) => bill.id === editingBillId)
   const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
   useEffect(() => {
@@ -350,6 +358,15 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
   const overdue = unpaid.filter((bill) => bill.dueDate < today)
   const totalDue = unpaid.reduce((sum, bill) => sum + bill.amount, 0)
+  function applyBillText(draft: ReturnType<typeof parseUtilityBillText>) {
+    const form = billForm.current
+    if (!form) return
+    for (const [name, value] of Object.entries(draft)) {
+      const field = form.elements.namedItem(name)
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   const serviceLabels: Record<string, string> = {
     electricity: 'Electricitate', gas: 'Gaze', water: 'Apă', internet: 'Internet',
     mobile: 'Telefonie mobilă', other: 'Altă utilitate',
@@ -393,14 +410,17 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   }
 
   async function startPayment(bill: UtilityBill) {
-    const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: bill.currency }).format(bill.amount)
-    const mode = bill.paymentMode === 'sandbox' ? ' în mediul de test' : ''
-    if (!window.confirm(`Continui plata${mode} pentru ${bill.provider}, ${amount}? Verifică datele și pe pagina furnizorului de plăți.`)) return
     setBusy(true)
     setError('')
     setMessage('')
     try {
-      const result = await startUtilityPayment(bill.id)
+      const preview = await getUtilityPaymentQuote(bill.id)
+      if (!preview.ok) { setError(preview.message); return }
+      const quote = preview.quote
+      const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: quote.currency }).format(Number(quote.amount))
+      const mode = quote.mode === 'sandbox' ? ' în mediul de test' : ''
+      if (!window.confirm(`Confirmi plata${mode}?\nFurnizor: ${quote.provider}\nBeneficiar: ${quote.creditorName}\nIBAN: ${quote.creditorIban}\nSumă: ${amount}\nReferință: ${quote.referenceHint}\nVerifică datele cu factura originală.`)) return
+      const result = await startUtilityPayment(bill.id, quote.token)
       if (!result.ok) {
         setError(result.message)
         setBills(await getUtilityBills())
@@ -447,6 +467,8 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
               if (saved) setEditingReferenceId(null)
             }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
             {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {!bill.paid && !paymentLocked && <div className="utility-actions"><button className="text-button" type="button" onClick={() => setTransferBillId(transferBillId === bill.id ? null : bill.id)}>Date pentru transfer bancar</button></div>}
+            {!bill.paid && !paymentLocked && transferBillId === bill.id && <UtilityBankTransfer key={bill.id} billId={bill.id} onClose={() => setTransferBillId(null)} />}
             {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
             {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
             {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
@@ -463,7 +485,9 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       </section>
       <section className="panel utility-card">
         <div className="panel-heading"><div><span className="panel-kicker">{editingBill ? 'MODIFICARE FACTURĂ' : 'FACTURĂ NOUĂ'}</span><h2>{editingBill ? 'Editează factura' : 'Adaugă o factură'}</h2></div></div>
-        <form id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form" action={submitBill}>
+        {!editingBill && <UtilityBillTextImport onApply={applyBillText} referenceEnabled={referenceEnabled} />}
+        <form ref={billForm} id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form"
+          onSubmit={event => { event.preventDefault(); void submitBill(new FormData(event.currentTarget)) }}>
           <label>Furnizor<input name="provider" required maxLength={100} defaultValue={editingBill?.provider ?? ''} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
           <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue={editingBill?.serviceType ?? 'electricity'}><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" defaultValue={editingBill?.amount ?? ''} required placeholder="ex. 185,50" /></label></div>
           <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" defaultValue={editingBill?.billingPeriod ?? ''} required /></label><label>Data scadenței<input name="dueDate" type="date" defaultValue={editingBill?.dueDate ?? ''} required /></label></div>

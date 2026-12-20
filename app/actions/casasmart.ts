@@ -1,7 +1,7 @@
 'use server'
 
 import { and, asc, desc, eq, gt, ilike, inArray, or, sql } from 'drizzle-orm'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { auth } from '@/lib/auth'
@@ -10,10 +10,13 @@ import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
-import { beginSmartPay, canStartSmartPay, checkSmartPay, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
+import { beginSmartPay, canStartSmartPay, checkSmartPay, getSmartPayQuote, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
 import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
-import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
+import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments } from '@/lib/db/schema'
+import { decryptUtilityBillReference } from '@/lib/utility-bill-reference'
+import { getCurrentCasaSmartUser } from '@/lib/current-user'
+import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-session.mjs'
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -22,26 +25,21 @@ async function getAuthenticatedUserForUtilities() {
 }
 
 async function getUser() {
-  if (process.env.CASASMART_PUBLIC_ACCESS === 'true') {
-    const [householdOwner] = await db
-      .select({ id: users.id, name: users.name })
-      .from(households)
-      .innerJoin(users, eq(households.userId, users.id))
-      .orderBy(asc(households.createdAt))
-      .limit(1)
-    if (householdOwner) return { ...householdOwner, email: '' }
-
-    const [firstUser] = await db.select({ id: users.id, name: users.name }).from(users).orderBy(asc(users.createdAt)).limit(1)
-    return firstUser ? { ...firstUser, email: '' } : { id: 'casasmart-public-household', name: 'Casa', email: '' }
-  }
-
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
-  return session.user
+  const user = await getCurrentCasaSmartUser()
+  if (user) return user
+  throw new Error('Sesiunea a expirat. Autentifică-te din nou.')
 }
 
 async function getHouseholdId(userId: string, displayName: string) {
   await ensureInventoryPhotoColumn()
+  if (isGuestUserId(userId)) {
+    const id = userId.slice(6)
+    await db.transaction(async (tx) => {
+      await tx.insert(households).values({ id, userId, name: 'Casa vizitatorului' }).onConflictDoNothing()
+      await tx.insert(householdMembers).values({ id: 'guest-member:' + id, householdId: id, userId, role: 'owner' }).onConflictDoNothing()
+    })
+    return id
+  }
   const [membership] = await db
     .select({ householdId: householdMembers.householdId })
     .from(householdMembers)
@@ -234,12 +232,23 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
   revalidatePath('/utilities')
 }
 
-export async function startUtilityPayment(id: string) {
+export async function getUtilityPaymentQuote(id: string) {
   if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-    const result = await beginSmartPay(householdId, id, user.id)
+    return { ok: true as const, quote: await getSmartPayQuote(householdId, id, user.id) }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Datele plății nu pot fi verificate acum.' }
+  }
+}
+
+export async function startUtilityPayment(id: string, quoteToken: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    const result = await beginSmartPay(householdId, id, user.id, quoteToken)
     revalidatePath('/utilities')
     return { ok: true as const, redirectUrl: result.redirectUrl }
   } catch (error) {
@@ -559,9 +568,11 @@ export async function deleteInventoryItem(id: string) {
 }
 
 export async function createHouseholdInvite() {
-  const user = await getUser()
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return null
+  const user = session.user
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-  const token = randomBytes(24).toString('base64url')
+  const token = 'v2_' + randomBytes(24).toString('base64url')
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
   await db.insert(householdInvites).values({ id: randomUUID(), householdId, userId: user.id, token, expiresAt })
   const origin = process.env.BETTER_AUTH_URL ??
@@ -574,7 +585,12 @@ export async function createHouseholdInvite() {
 }
 
 export async function acceptHouseholdInvite(token: string) {
-  const user = await getUser()
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) throw new Error('Autentifică-te pentru a accepta invitația.')
+  if (typeof token !== 'string' || !/^v2_[A-Za-z0-9_-]{32}$/.test(token)) {
+    throw new Error('Invitația a expirat sau nu mai este validă. Cere un link nou.')
+  }
+  const user = session.user
   const [invite] = await db.select().from(householdInvites).where(and(eq(householdInvites.token, token), gt(householdInvites.expiresAt, new Date()))).limit(1)
   if (!invite) throw new Error('Invitația a expirat sau nu este validă.')
   const [existingMembership] = await db.select({ id: householdMembers.id }).from(householdMembers).where(and(
@@ -584,4 +600,65 @@ export async function acceptHouseholdInvite(token: string) {
     await db.insert(householdMembers).values({ id: randomUUID(), householdId: invite.householdId, userId: user.id, role: 'member' })
   }
   revalidatePath('/')
+}
+
+export async function getUtilityBankTransferDetails(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    await ensureUtilityPaymentsTable()
+    const [bill] = await db.select().from(utilityBills).where(and(
+      eq(utilityBills.id, id), eq(utilityBills.householdId, householdId),
+    )).limit(1)
+    if (!bill || bill.paid) return { ok: false as const, message: 'Factura nu este disponibilă pentru transfer.' }
+    const [payment] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) return { ok: false as const, message: 'Verifică plata existentă înainte de un transfer nou.' }
+    const reference = bill.referenceEncrypted ? decryptUtilityBillReference(bill.referenceEncrypted, householdId, id) : null
+    return { ok: true as const, details: { provider: bill.provider, amount: bill.amount, currency: bill.currency, reference } }
+  } catch {
+    return { ok: false as const, message: 'Datele facturii nu pot fi încărcate acum.' }
+  }
+}
+
+export async function getGuestImportAvailable() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return false
+  const id = readGuestSession((await cookies()).get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
+  if (!id) return false
+  const [guest] = await db.select({ id: households.id }).from(households).where(and(
+    eq(households.id, id), eq(households.userId, 'guest:' + id),
+  )).limit(1)
+  if (!guest) return false
+  const [inventory, shopping] = await Promise.all([
+    db.select({ id: inventoryItems.id }).from(inventoryItems).where(eq(inventoryItems.householdId, id)).limit(1),
+    db.select({ id: shoppingItems.id }).from(shoppingItems).where(eq(shoppingItems.householdId, id)).limit(1),
+  ])
+  return inventory.length > 0 || shopping.length > 0
+}
+
+export async function importGuestHousehold() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return false
+  const cookieStore = await cookies()
+  const id = readGuestSession(cookieStore.get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
+  if (!id) return false
+  const target = await getHouseholdId(session.user.id, session.user.name || 'familiei')
+  const imported = await db.transaction(async (tx) => {
+    const [guest] = await tx.select({ id: households.id }).from(households).where(and(
+      eq(households.id, id), eq(households.userId, 'guest:' + id),
+    )).for('update')
+    if (!guest || guest.id === target) return false
+    await tx.update(inventoryItems).set({ householdId: target, userId: session.user.id }).where(eq(inventoryItems.householdId, id))
+    await tx.update(shoppingItems).set({ householdId: target, userId: session.user.id }).where(eq(shoppingItems.householdId, id))
+    return true
+  })
+  if (imported) {
+    cookieStore.set(guestCookieName, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 })
+    revalidatePath('/')
+  }
+  return imported
 }

@@ -23,5 +23,5 @@ export function AcceptInvite({ token }: { token: string }) {
     }
   }
 
-  return <div className="invite-accept"><span className="invite-house-icon"><House size={22} /></span><h1>Alătură-te familiei</h1><p>Vei putea vedea și actualiza inventarul și lista de cumpărături comune.</p>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-primary" type="button" onClick={join} disabled={loading}>{loading ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />}{loading ? 'Se confirmă…' : 'Acceptă invitația'}</button></div>
+  return <div className="invite-accept"><span className="invite-house-icon"><House size={22} /></span><h1>Alătură-te familiei</h1><p>Vei avea acces la inventarul, lista de cumpărături și facturile gospodăriei.</p>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-primary" type="button" onClick={join} disabled={loading}>{loading ? <LoaderCircle size={16} className="spin" /> : <Check size={16} />}{loading ? 'Se confirmă…' : 'Acceptă invitația'}</button></div>
 }
