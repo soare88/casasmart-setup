@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt } from 'drizzle-orm'
-import { randomUUID } from 'node:crypto'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm'
+import { createHmac, randomUUID } from 'node:crypto'
 import { db } from '@/lib/db'
 import { utilityBills, utilityPayments } from '@/lib/db/schema'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
@@ -107,6 +107,28 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
       throw new UtilityPaymentError('Datele plății s-au schimbat sau confirmarea a expirat. Verifică factura din nou.')
     }
     const reference = decryptUtilityBillReference(bill.referenceEncrypted, householdId, billId)
+    // Serialize attempts for the same invoice even when it was entered twice.
+    // Only a keyed digest reaches PostgreSQL's query parameters.
+    const lockKey = createHmac('sha256', Buffer.from(process.env.UTILITY_PAYMENT_TOKEN_KEY!, 'base64'))
+      .update(JSON.stringify(['casasmart-invoice-lock-v1', householdId, payee.creditorIban.replace(/\s/g, '').toUpperCase(), reference]))
+      .digest('hex')
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`)
+    const others = await tx.select().from(utilityBills).where(and(
+      eq(utilityBills.householdId, householdId), ne(utilityBills.id, billId), isNotNull(utilityBills.referenceEncrypted),
+    ))
+    const activeBills = await tx.select({ billId: utilityPayments.billId }).from(utilityPayments).where(and(
+      eq(utilityPayments.householdId, householdId), eq(utilityPayments.providerKey, 'smartpay-' + paymentEnvironment()),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    ))
+    const activeIds = new Set(activeBills.map(row => row.billId))
+    for (const other of others) {
+      const otherPayee = verifiedPayee(other.provider)
+      if ((!other.paid && !activeIds.has(other.id)) || !other.referenceEncrypted || !otherPayee
+        || otherPayee.creditorIban.replace(/\s/g, '').toUpperCase() !== payee.creditorIban.replace(/\s/g, '').toUpperCase()) continue
+      if (decryptUtilityBillReference(other.referenceEncrypted, householdId, other.id) === reference) {
+        throw new UtilityPaymentError('Această referință de factură are deja o plată înregistrată sau în verificare.')
+      }
+    }
     const cents = amountInBani(bill.amount)
     await tx.insert(utilityPayments).values({
       id: paymentId, householdId, billId, providerKey: 'smartpay-' + paymentEnvironment(), status: 'pending',
