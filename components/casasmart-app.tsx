@@ -13,6 +13,7 @@ import {
   addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, startUtilityPayment, checkUtilityPayment, searchProductsByName,
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
+import { UtilityBankTransfer } from '@/components/utility-bank-transfer'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 
@@ -336,6 +337,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const [referenceEnabled, setReferenceEnabled] = useState(false)
   const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
   const [editingBillId, setEditingBillId] = useState<string | null>(null)
+  const [transferBillId, setTransferBillId] = useState<string | null>(null)
   const editingBill = bills.find((bill) => bill.id === editingBillId)
   const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
   useEffect(() => {
@@ -447,6 +449,8 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
               if (saved) setEditingReferenceId(null)
             }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
             {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {!bill.paid && !paymentLocked && <div className="utility-actions"><button className="text-button" type="button" onClick={() => setTransferBillId(transferBillId === bill.id ? null : bill.id)}>Date pentru transfer bancar</button></div>}
+            {!bill.paid && !paymentLocked && transferBillId === bill.id && <UtilityBankTransfer key={bill.id} billId={bill.id} onClose={() => setTransferBillId(null)} />}
             {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
             {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
             {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
