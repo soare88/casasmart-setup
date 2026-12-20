@@ -6,6 +6,14 @@
 
 Completează furnizorul, tipul utilității, suma în lei, luna și scadența. Referința este opțională și apare când cheia de criptare este configurată. Referința este introdusă manual și rămâne nevalidată la furnizor.
 
+## Completare din text
+
+În formularul unei facturi noi, deschide **Completează din textul facturii** și lipește textul copiat din document. Sunt recunoscute câmpuri etichetate explicit, precum „Furnizor”, „Total de plată”, „Scadență” și „Luna facturii”. Datele în format ISO sau zi.lună.an și sumele în lei cu zecimale românești sunt acceptate. Câmpurile ambigue sau în formate necunoscute trebuie completate manual.
+
+Verifică previzualizarea, apoi apasă **Completează formularul**. Câmpurile identificate le înlocuiesc pe cele corespunzătoare din formular. Salvează factura numai după verificarea datelor. Textul integral este procesat în browser și nu este trimis serverului; formularul salvează doar câmpurile confirmate. Referința este disponibilă când criptarea este configurată. Nu se face OCR și nu se verifică factura la furnizor. Datele extrase nu autorizează o plată.
+
+Sursa pentru câmpurile uzuale ale facturii de energie este [ANRE](https://anre.ro/consumatori/energie-electrica/ce-contine-factura-energie-ee/). Formatele diferă între furnizori.
+
 Pentru o factură neachitată, fără istoric de plată, apasă **Editează factura**, apoi salvează modificările. Schimbarea furnizorului elimină referința existentă. Introdu noua referință după salvare dacă intenționezi să folosești plata online. Facturile achitate sau cu istoric de plată sunt păstrate pentru evidență.
 
 ## Calendar
