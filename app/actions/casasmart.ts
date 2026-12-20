@@ -10,7 +10,7 @@ import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
 import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
-import { beginSmartPay, canStartSmartPay, checkSmartPay, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
+import { beginSmartPay, canStartSmartPay, checkSmartPay, getSmartPayQuote, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
 import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
 import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments, user as users } from '@/lib/db/schema'
@@ -234,12 +234,23 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
   revalidatePath('/utilities')
 }
 
-export async function startUtilityPayment(id: string) {
+export async function getUtilityPaymentQuote(id: string) {
   if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
-    const result = await beginSmartPay(householdId, id, user.id)
+    return { ok: true as const, quote: await getSmartPayQuote(householdId, id, user.id) }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Datele plății nu pot fi verificate acum.' }
+  }
+}
+
+export async function startUtilityPayment(id: string, quoteToken: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    const result = await beginSmartPay(householdId, id, user.id, quoteToken)
     revalidatePath('/utilities')
     return { ok: true as const, redirectUrl: result.redirectUrl }
   } catch (error) {
