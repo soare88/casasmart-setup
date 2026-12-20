@@ -15,6 +15,8 @@ import {
 import { authClient } from '@/lib/auth-client'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
+import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
+import type { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
@@ -332,6 +334,7 @@ async function compressProductPhoto(file: File): Promise<string> {
 }
 
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
+  const billForm = useRef<HTMLFormElement>(null)
   const [bills, setBills] = useState(initialBills)
   const [referenceEnabled, setReferenceEnabled] = useState(false)
   const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
@@ -350,6 +353,15 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
   const overdue = unpaid.filter((bill) => bill.dueDate < today)
   const totalDue = unpaid.reduce((sum, bill) => sum + bill.amount, 0)
+  function applyBillText(draft: ReturnType<typeof parseUtilityBillText>) {
+    const form = billForm.current
+    if (!form) return
+    for (const [name, value] of Object.entries(draft)) {
+      const field = form.elements.namedItem(name)
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   const serviceLabels: Record<string, string> = {
     electricity: 'Electricitate', gas: 'Gaze', water: 'Apă', internet: 'Internet',
     mobile: 'Telefonie mobilă', other: 'Altă utilitate',
@@ -463,7 +475,9 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       </section>
       <section className="panel utility-card">
         <div className="panel-heading"><div><span className="panel-kicker">{editingBill ? 'MODIFICARE FACTURĂ' : 'FACTURĂ NOUĂ'}</span><h2>{editingBill ? 'Editează factura' : 'Adaugă o factură'}</h2></div></div>
-        <form id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form" action={submitBill}>
+        {!editingBill && <UtilityBillTextImport onApply={applyBillText} referenceEnabled={referenceEnabled} />}
+        <form ref={billForm} id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form"
+          onSubmit={event => { event.preventDefault(); void submitBill(new FormData(event.currentTarget)) }}>
           <label>Furnizor<input name="provider" required maxLength={100} defaultValue={editingBill?.provider ?? ''} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
           <div className="form-two"><label>Tipul utilității<select name="serviceType" defaultValue={editingBill?.serviceType ?? 'electricity'}><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">Apă</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilă</option><option value="other">Altă utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" defaultValue={editingBill?.amount ?? ''} required placeholder="ex. 185,50" /></label></div>
           <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" defaultValue={editingBill?.billingPeriod ?? ''} required /></label><label>Data scadenței<input name="dueDate" type="date" defaultValue={editingBill?.dueDate ?? ''} required /></label></div>
