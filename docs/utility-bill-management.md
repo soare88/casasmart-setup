@@ -19,3 +19,9 @@ Importul este manual. Modificările ulterioare în CasaSmart nu actualizează au
 Dacă integrarea SmartPay este configurată și factura are referință, poate apărea opțiunea de plată. Verifică furnizorul și suma înainte de a continua. Pentru o plată în curs, folosește **Verifică starea plății**. Dacă rezultatul rămâne incert, evită o nouă plată și verifică la furnizor.
 
 Integrarea este dezactivată implicit. Configurarea, limitele și procedura de reconciliere sunt descrise în [documentația SmartPay](utility-payment-integration.md).
+
+## Transfer bancar manual
+
+Pentru o factură neachitată fără plată online activă, deschide **Date pentru transfer bancar**. Copiază suma și referința în aplicația băncii. Introdu IBAN-ul din factura originală pentru verificarea formatului și a sumei de control. Verifică titularul în aplicația băncii înainte de autorizare. IBAN-ul introdus în acest ecran nu este salvat.
+
+Transferul se efectuează în aplicația băncii. CasaSmart nu primește confirmarea lui. După verificarea în bancă, marchează factura ca achitată. Dacă accesul la clipboard este blocat, selectează și copiază câmpurile manual.
