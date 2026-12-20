@@ -192,6 +192,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
     setMessage('')
     try {
       const link = await createHouseholdInvite()
+      if (!link) { router.push('/sign-in?next=%2F'); return }
       setInviteLink(link)
       setModal('invite')
     } catch (error) {
