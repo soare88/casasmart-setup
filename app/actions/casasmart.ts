@@ -9,7 +9,7 @@ import { db } from '@/lib/db'
 import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
 import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
 import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
-import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
+import { decryptUtilityBillReference, encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
 import { beginSmartPay, canStartSmartPay, checkSmartPay, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
 import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
 import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
@@ -232,6 +232,28 @@ export async function markUtilityBillPaid(id: string, paid: boolean) {
     await tx.update(utilityBills).set({ paid, paidAt: paid ? new Date() : null, updatedAt: new Date() }).where(eq(utilityBills.id, id))
   })
   revalidatePath('/utilities')
+}
+
+export async function getUtilityBankTransferDetails(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validă.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    await ensureUtilityPaymentsTable()
+    const [bill] = await db.select().from(utilityBills).where(and(
+      eq(utilityBills.id, id), eq(utilityBills.householdId, householdId),
+    )).limit(1)
+    if (!bill || bill.paid) return { ok: false as const, message: 'Factura nu este disponibilă pentru transfer.' }
+    const [payment] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) return { ok: false as const, message: 'Verifică plata existentă înainte de un transfer nou.' }
+    const reference = bill.referenceEncrypted ? decryptUtilityBillReference(bill.referenceEncrypted, householdId, id) : null
+    return { ok: true as const, details: { provider: bill.provider, amount: bill.amount, currency: bill.currency, reference } }
+  } catch {
+    return { ok: false as const, message: 'Datele facturii nu pot fi încărcate acum.' }
+  }
 }
 
 export async function startUtilityPayment(id: string) {
