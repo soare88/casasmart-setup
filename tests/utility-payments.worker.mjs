@@ -85,12 +85,12 @@ try {
   }
   await ensureUtilityPaymentsTable()
   const household = randomUUID()
-  async function bill() {
+  async function bill(reference = randomUUID()) {
     const id = randomUUID()
     await db.insert(utilityBills).values({
       id, householdId: household, userId: 'test-user', provider: 'Test supplier', serviceType: 'electricity',
       amount: '123.45', currency: 'RON', dueDate: '2026-12-30', billingPeriod: '2026-12',
-      referenceEncrypted: encryptUtilityBillReference('INV-123', household, id),
+      referenceEncrypted: encryptUtilityBillReference(reference, household, id),
     })
     return id
   }
@@ -111,6 +111,12 @@ try {
   assert.equal((await checkSmartPay(household, sandboxBill)).state, 'succeeded')
   const [sandboxRow] = await db.select().from(utilityBills).where(eq(utilityBills.id, sandboxBill))
   assert.equal(sandboxRow.paid, false)
+  const duplicateA = await bill('DUPLICATE-TEST')
+  const duplicateB = await bill('DUPLICATE-TEST')
+  await beginSmartPay(household, duplicateA, 'test-user')
+  await assert.rejects(() => beginSmartPay(household, duplicateB, 'test-user'), /referință/)
+  assert.equal((await checkSmartPay(household, duplicateA)).state, 'succeeded')
+  await assert.rejects(() => beginSmartPay(household, duplicateB, 'test-user'), /referință/)
 
   const orphanBill = await bill()
   const orphan = randomUUID()
