@@ -130,3 +130,7 @@ Suita verifică izolarea gospodăriilor, prevenirea încercărilor duplicate, r�
 ## Verificare completă locală
 
 Rulează `pnpm test` pentru testele unitare și integrarea cu PostgreSQL în memorie și SmartPay simulat. Sunt necesare dependențele instalate și un port localhost disponibil. Nu se efectuează plăți reale. Testele disponibile sunt descoperite din `tests` și `lib/payments`.
+
+## Referințe duplicate
+
+La inițiere, aplicația verifică dacă aceeași referință de factură pentru același IBAN are deja o plată în curs sau confirmată în gospodărie. O factură marcată manual ca achitată este și ea luată în calcul. Inițierile concurente sunt serializate printr-un blocaj PostgreSQL. Referința este comparată exact după eliminarea spațiilor de la capete la salvare. Nu este verificată la furnizor. Dacă furnizorul reutilizează referința, verifică factura înainte de a încerca din nou.
