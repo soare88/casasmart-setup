@@ -78,7 +78,11 @@ try {
   const { utilityBills, utilityPayments } = await load('../lib/db/schema.ts')
   const { ensureUtilityPaymentsTable } = await load('../lib/db/ensure-utility-payments.ts')
   const { encryptUtilityBillReference } = await load('../lib/utility-bill-reference.ts')
-  const { beginSmartPay, checkSmartPay, reconcileSmartPayBatch } = await load('../lib/payments/utility-payment-service.ts')
+  const { beginSmartPay: initiateSmartPay, getSmartPayQuote, checkSmartPay, reconcileSmartPayBatch } = await load('../lib/payments/utility-payment-service.ts')
+  const beginSmartPay = async (householdId, billId, userId) => {
+    const quote = await getSmartPayQuote(householdId, billId, userId)
+    return initiateSmartPay(householdId, billId, userId, quote.token)
+  }
   await ensureUtilityPaymentsTable()
   const household = randomUUID()
   async function bill() {
@@ -91,6 +95,13 @@ try {
     return id
   }
   const sandboxBill = await bill()
+  const quote = await getSmartPayQuote(household, sandboxBill, 'test-user')
+  assert.equal(quote.creditorName, 'Test supplier')
+  await assert.rejects(() => initiateSmartPay(household, sandboxBill, 'other-user', quote.token))
+  await assert.rejects(() => initiateSmartPay(household, sandboxBill, 'test-user', 'invalid'))
+  await db.update(utilityBills).set({ amount: '124.45' }).where(eq(utilityBills.id, sandboxBill))
+  await assert.rejects(() => initiateSmartPay(household, sandboxBill, 'test-user', quote.token))
+  await db.update(utilityBills).set({ amount: '123.45' }).where(eq(utilityBills.id, sandboxBill))
   assert.match((await beginSmartPay(household, sandboxBill, 'test-user')).redirectUrl, /sandbox\.pay/)
   await assert.rejects(() => beginSmartPay(household, sandboxBill, 'test-user'))
   await assert.rejects(() => checkSmartPay('other-household', sandboxBill))
