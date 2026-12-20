@@ -14,6 +14,7 @@ import {
 } from '@/app/actions/casasmart'
 import { authClient } from '@/lib/auth-client'
 import { UtilityBankTransfer } from '@/components/utility-bank-transfer'
+import { GuestImportNotice } from '@/components/guest-import-notice'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
@@ -264,6 +265,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
       </aside>
 
       <main className="main-area">
+        {!data.user.id.startsWith('guest:') && <GuestImportNotice onImported={refresh} />}
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
