@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node scripts/test-all.mjs",
     "test:payments:integration": "node scripts/test-utility-payments.mjs",
     "test:catalog": "node --test tests/product-catalog.test.mjs",
     "test:bill-reference": "node --import tsx --test tests/utility-bill-reference.test.mjs"
