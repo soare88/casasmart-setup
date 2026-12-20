@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { authClient } from '@/lib/auth-client'
+import { PasswordInput } from '@/components/password-input'
 
 export function RecoveryForm({ mode, token, available = true }: { mode: 'request' | 'reset'; token?: string; available?: boolean }) {
   const [email, setEmail] = useState('')
@@ -37,8 +38,8 @@ export function RecoveryForm({ mode, token, available = true }: { mode: 'request
     {mode === 'reset' && !token && <p role="alert">Link invalid sau expirat. <Link href="/forgot-password">Solicită un link nou</Link>.</p>}
     {available && (mode === 'request' || token) && !done && <form className="auth-form" onSubmit={submit}>
       {mode === 'request' ? <label>Adresa de e-mail<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label> : <>
-        <label>Parola nouă<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /></label>
-        <label>Confirmă parola<input type="password" autoComplete="new-password" minLength={8} required value={confirm} onChange={e => setConfirm(e.target.value)} /></label>
+        <PasswordInput label="Parola nouă" value={password} onChange={setPassword} />
+        <PasswordInput label="Confirmă parola" value={confirm} onChange={setConfirm} />
       </>}
       {error && <p role="alert" className="form-error">{error}</p>}
       <button className="button button-primary auth-submit" disabled={busy} type="submit">{busy ? 'Se procesează…' : mode === 'request' ? 'Trimite linkul' : 'Salvează parola'}</button>
