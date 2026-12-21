@@ -1,5 +1,9 @@
 # Integrarea plăților de utilități în CasaSmart
 
+## Semnătură suplimentară
+
+Starea SmartPay `PATC` indică necesitatea unui semnatar suplimentar. După verificarea stării, aplicația poate afișa un link către autorizare numai dacă URL-ul HTTPS aparține exact domeniului SmartPay configurat. Linkul nu este salvat în baza de date. Dacă domeniul diferă sau linkul lipsește, utilizatorul este îndrumat către furnizor. Confirmă în sandbox domeniile efective ale linkurilor de semnare înainte de lansare.
+
 ## Starea curentă
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.

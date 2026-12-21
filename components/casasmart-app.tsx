@@ -344,6 +344,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
   const [editingBillId, setEditingBillId] = useState<string | null>(null)
   const [transferBillId, setTransferBillId] = useState<string | null>(null)
+  const [signature, setSignature] = useState<{ billId: string; url?: string } | null>(null)
   const editingBill = bills.find((bill) => bill.id === editingBillId)
   const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
   useEffect(() => {
@@ -433,9 +434,11 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   }
 
   async function checkPayment(bill: UtilityBill) {
+    setSignature(null)
     await runBillAction(async () => {
       const result = await checkUtilityPayment(bill.id)
       if (!result.ok) throw new Error(result.message)
+      if (result.requiresSignature) setSignature({ billId: bill.id, url: result.signatureUrl })
     }, 'Starea plății a fost actualizată.')
   }
 
@@ -471,6 +474,11 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
             {!bill.paid && !paymentLocked && transferBillId === bill.id && <UtilityBankTransfer key={bill.id} billId={bill.id} onClose={() => setTransferBillId(null)} />}
             {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
             {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
+            {signature?.billId === bill.id && paymentLocked && !bill.paid && <div className="utility-actions">
+              <p className="field-note">Plata necesită autorizarea unui semnatar suplimentar.</p>
+              {signature.url ? <a className="button button-primary" href={signature.url} target="_blank" rel="noopener noreferrer" onClick={() => setSignature(null)}>Deschide autorizarea SmartPay</a>
+                : <p className="field-note">Linkul nu poate fi verificat. Contactează furnizorul de plăți înainte de a continua.</p>}
+            </div>}
             {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesită verificare. Nu iniția o plată nouă.</p>}
             {!bill.paid && <div className="utility-actions">
               <a className="text-button" href={`/api/utilities/bills/${bill.id}/calendar`} download>Adaugă scadența în calendar</a>
