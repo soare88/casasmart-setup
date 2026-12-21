@@ -76,6 +76,11 @@ try {
   assert.equal((await fetch(origin + '/api/inventory/' + item + '/photo', { headers: { cookie: a.cookie } })).status, 200)
   assert.equal((await fetch(origin + '/api/inventory/' + item + '/photo', { headers: { cookie: b.cookie } })).status, 404)
   assert.equal((await fetch(origin + '/utilities', { headers: { cookie: a.cookie }, redirect: 'manual' })).status, 307)
+  for (const route of ['/auto', '/account']) {
+    const response = await fetch(origin + route, { headers: { cookie: a.cookie }, redirect: 'manual' })
+    assert.equal(response.status, 307, route + ' must require an account: ' + logs + '\n' + await response.text())
+    assert.match(response.headers.get('location') ?? '', /sign-in/)
+  }
   const signup = await fetch(origin + '/api/auth/sign-up/email', {
     method: 'POST', headers: { 'content-type': 'application/json', origin },
     body: JSON.stringify({ name: 'Test User', email: 'guest-test@example.com', password: 'Local-test-password-123' }),
@@ -83,6 +88,10 @@ try {
   assert.equal(signup.status, 200, await signup.text())
   const authCookies = signup.headers.getSetCookie().map(value => value.split(';')[0]).join('; ')
   assert.ok(authCookies)
+  for (const route of ['/auto', '/account', '/utilities']) {
+    const response = await fetch(origin + route, { headers: { cookie: authCookies }, redirect: 'manual' })
+    assert.equal(response.status, 200, route + ' should load for an authenticated account: ' + logs)
+  }
   const manifest = JSON.parse(await readFile(new URL('../.next/server/server-reference-manifest.json', import.meta.url), 'utf8'))
   const action = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'importGuestHousehold')?.[0]
   assert.ok(action, 'build must include the import action')
