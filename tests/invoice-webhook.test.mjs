@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import { verifyInvoiceWebhook, invoiceRecipientTokens } from '../lib/invoice-webhook.mjs'
+import { isInvoiceInboxConfigured } from '../lib/utility-operators.ts'
 
 test('webhook validates signature, body and timestamp', () => {
   const key = Buffer.alloc(32, 7)
@@ -22,4 +23,25 @@ test('only exact configured recipient domain and token format are accepted', () 
   const token = 'ab'.repeat(32)
   assert.deepEqual(invoiceRecipientTokens(['bills-' + token + '@in.example.com',
     'bills-' + token + '@evil.example', 'bills-' + token + '@in.example.com.evil'], 'in.example.com'), [token])
+})
+
+test('inbox configuration requires a domain, provider key and signing-secret shape', () => {
+  const saved = { domain: process.env.INVOICE_INBOUND_DOMAIN, key: process.env.RESEND_API_KEY, secret: process.env.INVOICE_INBOUND_WEBHOOK_SECRET }
+  try {
+    process.env.INVOICE_INBOUND_DOMAIN = 'in.example.com'
+    process.env.RESEND_API_KEY = 're_test'
+    process.env.INVOICE_INBOUND_WEBHOOK_SECRET = 'whsec_' + Buffer.alloc(32).toString('base64')
+    assert.equal(isInvoiceInboxConfigured(), true)
+    process.env.INVOICE_INBOUND_WEBHOOK_SECRET = 'not-a-secret'
+    assert.equal(isInvoiceInboxConfigured(), false)
+    process.env.INVOICE_INBOUND_DOMAIN = 'invalid_domain'
+    process.env.INVOICE_INBOUND_WEBHOOK_SECRET = 'whsec_' + Buffer.alloc(32).toString('base64')
+    assert.equal(isInvoiceInboxConfigured(), false)
+  } finally {
+    for (const [name, value] of [['INVOICE_INBOUND_DOMAIN', saved.domain], ['RESEND_API_KEY', saved.key],
+      ['INVOICE_INBOUND_WEBHOOK_SECRET', saved.secret]]) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  }
 })

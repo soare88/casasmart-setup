@@ -24,5 +24,8 @@ export function inboundDomain() {
 }
 
 export function isInvoiceInboxConfigured() {
-  return !!(inboundDomain() && process.env.RESEND_API_KEY?.trim() && process.env.INVOICE_INBOUND_WEBHOOK_SECRET?.trim())
+  const secret = process.env.INVOICE_INBOUND_WEBHOOK_SECRET?.trim() ?? ''
+  if (!inboundDomain() || !process.env.RESEND_API_KEY?.trim() || !secret.startsWith('whsec_')) return false
+  const encoded = secret.slice('whsec_'.length)
+  return /^[A-Za-z0-9+/]{43}=$/.test(encoded)
 }
