@@ -15,6 +15,10 @@ Chiar și înainte de popularea bazei PostgreSQL, căutarea „bere” sau „sa
 
 ## Catalog inițial pentru România
 
+Eșantionul suplimentar din `lib/data/romanian-category-seed.ts` conține produse pentru căutările „bere” și „salam”, selectate dintr-un export local filtrat pentru România. Etichetele sunt deduse din numele produsului și pot fi imperfecte. Codurile cu circulație restricționată sunt excluse din acest eșantion. Datele provin din Open Food Facts și sunt oferite sub ODbL 1.0, cu atribuirea de mai sus.
+
+Pentru regenerare dintr-un export JSONL local, rulează `node scripts/build-romanian-category-seed.mjs <export.jsonl>`. Scriptul exclude codurile deja incluse în eșantionul inițial și nu scrie în baza de date.
+
 La prima folosire a catalogului, aplicația inserează 585 de produse dintr-un eșantion al exportului pentru România. Codurile au fost filtrate după lungime și cifra de control GTIN, iar înregistrările existente au prioritate. Un cod valid nu garantează că numele sau marca sunt corecte. Eticheta de căutare „bere” este dedusă din nume și poate necesita corectare. Datele nu confirmă stocuri sau prețuri.
 
 Eșantionul provine din [exportul Feed Me pentru România](https://www.feed-me-app.com/open-food-data/v1/off-ro.c169bcfd.txt), derivat din Open Food Facts. Exportul din 23 noiembrie 2026 are SHA-256 `c169bcfd9ddb604b5ce2c438d463e4d5db79f8efea5920146c0225a159187491`. Au fost păstrate codul, numele și marca, iar unele produse au primit o etichetă de căutare pentru bere. Fotografiile și datele nutriționale nu sunt incluse.
