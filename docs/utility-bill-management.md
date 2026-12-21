@@ -6,11 +6,11 @@
 
 Completează furnizorul, tipul utilității, suma în lei, luna și scadența. Referința este opțională și apare când cheia de criptare este configurată. Referința este introdusă manual și rămâne nevalidată la furnizor.
 
-## Completare din text
+## Completare din PDF sau text
 
-În formularul unei facturi noi, deschide **Completează din textul facturii** și lipește textul copiat din document. Sunt recunoscute câmpuri etichetate explicit, precum „Furnizor”, „Total de plată”, „Scadență” și „Luna facturii”. Datele în format ISO sau zi.lună.an și sumele în lei cu zecimale românești sunt acceptate. Câmpurile ambigue sau în formate necunoscute trebuie completate manual.
+În formularul unei facturi noi, deschide **Completează din factura PDF sau din text**. Alege un PDF de maximum 10 MB și 20 de pagini sau lipește textul copiat din document. Sunt recunoscute câmpuri etichetate explicit, precum „Furnizor”, „Total de plată”, „Scadență” și „Luna facturii”. Datele în format ISO sau zi.lună.an și sumele în lei cu zecimale românești sunt acceptate. Câmpurile ambigue sau în formate necunoscute trebuie completate manual.
 
-Verifică previzualizarea, apoi apasă **Completează formularul**. Câmpurile identificate le înlocuiesc pe cele corespunzătoare din formular. Salvează factura numai după verificarea datelor. Textul integral este procesat în browser și nu este trimis serverului; formularul salvează doar câmpurile confirmate. Referința este disponibilă când criptarea este configurată. Nu se face OCR și nu se verifică factura la furnizor. Datele extrase nu autorizează o plată.
+Verifică previzualizarea, apoi apasă **Completează formularul**. Câmpurile identificate le înlocuiesc pe cele corespunzătoare din formular. Salvează factura numai după verificarea datelor. PDF-ul și textul integral sunt procesate în browser și nu sunt trimise serverului; formularul salvează doar câmpurile confirmate. Referința este disponibilă când criptarea este configurată. PDF-urile scanate fără text selectabil și cele protejate cu parolă nu pot fi extrase. Nu se face OCR și nu se verifică factura la furnizor. Datele extrase nu autorizează o plată.
 
 Sursa pentru câmpurile uzuale ale facturii de energie este [ANRE](https://anre.ro/consumatori/energie-electrica/ce-contine-factura-energie-ee/). Formatele diferă între furnizori.
 
