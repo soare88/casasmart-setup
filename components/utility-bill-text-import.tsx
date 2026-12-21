@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 type Draft = ReturnType<typeof parseUtilityBillText>
@@ -20,11 +20,44 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [notice, setNotice] = useState('')
   const [reading, setReading] = useState(false)
+  const [scanPdf, setScanPdf] = useState<File | null>(null)
+  const [ocrProgress, setOcrProgress] = useState<number | null>(null)
+  const cancellation = useRef<AbortController | null>(null)
+  useEffect(() => () => { cancellation.current?.abort() }, [])
+
+  async function readImage(file: File) {
+    setDraft(null)
+    setNotice('')
+    setText('')
+    setReading(true)
+    setOcrProgress(0)
+    const controller = new AbortController()
+    cancellation.current = controller
+    try {
+      const { recognizeUtilityBill } = await import('@/lib/utility-bill-ocr')
+      const extracted = await recognizeUtilityBill(file, controller.signal, setOcrProgress)
+      controller.signal.throwIfAborted()
+      setText(extracted)
+      const result = parseUtilityBillText(extracted)
+      if (!referenceEnabled) delete result.reference
+      setDraft(result)
+      if (!Object.keys(result).length) setNotice('Nu am identificat câmpuri clare. Corectează textul sau completează manual.')
+    } catch (error) {
+      setNotice(controller.signal.aborted ? 'Citirea a fost anulată.' :
+        error instanceof Error && error.message.startsWith('Pentru OCR') ? error.message :
+        'Imaginea nu a putut fi citită. Verifică formatul și conexiunea sau completează manual.')
+    } finally {
+      cancellation.current = null
+      setOcrProgress(null)
+      setReading(false)
+    }
+  }
 
   async function readPdf(file: File) {
     setDraft(null)
     setNotice('')
     setText('')
+    setScanPdf(null)
     if (file.size > 10 * 1024 * 1024 || !file.name.toLowerCase().endsWith('.pdf')) {
       setNotice('Alege un fișier PDF de cel mult 10 MB.')
       return
@@ -54,7 +87,10 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
           page.cleanup()
         }
         const extracted = lines.join('\n').trim()
-        if (!extracted) setNotice('PDF-ul nu conține text selectabil. Copiază textul sau completează manual.')
+        if (!extracted) {
+          setScanPdf(file)
+          setNotice('PDF-ul nu conține text selectabil. Poți încerca citirea scanării.')
+        }
         else {
           setText(extracted)
           const result = parseUtilityBillText(extracted)
@@ -82,14 +118,22 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
     }
   }
   return <details className="utility-text-import">
-    <summary>Completează din factura PDF sau din text</summary>
-    <p className="field-note">Alege un PDF cu text selectabil sau lipește textul facturii. Fișierul este analizat pe acest dispozitiv. Verifică sugestiile înainte de salvare.</p>
+    <summary>Completează din PDF, fotografie sau text</summary>
+    <p className="field-note">Alege un PDF, o fotografie sau lipește textul facturii. Citirea se face pe acest dispozitiv. Verifică sugestiile înainte de salvare.</p>
     <label>Factura PDF<input type="file" accept=".pdf,application/pdf" disabled={reading} onChange={event => {
       const file = event.target.files?.[0]
       event.target.value = ''
       if (file) void readPdf(file)
     }} /></label>
-    {reading && <p className="field-note" role="status">Se citește factura…</p>}
+    <label>Fotografie factură<input type="file" accept="image/jpeg,image/png,image/webp" disabled={reading} onChange={event => {
+      const file = event.target.files?.[0]
+      event.target.value = ''
+      setScanPdf(null)
+      if (file) void readImage(file)
+    }} /></label>
+    {scanPdf && !reading && <button className="text-button" type="button" onClick={() => { const file = scanPdf; setScanPdf(null); void readImage(file) }}>Citește PDF-ul scanat</button>}
+    {reading && <p className="field-note" role="status">{ocrProgress === null ? 'Se citește factura…' : 'Se citește imaginea… ' + Math.round(ocrProgress * 100) + '%'}
+      {ocrProgress !== null && <button className="text-button" type="button" onClick={() => cancellation.current?.abort()}>Anulează citirea</button>}</p>}
     <label>Textul facturii<textarea value={text} maxLength={20000} rows={5} disabled={reading}
       onChange={event => { setText(event.target.value); setDraft(null); setNotice('') }}
       placeholder={'Furnizor: ...\nTotal de plată: ... lei\nScadență: ...'} /></label>

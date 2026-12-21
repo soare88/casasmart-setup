@@ -9,6 +9,7 @@
 
 # production
 /build
+/public/ocr/
 
 # debug
 npm-debug.log*
