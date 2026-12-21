@@ -1,5 +1,9 @@
 # Integrarea plăților de utilități în CasaSmart
 
+## Verificarea autentificării în sandbox
+
+După înrolarea contractuală, configurează variabilele SmartPay în mediul local securizat, cu `SMARTPAY_ENV=sandbox` și plățile reale dezactivate. Rulează `node scripts/check-smartpay-sandbox.mjs --check-config` pentru verificarea certificatului și cheii. Pentru o cerere mTLS de autentificare în sandbox, rulează `node scripts/check-smartpay-sandbox.mjs --authenticate`. Scriptul nu inițiază plăți și nu afișează tokenuri sau certificate. Un rezultat pozitiv confirmă autentificarea, iar fluxul complet necesită separat testarea autorizării și decontării în sandbox.
+
 ## Identificatori SmartPay
 
 Specificația publică [SmartPay OpenAPI](https://docs.pay.smartfintech.eu/swagger/sa-v2.yaml) declară `paymentId` ca întreg. Adaptorul păstrează cifrele exacte pentru valori care depășesc precizia sigură JavaScript și refuză identificatorii numerici deja rotunjiți. Testul `lib/payments/smartpay.test.mjs` acoperă aceste cazuri. Validarea cu răspunsuri reale rămâne necesară în sandbox.
