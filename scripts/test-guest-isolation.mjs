@@ -94,6 +94,16 @@ try {
   assert.notEqual(moved.householdId, firstId)
   const [account] = (await db.query('SELECT id FROM "user" WHERE email=$1', ['guest-test@example.com'])).rows
   assert.equal(moved.userId, account.id)
+  const searchAction = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'searchProductsByName')?.[0]
+  assert.ok(searchAction, 'build must include the product search action')
+  const search = await fetch(origin + '/', {
+    method: 'POST', headers: { 'next-action': searchAction, 'content-type': 'text/plain;charset=UTF-8',
+      accept: 'text/x-component', origin, cookie: authCookies }, body: JSON.stringify(['Herzens Sache Salam clasic']),
+  })
+  assert.equal(search.status, 200)
+  assert.match(await search.text(), /4006229030008/)
+  const [categoryProduct] = (await db.query('SELECT categories FROM product_catalog WHERE barcode=$1', ['4006229030008'])).rows
+  assert.match(categoryProduct.categories, /salam/)
   console.log('Guest isolation passed with Next.js and in-memory PostgreSQL.')
 } finally {
   if (child && child.exitCode === null) {
