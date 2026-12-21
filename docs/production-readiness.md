@@ -20,4 +20,5 @@ Ultima verificare: 21 decembrie 2026. Starea este specifică proiectului Vercel 
 - TypeScript, cele 27 de teste Node, testele PostgreSQL WASM pentru plăți și testele noi pentru tabelele auto/inbox au trecut local.
 - Buildul Next.js cu Webpack a trecut local.
 - Pentru commitul PR-ului 10083b1, GitHub Actions și verificarea Vercel au raportat succes.
+- Deploymentul Preview Ready aferent commitului documentației este protejat de autentificarea Vercel. Testul anonim a primit redirectul HTTP 302 așteptat de protecție, deci nu confirmă funcționarea rutelor aplicației din browser.
 - Aceste verificări nu constituie o plată reală la un operator și nu configurează serviciile de e-mail.
