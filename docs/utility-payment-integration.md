@@ -31,13 +31,13 @@ Pentru CasaSmart PWA, myb.expert este prima opțiune de evaluat ca serviciu de f
 
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
 
-Pagina oficială descrie o singură integrare B2B pentru peste 30 de companii/furnizori de utilități. Accesul la specificații se acordă după discuția de integrare, stabilirea condițiilor comerciale și semnarea documentelor. Este prima opțiune de evaluat pentru CasaSmart; paginile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate cu specificația partenerului înainte de codul de checkout.
+Pagina oficială descrie infrastructură API B2B și colectare de facturi de la peste 30 de companii. Zona dezvoltatorilor spune explicit că specificațiile tehnice se văd după discuția de integrare și primirea unui cont de partener. Este prima opțiune de evaluat pentru CasaSmart. Informațiile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate din specificația de partener înainte de implementarea checkoutului.
 
-Surse oficiale: https://myb.expert/en/api-services/romania-utility-bill-payment-api și https://myb.expert/en/developers
+Surse oficiale verificate la 21 decembrie 2026: [catalog B2B myb.expert](https://myb.expert/en), [zona dezvoltatorilor](https://myb.expert/en/developers), [termeni](https://myb.expert/ro/termeni).
 
 ### Pago B2B: acoperire mai largă, integrarea publicată este nativă
 
-Pagina B2B Pago descrie acces la peste 400 de furnizori și un SDK white-label nativ; partenerii îl primesc după discuție și configurare, apoi echipele testează integrarea împreună. CasaSmart rulează ca PWA web, iar pagina publică nu documentează suport web/PWA. Compatibilitatea trebuie cerută explicit; dacă soluția cere SDK nativ, ar necesita o aplicație nativă sau un wrapper și nu se poate conecta direct în Next.js.
+Pagina B2B Pago descrie acces la peste 400 de furnizori și un SDK white-label integrat nativ. Procesul public include discuție, configurare, integrare asistată și testare împreună. CasaSmart rulează ca PWA web, iar pagina publică nu documentează suport web/PWA. Compatibilitatea trebuie cerută explicit; dacă soluția oferită cere SDK nativ, ar necesita o aplicație nativă sau un wrapper și nu se poate conecta direct în Next.js.
 
 Sursă oficială: https://www.pago.ro/b2b
 

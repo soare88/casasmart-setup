@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/prepare-ocr-assets.mjs && next dev",
     "build": "node scripts/prepare-ocr-assets.mjs && next build",
+    "demo": "node scripts/run-local-demo.mjs",
     "start": "next start",
     "test": "node scripts/test-all.mjs",
     "test:guest:integration": "node scripts/test-guest-isolation.mjs",

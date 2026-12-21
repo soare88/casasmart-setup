@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+export async function testBarcodeCamera(origin, authCookies) {
+  const browser = await chromium.launch({
+    executablePath: process.env.CASASMART_CHROME_PATH || undefined,
+    headless: true,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  })
+  try {
+    const context = await browser.newContext({ permissions: ['camera'] })
+    await context.addCookies(authCookies.split('; ').map(cookie => {
+      const separator = cookie.indexOf('=')
+      return { name: cookie.slice(0, separator), value: cookie.slice(separator + 1), url: origin }
+    }))
+    const page = await context.newPage()
+    await page.goto(origin + '/')
+    await page.getByRole('button', { name: /Inventar/ }).first().click()
+    await page.getByRole('button', { name: 'Adaugă produs' }).click()
+    await page.getByRole('button', { name: 'Scanează', exact: true }).click()
+    await page.getByRole('button', { name: 'Scanează video în browser' }).click()
+    await page.getByText('Ține codul în cadru până este recunoscut.').waitFor({ timeout: 10000 })
+    const video = page.locator('.scanner-video')
+    await video.waitFor({ state: 'visible' })
+    await page.waitForFunction(() => {
+      const video = document.querySelector('.scanner-video')
+      return video instanceof HTMLVideoElement && video.videoWidth > 0 && video.videoHeight > 0
+        && video.srcObject instanceof MediaStream && video.srcObject.getVideoTracks().some(track => track.readyState === 'live')
+    }, null, { timeout: 10000 })
+    const cameraState = await page.locator('.scanner-video').evaluate(video => ({
+      width: video.videoWidth,
+      height: video.videoHeight,
+      tracks: video.srcObject.getVideoTracks().map(track => track.readyState),
+    }))
+    assert.ok(cameraState.width > 0 && cameraState.height > 0, JSON.stringify(cameraState))
+    assert.ok(cameraState.tracks.includes('live'), JSON.stringify(cameraState))
+    await page.getByRole('button', { name: 'Închide scanarea' }).click()
+    console.log('Barcode camera browser test passed with a synthetic camera stream.')
+  } finally {
+    await browser.close()
+  }
+}

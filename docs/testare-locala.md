@@ -4,13 +4,26 @@ Preview-ul Vercel folosește în prezent aceeași adresă de bază PostgreSQL ca
 
 ## Demonstrație locală temporară
 
-1. În terminal, deschide directorul proiectului CasaSmart și rulează pnpm install --frozen-lockfile.
-2. Construiește aplicația cu pnpm build.
-3. Pornește demonstrația cu node scripts/start-local-demo.mjs.
-4. Deschide adresa locală afișată în terminal și creează un cont de test cu un e-mail și o parolă demonstrative.
-5. Testează inventarul, lista de cumpărături, fotografiile și camera pe dispozitivul local, apoi Auto, Utilități, importul local de text/PDF și schimbarea parolei.
-6. Oprește demonstrația cu Ctrl+C. Baza temporară este ștearsă; conturile și facturile adăugate în acest mod nu se păstrează.
+1. În terminal, deschide directorul proiectului CasaSmart și rulează `pnpm install --frozen-lockfile`.
+2. Rulează `pnpm demo`. Comanda pregătește OCR-ul, construiește aplicația cu Webpack pentru compatibilitate Windows și pornește baza PostgreSQL temporară.
+3. Deschide adresa locală afișată în același calculator și creează un cont de test cu un e-mail și o parolă demonstrative.
+4. Testează inventarul, lista de cumpărături, fotografiile și camera, apoi Auto, Utilități, importul local de text/PDF și schimbarea parolei.
+5. Oprește demonstrația cu Ctrl+C. Baza temporară este ștearsă. Conturile și facturile adăugate în acest mod nu se păstrează.
 
-Demonstrația folosește PostgreSQL WASM în memoria procesului, legat numai la localhost. Nu folosește DATABASE_URL, baza Neon, cheile Better Auth din Vercel, SmartPay sau secrete Resend. Checkoutul este dezactivat. Numele de model, codurile și referințele introduse sunt doar date de test.
+Demonstrația folosește PostgreSQL WASM în memoria procesului, legat numai la localhost. Nu folosește `DATABASE_URL`, baza Neon, cheile Better Auth din Vercel, SmartPay sau secrete Resend. Checkoutul este dezactivat. Numele de model, codurile și referințele introduse sunt doar date de test. Dacă terminalul are `DATABASE_URL` sau `NODE_ENV=production` definit, scriptul se oprește intenționat ca să prevină conectarea accidentală la date reale.
+
+Adresa `127.0.0.1` funcționează numai pe calculatorul pe care rulează demo-ul. Android nu o poate deschide prin shortcut. Pentru testarea camerei de pe telefon este necesar un URL HTTPS către demo. Nu folosi Vercel Preview cât timp folosește baza de producție.
 
 Aceasta permite evaluarea locală a interfeței și a funcțiilor fără a conecta conturi reale la operatori. Preluarea facturilor prin e-mail, autentificarea Resend și plățile reale necesită integrarea și credentialele menționate în ghidurile de lansare.
+
+## Verificarea camerei în browser
+
+Testul automat poate confirma că dialogul scannerului deschide un flux video în Chrome, folosind o cameră simulată. Nu accesează camera fizică și nu testează permisiunile Android.
+
+În PowerShell, setează calea către Chrome și rulează testul de integrare:
+
+```powershell
+$env:CASASMART_CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$env:CASASMART_TEST_BARCODE_BROWSER = 'true'
+pnpm test:guest:integration
+```

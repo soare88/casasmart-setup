@@ -8,6 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket'
 import { runPublicSmoke } from './smoke-public.mjs'
 import { testUtilityPdf } from './test-utility-pdf-browser.mjs'
+import { testBarcodeCamera } from './test-barcode-camera-browser.mjs'
 
 async function freePort() {
   const server = createServer()
@@ -105,6 +106,7 @@ try {
   const [account] = (await db.query('SELECT id FROM "user" WHERE email=$1', ['guest-test@example.com'])).rows
   assert.equal(moved.userId, account.id)
   if (process.env.CASASMART_TEST_PDF_BROWSER === 'true') await testUtilityPdf(origin, authCookies)
+  if (process.env.CASASMART_TEST_BARCODE_BROWSER === 'true') await testBarcodeCamera(origin, authCookies)
   const searchAction = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'searchProductsByName')?.[0]
   assert.ok(searchAction, 'build must include the product search action')
   const search = await fetch(origin + '/', {
