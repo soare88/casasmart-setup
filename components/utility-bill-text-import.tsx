@@ -65,7 +65,7 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
     setReading(true)
     try {
       const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist')
-      GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+        GlobalWorkerOptions.workerSrc = '/ocr/pdf.worker.min.mjs'
       const task = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
       try {
         const pdf = await task.promise

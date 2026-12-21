@@ -1,0 +1,28 @@
+export const utilityOperators = [
+  { key: 'hidroelectrica', name: 'Hidroelectrica', services: ['electricity'] },
+  { key: 'electrica', name: 'Electrica Furnizare', services: ['electricity', 'gas'] },
+  { key: 'ppc', name: 'PPC Energie', services: ['electricity', 'gas'] },
+  { key: 'eon', name: 'E.ON Energie România', services: ['electricity', 'gas'] },
+  { key: 'engie', name: 'ENGIE România', services: ['gas', 'electricity'] },
+  { key: 'apanova', name: 'Apa Nova București', services: ['water'] },
+  { key: 'digi', name: 'Digi România', services: ['internet', 'mobile'] },
+  { key: 'orange', name: 'Orange România', services: ['internet', 'mobile'] },
+  { key: 'vodafone', name: 'Vodafone România', services: ['internet', 'mobile'] },
+] as const
+
+export const utilityServiceLabels: Record<string, string> = {
+  electricity: 'Electricitate', gas: 'Gaze', water: 'Apă', internet: 'Internet', mobile: 'Telefonie mobilă', other: 'Altă utilitate',
+}
+
+export function findUtilityOperator(key: string) {
+  return utilityOperators.find(operator => operator.key === key)
+}
+
+export function inboundDomain() {
+  const domain = process.env.INVOICE_INBOUND_DOMAIN?.trim().toLowerCase() ?? ''
+  return /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain) ? domain : null
+}
+
+export function isInvoiceInboxConfigured() {
+  return !!(inboundDomain() && process.env.RESEND_API_KEY?.trim() && process.env.INVOICE_INBOUND_WEBHOOK_SECRET?.trim())
+}

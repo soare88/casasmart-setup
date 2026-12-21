@@ -17,6 +17,161 @@ import { householdInvites, householdMembers, households, inventoryItems, product
 import { decryptUtilityBillReference } from '@/lib/utility-bill-reference'
 import { getCurrentCasaSmartUser } from '@/lib/current-user'
 import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-session.mjs'
+import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
+import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
+import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
+import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+
+type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
+type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
+
+async function inboxHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityInbox()
+  return { user, householdId }
+}
+
+export async function getUtilityInbox() {
+  const { householdId } = await inboxHousehold()
+  const connections = await db.execute<OperatorConnection>(sql`SELECT id, "operatorKey", "serviceType", label, token, active
+    FROM utility_operator_connection WHERE "householdId" = ${householdId} ORDER BY "createdAt" DESC`)
+  const drafts = await db.execute<InboxDraft>(sql`SELECT i.id, i."connectionId", i.amount, i."dueDate", i."billingPeriod", i."createdAt"
+    FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+    WHERE c."householdId" = ${householdId} AND c.active AND i.status = 'pending' ORDER BY i."createdAt" DESC LIMIT 100`)
+  const domain = inboundDomain()
+  return { configured: isInvoiceInboxConfigured(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
+    ...c, address: domain ? 'bills-' + token + '@' + domain : '',
+  })), drafts: drafts.rows }
+}
+
+export async function connectUtilityOperator(operatorKey: string, serviceType: string, label: string) {
+  const { householdId } = await inboxHousehold()
+  if (!isInvoiceInboxConfigured()) throw new Error('Primirea automată nu este configurată pe server.')
+  const operator = findUtilityOperator(operatorKey)
+  if (!operator || !(operator.services as readonly string[]).includes(serviceType)) throw new Error('Furnizor sau serviciu invalid.')
+  const location = String(label ?? '').trim().slice(0, 80) || 'Acasă'
+  await db.execute(sql`INSERT INTO utility_operator_connection (id, "householdId", "operatorKey", "serviceType", label, token)
+    VALUES (${randomUUID()}, ${householdId}, ${operatorKey}, ${serviceType}, ${location}, ${randomBytes(32).toString('hex')})`)
+  revalidatePath('/utilities')
+}
+
+export async function disconnectUtilityOperator(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_operator_connection SET active = false WHERE id = ${id} AND "householdId" = ${householdId}`)
+  revalidatePath('/utilities')
+}
+
+export async function dismissUtilityDraft(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_inbox SET status = 'dismissed' WHERE id = ${id}
+    AND "connectionId" IN (SELECT id FROM utility_operator_connection WHERE "householdId" = ${householdId}) AND status = 'pending'`)
+  revalidatePath('/utilities')
+}
+
+export async function importUtilityDraft(id: string, input: { amount: number; dueDate: string; billingPeriod: string; reference?: string }) {
+  const { user, householdId } = await inboxHousehold()
+  await ensureUtilityBillsTable()
+  await db.transaction(async tx => {
+    const result = await tx.execute<{ operatorKey: string; serviceType: string }>(sql`SELECT c."operatorKey", c."serviceType"
+      FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+      WHERE i.id = ${id} AND c."householdId" = ${householdId} AND c.active AND i.status = 'pending' FOR UPDATE OF i`)
+    const draft = result.rows[0]
+    const operator = draft && findUtilityOperator(draft.operatorKey)
+    if (!draft || !operator) throw new Error('Factura nu mai este disponibilă.')
+    const values = validateUtilityBill({ provider: operator.name, serviceType: draft.serviceType,
+      amount: input.amount, dueDate: input.dueDate, billingPeriod: input.billingPeriod })
+    const billId = randomUUID()
+    const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, billId)
+    await tx.insert(utilityBills).values({ id: billId, householdId, userId: user.id, ...values, referenceEncrypted, currency: 'RON' })
+    await tx.execute(sql`UPDATE utility_inbox SET status = 'imported' WHERE id = ${id}`)
+  })
+  revalidatePath('/utilities')
+}
+
+type VehicleInput = {
+  name: string; plate: string; fuel: string; mileage: number
+  itpDate: string; rcaDate: string; cascoDate: string; vignetteDate: string
+}
+type VehicleRow = VehicleInput & { id: string }
+type FuelRow = { id: string; vehicleId: string; km: number; litres: string; date: string }
+
+async function vehicleHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureVehiclesTable()
+  return householdId
+}
+
+function validateVehicle(input: VehicleInput) {
+  const name = String(input.name ?? '').trim().slice(0, 80)
+  const plate = String(input.plate ?? '').trim().toUpperCase().slice(0, 20)
+  const mileage = Number(input.mileage)
+  if (!name || !vehicleFuelTypes.some(f => f === input.fuel)) throw new Error('Completează numele și tipul de combustibil.')
+  if (!Number.isInteger(mileage) || mileage < 0 || mileage > 9999999) throw new Error('Kilometraj invalid.')
+  const dates = [input.itpDate, input.rcaDate, input.cascoDate, input.vignetteDate].map(v => String(v ?? ''))
+  if (dates.some(v => v && !validDateOnly(v))) throw new Error('Una dintre date nu este validă.')
+  return { name, plate, mileage, fuel: input.fuel, itpDate: dates[0] || null, rcaDate: dates[1] || null,
+    cascoDate: dates[2] || null, vignetteDate: dates[3] || null }
+}
+
+export async function getHouseholdVehicles() {
+  const householdId = await vehicleHousehold()
+  const vehicles = await db.execute<VehicleRow>(sql`SELECT id, name, plate, fuel, mileage,
+    coalesce("itpDate", '') AS "itpDate", coalesce("rcaDate", '') AS "rcaDate",
+    coalesce("cascoDate", '') AS "cascoDate", coalesce("vignetteDate", '') AS "vignetteDate"
+    FROM household_vehicle WHERE "householdId" = ${householdId} ORDER BY name`)
+  const logs = await db.execute<FuelRow>(sql`SELECT l.id, l."vehicleId", l.km, l.litres, l.date
+    FROM vehicle_fuel_log l JOIN household_vehicle v ON v.id = l."vehicleId"
+    WHERE v."householdId" = ${householdId} ORDER BY l.date DESC, l."createdAt" DESC LIMIT 200`)
+  const totals = await db.execute<{ vehicleId: string; km: string; litres: string }>(sql`SELECT l."vehicleId",
+    sum(l.km)::text AS km, sum(l.litres)::text AS litres FROM vehicle_fuel_log l
+    JOIN household_vehicle v ON v.id = l."vehicleId" WHERE v."householdId" = ${householdId} GROUP BY l."vehicleId"`)
+  return { vehicles: vehicles.rows, logs: logs.rows, totals: totals.rows }
+}
+
+export async function saveHouseholdVehicle(id: string | null, input: VehicleInput) {
+  const householdId = await vehicleHousehold()
+  const v = validateVehicle(input)
+  if (id) {
+    const result = await db.execute(sql`UPDATE household_vehicle SET name = ${v.name}, plate = ${v.plate},
+      fuel = ${v.fuel}, mileage = ${v.mileage}, "itpDate" = ${v.itpDate}, "rcaDate" = ${v.rcaDate},
+      "cascoDate" = ${v.cascoDate}, "vignetteDate" = ${v.vignetteDate}, "updatedAt" = now()
+      WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  } else {
+    await db.execute(sql`INSERT INTO household_vehicle
+      (id, "householdId", name, plate, fuel, mileage, "itpDate", "rcaDate", "cascoDate", "vignetteDate")
+      VALUES (${randomUUID()}, ${householdId}, ${v.name}, ${v.plate}, ${v.fuel}, ${v.mileage},
+      ${v.itpDate}, ${v.rcaDate}, ${v.cascoDate}, ${v.vignetteDate})`)
+  }
+  revalidatePath('/auto')
+}
+
+export async function deleteHouseholdVehicle(id: string) {
+  const householdId = await vehicleHousehold()
+  const result = await db.execute(sql`DELETE FROM household_vehicle WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  revalidatePath('/auto')
+}
+
+export async function addVehicleFuelLog(vehicleId: string, km: number, litres: number, date: string) {
+  const householdId = await vehicleHousehold()
+  if (!Number.isInteger(km) || km < 1 || km > 100000 || !Number.isFinite(litres)
+    || litres < 0.001 || litres > 10000 || !validDateOnly(date)) throw new Error('Completează distanța, litrii și data corect.')
+  const result = await db.execute(sql`INSERT INTO vehicle_fuel_log (id, "vehicleId", km, litres, date)
+    SELECT ${randomUUID()}, id, ${km}, ${litres.toFixed(3)}, ${date} FROM household_vehicle
+    WHERE id = ${vehicleId} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  revalidatePath('/auto')
+}
+
+export async function deleteVehicleFuelLog(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_fuel_log l USING household_vehicle v
+    WHERE l.id = ${id} AND v.id = l."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })

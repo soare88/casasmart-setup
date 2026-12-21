@@ -69,7 +69,7 @@ export async function recognizeUtilityBill(file: File, signal: AbortSignal, prog
     }
     if (isPdf) {
       const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist')
-      GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+        GlobalWorkerOptions.workerSrc = '/ocr/pdf.worker.min.mjs'
       pdfTask = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
       const pdf = await abortable(pdfTask.promise, signal)
       if (pdf.numPages > 3) throw new Error('Pentru OCR, folosește un PDF scanat de maximum 3 pagini.')

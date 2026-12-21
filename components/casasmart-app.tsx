@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
   House, Leaf, LogOut, Minus, Package, Plus, Search, ShoppingBasket, Sparkles,
-  Trash2, UsersRound, Wallet, X, Share2, FileText,
+  Trash2, UsersRound, Wallet, X, Share2, FileText, Car,
 } from 'lucide-react'
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
@@ -18,12 +18,15 @@ import { GuestImportNotice } from '@/components/guest-import-notice'
 import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
+import { VehiclesView } from '@/components/vehicles-view'
+import { UtilityOperatorInbox } from '@/components/utility-operator-inbox'
+import { SessionRefresh } from '@/components/session-refresh'
 import type { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
 type ShoppingItem = DashboardData['shopping'][number]
-type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'utilities'
+type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'utilities' | 'auto'
 type UtilityBill = Awaited<ReturnType<typeof getUtilityBills>>[number]
 
 const categories = ['Toate', 'Alimente', 'Curățenie', 'Igienă', 'Bucătărie', 'Casă', 'Altele']
@@ -241,6 +244,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
 
   return (
     <div className="app-shell">
+      {!data.user.id.startsWith('guest:') && <SessionRefresh />}
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="CasaSmart, pagina principală">
           <span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span>
@@ -257,10 +261,11 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           <NavButton icon={ShoppingBasket} label="Cumpărături" count={openShopping.length} active={view === 'shopping'} onClick={() => setView('shopping')} />
           <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
           <NavButton icon={FileText} label="Utilități" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
+          <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
         </nav>
         <div className="sidebar-bottom">
           <div className="family-card"><span className="family-card-icon"><UsersRound size={18} /></span><strong>Casa e mai simplă împreună</strong><p>Invită-i pe cei dragi să țină casa în ordine.</p><button className="family-link" type="button" onClick={handleInvite} disabled={busy}>Invită un membru <ArrowRight size={14} /></button></div>
-          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>{data.user.id.startsWith('guest:') ? 'Acces public' : 'Administrator'}</small></span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button> : <button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button>}</div>
+          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>{data.user.id.startsWith('guest:') ? 'Acces public' : <a href="/account">Setări cont</a>}</small></span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button> : <button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button>}</div>
         </div>
       </aside>
 
@@ -269,7 +274,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <header className="topbar">
           <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
           <div className="breadcrumb"><span>Gospodăria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
-          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span>{data.user.id.startsWith('guest:') && <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button>}<button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+          <div className="topbar-actions"><span className="date-label">Astăzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>Intră în cont</button> : <a className="text-button mobile-account-link" href="/account">Cont</a>}<button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'Notificări'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
         </header>
 
         <div className="page-content">
@@ -279,6 +284,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
           {view === 'budget' && <BudgetView items={data.shopping} total={estimatedTotal} />}
           {view === 'utilities' && <UtilitiesView initialBills={initialUtilityBills} />}
+          {view === 'auto' && <VehiclesView />}
         </div>
       </main>
 
@@ -288,6 +294,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <NavButton icon={ShoppingBasket} label="Listă" active={view === 'shopping'} onClick={() => setView('shopping')} />
         <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
         <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
+        <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
       </nav>
 
       {modal === 'inventory' && <Modal title="Adaugă în inventar" description="Scanează codul și păstrează o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => { setCatalogMatches([]); setProductName(event.target.value); setBarcode(''); setProductDetails(null); setBarcodeMessage('') }} /></label>{catalogSearchBusy && productName.trim().length >= 3 && <p className="field-note" role="status">Caut în baza de produse CasaSmart…</p>}{visibleCatalogMatches.filter((item) => item.barcode !== barcode).length > 0 && <div className="catalog-results" role="listbox" aria-label="Produse și sugestii CasaSmart">{visibleCatalogMatches.filter((item) => item.barcode !== barcode).map((item) => <button key={item.barcode || `${item.name}-${item.brand}-${item.suggestion ? 'suggestion' : 'local'}`} className="catalog-result" type="button" role="option" onClick={() => { setBarcode(item.barcode ?? ''); setProductName(item.brand ? `${item.brand} ${item.name}` : item.name); setProductCategory(item.category); setProductDetails(item.suggestion ? null : item); setBarcodeMessage(item.suggestion ? 'Sugestie orientativă selectată; poți adăuga codul de bare mai târziu.' : 'Produs selectat din baza CasaSmart.') }}><strong>{item.brand ? `${item.brand} · ${item.name}` : item.name}</strong><small>{[item.quantity, item.categories].filter(Boolean).join(' · ') || item.category}{item.suggestion ? ' · sugestie, fără cod de bare' : ` · cod ${item.barcode}`}</small></button>)}</div>}{visibleCatalogMatches.some((item) => item.productUrl.includes('openfoodfacts.org')) && <p className="field-note">Date din <a href="https://openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a> · <a href="https://www.feed-me-app.com/open-data.html" target="_blank" rel="noreferrer">Export Feed Me</a></p>}{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">Caută „{productName.trim()}” pe Monitorul Prețurilor <ArrowRight size={14} /></a><p className="field-note">Căutarea se face manual pe pagina oficială; verifică marca și cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={productCategory} onChange={(event) => setProductCategory(event.target.value)}>{categories.slice(1).map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucăți</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opțional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scanează codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />Scanează</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` · ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>Marcă:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fișa produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opțional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>Fă o poză cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salvează…' : 'Salvează produsul'}</button></form></Modal>}
@@ -455,7 +462,8 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       <div className="summary-card"><span className="summary-label">SCADENTE</span><strong>{overdue.length}</strong><small>facturi cu termen depășit</small></div>
       <div className="summary-card"><span className="summary-label">ÎNREGISTRATE</span><strong>{bills.length}</strong><small>facturi în gospodărie</small></div>
     </div>
-    <div className="utilities-grid">
+      <UtilityOperatorInbox referenceEnabled={referenceEnabled} onImported={async () => { setBills(await getUtilityBills()) }} />
+      <div className="utilities-grid">
       <section className="panel utility-card">
         <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
         {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
@@ -510,7 +518,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   </section>
 }
 
-function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget', utilities: 'Utilități' })[view] }
+function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget', utilities: 'Utilități', auto: 'Auto' })[view] }
 
 function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof House; label: string; active: boolean; onClick: () => void; count?: number }) {
   return <button className={`nav-item${active ? ' is-active' : ''}`} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={active ? 2.2 : 1.8} /><span>{label}</span>{typeof count === 'number' && count > 0 && <span className="nav-count">{count}</span>}</button>

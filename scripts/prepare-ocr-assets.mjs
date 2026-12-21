@@ -16,4 +16,5 @@ await Promise.all([
   copyFile(join(core, 'tesseract-core-lstm.wasm.js'), join(destination, 'core.js')),
   copyFile(join(core, 'LICENSE'), join(destination, 'core.LICENSE.txt')),
   copyFile(language, join(destination, 'ron.traineddata.gz')),
+  copyFile(require.resolve('pdfjs-dist/build/pdf.worker.min.mjs'), join(destination, 'pdf.worker.min.mjs')),
 ])

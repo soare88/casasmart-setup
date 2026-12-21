@@ -10,7 +10,8 @@ for (const directory of ['tests', 'lib/payments']) {
   }
 }
 if (!files.length) throw new Error('Nu au fost găsite teste.')
-for (const args of [['--import', 'tsx', '--test', ...files.sort()], ['scripts/test-utility-payments.mjs']]) {
+for (const args of [['--import', 'tsx', '--test', ...files.sort()], ['scripts/test-utility-payments.mjs'],
+  ['--import', 'tsx', 'scripts/test-vehicle-inbox.mjs']]) {
   const result = spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' })
   if (result.error) throw result.error
   if (result.status !== 0) process.exit(result.status ?? 1)

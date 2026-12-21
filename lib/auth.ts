@@ -57,7 +57,7 @@ export const auth = betterAuth({
         ]
       : []),
   ],
-  session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
+  session: { expiresIn: 60 * 60 * 24 * 90, updateAge: 60 * 60 * 24 },
   ...(process.env.NODE_ENV === 'development'
     ? {
         advanced: {
