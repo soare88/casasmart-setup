@@ -19,6 +19,56 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [notice, setNotice] = useState('')
+  const [reading, setReading] = useState(false)
+
+  async function readPdf(file: File) {
+    setDraft(null)
+    setNotice('')
+    setText('')
+    if (file.size > 10 * 1024 * 1024 || !file.name.toLowerCase().endsWith('.pdf')) {
+      setNotice('Alege un fișier PDF de cel mult 10 MB.')
+      return
+    }
+    setReading(true)
+    try {
+      const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist')
+      GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+      const task = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
+      try {
+        const pdf = await task.promise
+        if (pdf.numPages > 20) throw new Error('Prea multe pagini')
+        const lines: string[] = []
+        let length = 0
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+          const page = await pdf.getPage(pageNumber)
+          const content = await page.getTextContent()
+          let line = ''
+          for (const item of content.items) {
+            if (!('str' in item)) continue
+            line += (line ? ' ' : '') + item.str
+            if (item.hasEOL) { lines.push(line); line = '' }
+          }
+          if (line) lines.push(line)
+          length = lines.join('\n').length
+          if (length > 20000) throw new Error('Text prea lung')
+          page.cleanup()
+        }
+        const extracted = lines.join('\n').trim()
+        if (!extracted) setNotice('PDF-ul nu conține text selectabil. Copiază textul sau completează manual.')
+        else {
+          setText(extracted)
+          const result = parseUtilityBillText(extracted)
+          if (!referenceEnabled) delete result.reference
+          setDraft(result)
+          if (!Object.keys(result).length) setNotice('Nu am identificat câmpuri clare. Verifică textul sau completează manual.')
+        }
+      } finally { await task.destroy() }
+    } catch (error) {
+      setNotice(error instanceof Error && error.name === 'PasswordException'
+        ? 'PDF-ul este protejat cu parolă. Folosește o copie neprotejată.'
+        : 'PDF-ul nu a putut fi citit. Folosește un document de maximum 20 de pagini sau completează manual.')
+    } finally { setReading(false) }
+  }
 
   function parse() {
     try {
@@ -32,12 +82,18 @@ export function UtilityBillTextImport({ onApply, referenceEnabled }: {
     }
   }
   return <details className="utility-text-import">
-    <summary>Completează din textul facturii</summary>
-    <p className="field-note">Lipește textul copiat din factură. Este analizat pe acest dispozitiv. Verifică sugestiile înainte de salvare.</p>
-    <label>Textul facturii<textarea value={text} maxLength={20000} rows={5}
+    <summary>Completează din factura PDF sau din text</summary>
+    <p className="field-note">Alege un PDF cu text selectabil sau lipește textul facturii. Fișierul este analizat pe acest dispozitiv. Verifică sugestiile înainte de salvare.</p>
+    <label>Factura PDF<input type="file" accept=".pdf,application/pdf" disabled={reading} onChange={event => {
+      const file = event.target.files?.[0]
+      event.target.value = ''
+      if (file) void readPdf(file)
+    }} /></label>
+    {reading && <p className="field-note" role="status">Se citește factura…</p>}
+    <label>Textul facturii<textarea value={text} maxLength={20000} rows={5} disabled={reading}
       onChange={event => { setText(event.target.value); setDraft(null); setNotice('') }}
       placeholder={'Furnizor: ...\nTotal de plată: ... lei\nScadență: ...'} /></label>
-    <button className="text-button" type="button" disabled={!text.trim()} onClick={parse}>Identifică datele</button>
+    <button className="text-button" type="button" disabled={reading || !text.trim()} onClick={parse}>Identifică datele</button>
     {notice && <p className="field-note" role="status">{notice}</p>}
     {draft && Object.keys(draft).length > 0 && <div>
       <ul>{(Object.entries(draft) as [keyof Draft, string][]).map(([key, value]) =>
