@@ -25,3 +25,4 @@ jobs:
       - run: pnpm test:guest:integration
         env:
           CASASMART_TEST_PDF_BROWSER: 'true'
+          CASASMART_TEST_BARCODE_BROWSER: 'true'
