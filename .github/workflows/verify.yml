@@ -21,4 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm test:guest:integration
+        env:
+          CASASMART_TEST_PDF_BROWSER: 'true'

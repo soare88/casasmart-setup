@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket'
 import { runPublicSmoke } from './smoke-public.mjs'
+import { testUtilityPdf } from './test-utility-pdf-browser.mjs'
 
 async function freePort() {
   const server = createServer()
@@ -94,6 +95,7 @@ try {
   assert.notEqual(moved.householdId, firstId)
   const [account] = (await db.query('SELECT id FROM "user" WHERE email=$1', ['guest-test@example.com'])).rows
   assert.equal(moved.userId, account.id)
+  if (process.env.CASASMART_TEST_PDF_BROWSER === 'true') await testUtilityPdf(origin, authCookies)
   console.log('Guest isolation passed with Next.js and in-memory PostgreSQL.')
 } finally {
   if (child && child.exitCode === null) {
