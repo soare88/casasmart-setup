@@ -8,9 +8,13 @@ Completează furnizorul, tipul utilității, suma în lei, luna și scadența. R
 
 ## Completare din PDF sau text
 
-În formularul unei facturi noi, deschide **Completează din factura PDF sau din text**. Alege un PDF de maximum 10 MB și 20 de pagini sau lipește textul copiat din document. Sunt recunoscute câmpuri etichetate explicit, precum „Furnizor”, „Total de plată”, „Scadență” și „Luna facturii”. Datele în format ISO sau zi.lună.an și sumele în lei cu zecimale românești sunt acceptate. Câmpurile ambigue sau în formate necunoscute trebuie completate manual.
+În formularul unei facturi noi, deschide **Completează din PDF, fotografie sau text**. Alege un PDF de maximum 10 MB și 20 de pagini, o fotografie JPG, PNG sau WebP de maximum 10 MB ori lipește textul copiat din document. Pentru un PDF scanat fără text, apasă **Citește PDF-ul scanat**. OCR-ul acceptă maximum 3 pagini. Sunt recunoscute câmpuri etichetate explicit, precum „Furnizor”, „Total de plată”, „Scadență” și „Luna facturii”. Datele în format ISO sau zi.lună.an și sumele în lei cu zecimale românești sunt acceptate. Câmpurile ambigue sau în formate necunoscute trebuie completate manual.
 
-Verifică previzualizarea, apoi apasă **Completează formularul**. Câmpurile identificate le înlocuiesc pe cele corespunzătoare din formular. Salvează factura numai după verificarea datelor. PDF-ul și textul integral sunt procesate în browser și nu sunt trimise serverului; formularul salvează doar câmpurile confirmate. Referința este disponibilă când criptarea este configurată. PDF-urile scanate fără text selectabil și cele protejate cu parolă nu pot fi extrase. Nu se face OCR și nu se verifică factura la furnizor. Datele extrase nu autorizează o plată.
+Verifică previzualizarea, apoi apasă **Completează formularul**. Câmpurile identificate le înlocuiesc pe cele corespunzătoare din formular. Salvează factura numai după verificarea datelor. PDF-ul, fotografia și textul integral sunt procesate în browser și nu sunt trimise serverului; formularul salvează doar câmpurile confirmate. Referința este disponibilă când criptarea este configurată. OCR-ul descarcă motorul și modelul românesc de pe domeniul aplicației la prima utilizare. PDF-urile protejate cu parolă necesită o copie neprotejată. OCR-ul poate greși și factura nu este verificată la furnizor. Datele extrase nu autorizează o plată.
+
+La build și la pornirea mediului de dezvoltare, scriptul `scripts/prepare-ocr-assets.mjs` copiază resursele OCR din dependențele instalate în `public/ocr`. Directorul este generat și nu se comite în Git.
+
+Motorul folosit este [Tesseract.js](https://github.com/naptha/tesseract.js), cu modelul de limbă [ron](https://www.npmjs.com/package/@tesseract.js-data/ron). Pe telefoanele cu memorie redusă citirea poate dura mai mult. Poți anula operațiunea și completa manual.
 
 Sursa pentru câmpurile uzuale ale facturii de energie este [ANRE](https://anre.ro/consumatori/energie-electrica/ce-contine-factura-energie-ee/). Formatele diferă între furnizori.
 
