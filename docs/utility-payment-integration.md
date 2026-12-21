@@ -4,6 +4,10 @@
 
 Specificația publică [SmartPay OpenAPI](https://docs.pay.smartfintech.eu/swagger/sa-v2.yaml) declară `paymentId` ca întreg. Adaptorul păstrează cifrele exacte pentru valori care depășesc precizia sigură JavaScript și refuză identificatorii numerici deja rotunjiți. Testul `lib/payments/smartpay.test.mjs` acoperă aceste cazuri. Validarea cu răspunsuri reale rămâne necesară în sandbox.
 
+## Semnătură suplimentară
+
+Starea SmartPay `PATC` indică necesitatea unui semnatar suplimentar. După verificarea stării, aplicația poate afișa un link către autorizare numai dacă URL-ul HTTPS aparține exact domeniului SmartPay configurat. Linkul nu este salvat în baza de date. Dacă domeniul diferă sau linkul lipsește, utilizatorul este îndrumat către furnizor. Confirmă în sandbox domeniile efective ale linkurilor de semnare înainte de lansare.
+
 ## Starea curentă
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.

@@ -13,6 +13,6 @@ export function createSmartPayClient(env?: NodeJS.ProcessEnv): {
   authenticate(): Promise<SmartPaySession>
   refresh(session: SmartPaySession): Promise<SmartPaySession>
   initiate(session: SmartPaySession, invoice: SmartPayInvoice): Promise<{ redirectUrl: string }>
-  status(session: SmartPaySession): Promise<{ transactionStatus: string; state: 'succeeded' | 'failed' | 'cancelled' | 'processing' }>
+  status(session: SmartPaySession): Promise<{ transactionStatus: string; state: 'succeeded' | 'failed' | 'cancelled' | 'processing'; requiresSignature?: boolean; signatureUrl?: string }>
 }
 export function parseSmartPayResponse(json: string): unknown

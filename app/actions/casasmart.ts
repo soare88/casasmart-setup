@@ -263,7 +263,7 @@ export async function checkUtilityPayment(id: string) {
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
     const result = await checkSmartPay(householdId, id)
     revalidatePath('/utilities')
-    return { ok: true as const, state: result.state }
+    return { ok: true as const, state: result.state, requiresSignature: result.requiresSignature, signatureUrl: result.signatureUrl }
   } catch (error) {
     return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Starea plății nu poate fi verificată acum.' }
   }
