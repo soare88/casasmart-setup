@@ -1,24 +1,35 @@
-# Starea lansării în producție
+# Starea lansării CasaSmart
 
-Ultima verificare: 21 decembrie 2026. Starea este specifică proiectului Vercel CasaSmart verificat de echipa configurată în CLI.
+Verificată la 22 decembrie 2026. Starea codului, testelor și deploymentului sunt raportate separat.
 
-## Accesul contului
+## Accesul contului proprietarului
 
-- Contul existent al proprietarului a fost verificat în baza de producție și parola a fost resetată prin procedura administrativă locală. Gospodăria, facturile și restul datelor contului au fost păstrate. Autentificarea cu noua parolă a fost testată, iar sesiunea de verificare a fost închisă.
-- Proiectul de producție nu are variabile RESEND_API_KEY sau AUTH_EMAIL_FROM. Pagina de recuperare confirmă că resetarea prin e-mail nu este disponibilă. Urmează configurarea descrisă în password-recovery.md.
-- Sesiunea persistentă de 90 de zile și setările contului sunt incluse în PR #45. Devine cod de producție doar după unirea și publicarea PR-ului. Resetarea parolei a avut loc independent de acel deployment.
+- Înregistrarea anterioară din acest document afirma că parola contului proprietarului a fost resetată în producție la 21 decembrie și că datele gospodăriei au fost păstrate. Această verificare nu a putut fi repetată în auditul curent, deoarece conexiunea Vercel disponibilă nu listează proiectul CasaSmart și nu oferă acces la baza lui.
+- Pagina „Am uitat parola” trimite mesaj numai când sunt configurate `RESEND_API_KEY` și `AUTH_EMAIL_FROM`. Fără acestea, formularul este dezactivat și explică faptul că recuperarea prin e-mail nu este disponibilă.
+- Înregistrarea anterioară spunea că acele două variabile lipsesc din producție. Starea lor actuală nu poate fi confirmată prin conexiunea Vercel curentă.
+- Scriptul administrativ de resetare trebuie rulat doar după identificarea proiectului și mediului corect și după verificarea contului existent. Procedura schimbă acreditarea, revocă sesiunile și păstrează gospodăria și datele. Nu expune parola prin argumente sau printr-o rută web.
 
-## Facturi
+## Facturi și plăți
 
-- Facturile manuale și testele plăților sandbox sunt disponibile în cod.
-- În proiectul Vercel inspectat nu există secrete SMARTPAY_*, UTILITY_BILL_REFERENCE_KEY sau UTILITY_PAYMENT_TOKEN_KEY. Plata online reală este oprită și nu a fost validată cu SmartPay.
-- Preluarea de e-mail din PR #45 are nevoie de INVOICE_INBOUND_DOMAIN, INVOICE_INBOUND_WEBHOOK_SECRET și RESEND_API_KEY, de o configurare de primire și de webhook Resend. Aceste variabile lipsesc.
-- Selectorul operatorilor și inboxul de e-mail nu dovedesc o conexiune directă la portalul unui furnizor. Pentru agregare directă trebuie obținute accesul, contractul și specificația partenerului. Ghidul de plăți și opțiunile cercetate sunt descrise în utility-payment-integration.md.
+- CasaSmart permite înregistrarea și urmărirea facturilor. Primirea automată prin e-mail folosește un webhook Resend semnat, adrese cu token privat și confirmare manuală a fiecărei facturi extrase.
+- Activarea inboxului de e-mail cere `INVOICE_INBOUND_DOMAIN`, `INVOICE_INBOUND_WEBHOOK_SECRET` și `RESEND_API_KEY`, plus domeniul și webhookul de primire configurate în Resend. Configurația curentă din Vercel nu a putut fi inspectată.
+- Plata SmartPay reală rămâne dezactivată implicit. Ea cere acreditări de partener, certificat mTLS, beneficiari verificați și validare contractuală în sandbox.
+- Demo-ul local poate simula o plată numai cu baza temporară PostgreSQL WASM pe `127.0.0.1`. Nu trimite bani și nu marchează factura ca achitată. Guard-ul refuză Vercel și conexiunile către baze care nu sunt locale.
 
-## Ce a fost verificat
+## Verificări tehnice
 
-- TypeScript, cele 27 de teste Node, testele PostgreSQL WASM pentru plăți și testele noi pentru tabelele auto/inbox au trecut local.
-- Buildul Next.js cu Webpack a trecut local.
-- Pentru commitul PR-ului 10083b1, GitHub Actions și verificarea Vercel au raportat succes.
-- Deploymentul Preview Ready aferent commitului documentației este protejat de autentificarea Vercel. Testul anonim a primit redirectul HTTP 302 așteptat de protecție, deci nu confirmă funcționarea rutelor aplicației din browser.
-- Aceste verificări nu constituie o plată reală la un operator și nu configurează serviciile de e-mail.
+- `pnpm test` a trecut cu 34 de teste. Include securitatea plăților și inboxului, catalogul, reducerile, vehiculele și activarea simulării doar în mediul local.
+- `pnpm test:guest:integration` a trecut cu PostgreSQL temporar și un cont autentificat. Verifică factura, simularea, prevenirea repetării și starea neachitată.
+- `pnpm exec tsc --noEmit` și `pnpm exec next build --webpack` au trecut local. Buildul folosește Webpack pentru compatibilitate cu Windows.
+- GitHub Actions pentru PR #45, rularea 27, a trecut pentru commitul `cc4597aea0c8d21fdb22dd2a5f4db979dcf84fc9`.
+- GitHub a raportat finalizarea deploymentului Vercel Preview pentru același commit. Acest status nu verifică rutele sau variabilele runtime. Conectorul Vercel curent a returnat zero proiecte la căutarea CasaSmart și 404 la citirea deploymentului.
+- PR #45 este încă draft și nu a fost unit. Codul său nu este confirmat ca fiind în producția publică.
+
+## Ce rămâne pentru lansarea completă
+
+1. Restaurează accesul la proiectul Vercel corect și verifică mediile și URL-ul bazei de date.
+2. Confirmă starea contului proprietarului și configurează recuperarea prin e-mail cu domeniu expeditor verificat.
+3. Configurează inboxul Resend într-un mediu sigur, apoi testează primirea, extragerea și confirmarea unei facturi de probă.
+4. Obține acces contractual și acreditări SmartPay sau ale unui agregator compatibil web/PWA, validează în sandbox și activează plățile reale numai după verificarea statusului final.
+5. Configurează o sursă de reduceri cu prețuri verificate pe sucursală. Pagina Oferte rămâne goală până atunci.
+6. Revizuiește și unește PR #45 după aprobarea modificărilor.
