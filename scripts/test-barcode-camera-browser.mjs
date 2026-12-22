@@ -14,6 +14,23 @@ export async function testBarcodeCamera(origin, authCookies) {
       return { name: cookie.slice(0, separator), value: cookie.slice(separator + 1), url: origin }
     }))
     const page = await context.newPage()
+    await page.addInitScript(() => {
+      const devices = navigator.mediaDevices
+      const original = devices.getUserMedia.bind(devices)
+      let fallbackStreams = 0
+      Object.defineProperty(window, '__cameraFallbackStreams', { get: () => fallbackStreams })
+      Object.defineProperty(devices, 'getUserMedia', {
+        configurable: true,
+        value: (constraints) => {
+          const video = constraints && typeof constraints === 'object' ? constraints.video : undefined
+          if (video && typeof video === 'object' && 'facingMode' in video) {
+            return Promise.reject(new DOMException('Preferred camera unavailable', 'OverconstrainedError'))
+          }
+          fallbackStreams += 1
+          return original(constraints)
+        },
+      })
+    })
     await page.goto(origin + '/')
     await page.getByRole('button', { name: /Inventar/ }).first().click()
     await page.getByRole('button', { name: 'Adaugă produs' }).click()
@@ -30,10 +47,16 @@ export async function testBarcodeCamera(origin, authCookies) {
     const cameraState = await page.locator('.scanner-video').evaluate(video => ({
       width: video.videoWidth,
       height: video.videoHeight,
+      currentTime: video.currentTime,
       tracks: video.srcObject.getVideoTracks().map(track => track.readyState),
     }))
     assert.ok(cameraState.width > 0 && cameraState.height > 0, JSON.stringify(cameraState))
     assert.ok(cameraState.tracks.includes('live'), JSON.stringify(cameraState))
+    await page.waitForFunction(() => {
+      const video = document.querySelector('.scanner-video')
+      return video instanceof HTMLVideoElement && video.currentTime > 0
+    }, null, { timeout: 10000 })
+    assert.equal(await page.evaluate(() => window.__cameraFallbackStreams), 1, 'a rejected preferred camera should fall back to a general video stream')
     await page.getByRole('button', { name: 'Închide scanarea' }).click()
     console.log('Barcode camera browser test passed with a synthetic camera stream.')
   } finally {
