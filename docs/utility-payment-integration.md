@@ -16,6 +16,10 @@ Starea SmartPay `PATC` indică necesitatea unui semnatar suplimentar. După veri
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
 
+## Simulare locală pentru testarea interfeței
+
+Comanda `pnpm demo` activează butonul „Simulează plata” numai în procesul demo local, cu PostgreSQL WASM temporar ascultat pe `127.0.0.1`. Rezultatul este etichetat separat, nu contactează o bancă sau un furnizor, nu transferă bani și nu schimbă factura în achitată. Tabela de tranzacții se șterge când demo-ul se oprește. Aplicația refuză această cale pe Vercel, când lipsește flagul explicit sau când conexiunea bazei nu este PostgreSQL locală pe loopback. Aceasta este pentru testarea fluxului UI, nu o plată sandbox a unui partener.
+
 Fundația bazei de date pentru integrarea viitoare este pregătită în PR-ul curent: registrul separat `utility_payment` păstrează starea tranzacției, suma copiată din factură, cheia de idempotency, referința furnizorului și ID-ul evenimentului de confirmare. Cheile unice previn procesarea dublă, iar o singură plată poate rămâne în starea `pending` sau `processing` pentru fiecare factură. Suma trebuie să fie pozitivă, moneda un cod ISO de trei litere, iar cheile furnizorului și de idempotency ne-goale. Adapterul viitor trebuie să refuze o factură deja achitată înainte de a crea o nouă tentativă. Tabela nu stochează date de card, tokenuri sau corpuri brute de webhook. Crearea registrului este idempotentă și legată de gospodărie/factură. O factură asociată unei tranzacții nu poate fi ștearsă, astfel încât istoricul plăților nu dispare odată cu factura. Inițierea și verificarea sunt disponibile prin acțiuni server atunci când integrarea este configurată. În lipsa configurării, facturile pot fi marcate manual.
 
 ## Opțiuni de parteneriat cercetate

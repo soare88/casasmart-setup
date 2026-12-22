@@ -22,6 +22,7 @@ import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
 import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
 import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
 import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
+import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
 
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
 type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
@@ -355,13 +356,15 @@ export async function getUtilityBills() {
   }).from(utilityPayments).where(eq(utilityPayments.householdId, householdId)).orderBy(desc(utilityPayments.createdAt))
   const latestPayments = new Map<string, (typeof payments)[number]>()
   for (const payment of payments) if (!latestPayments.has(payment.billId)) latestPayments.set(payment.billId, payment)
+  const localDemo = isLocalPaymentDemo()
 
   return bills.map((bill) => ({
     paymentStatus: latestPayments.get(bill.id)?.status ?? null,
-    paymentMode: latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
+    paymentMode: latestPayments.get(bill.id)?.providerKey === 'casasmart-local-demo' || localDemo ? 'demo' : latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
     canCheckPayment: !!(latestPayments.get(bill.id)?.providerReference && latestPayments.get(bill.id)?.hasToken
       && latestPayments.get(bill.id)?.providerKey === 'smartpay-' + (process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox')),
-    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '') && canStartSmartPay(bill.provider, !!bill.referenceEncrypted),
+    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '')
+      && (localDemo || canStartSmartPay(bill.provider, !!bill.referenceEncrypted)),
     id: bill.id,
     provider: bill.provider,
     serviceType: bill.serviceType,
@@ -476,6 +479,22 @@ export async function getUtilityPaymentQuote(id: string) {
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      await ensureUtilityPaymentsTable()
+      const [bill] = await db.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).limit(1)
+      if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilă pentru simulare.')
+      const [active] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+        eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+        inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+      )).limit(1)
+      if (active) throw new UtilityPaymentError('Factura are deja o plată simulată sau în verificare.')
+      return { ok: true as const, quote: {
+        provider: bill.provider, amount: bill.amount, currency: bill.currency, mode: 'demo' as const,
+        creditorName: 'Simulare locală CasaSmart', creditorIban: 'Nu se transferă bani',
+        referenceHint: bill.referenceEncrypted ? utilityBillReferenceHint(bill.referenceEncrypted, householdId, bill.id) : 'Demo local',
+        token: 'casasmart-local-demo-v1',
+      } }
+    }
     return { ok: true as const, quote: await getSmartPayQuote(householdId, id, user.id) }
   } catch (error) {
     return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Datele plății nu pot fi verificate acum.' }
@@ -487,6 +506,27 @@ export async function startUtilityPayment(id: string, quoteToken: string) {
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      if (quoteToken !== 'casasmart-local-demo-v1') throw new UtilityPaymentError('Confirmarea simulării nu este validă.')
+      await ensureUtilityPaymentsTable()
+      const paymentId = randomUUID()
+      await db.transaction(async (tx) => {
+        const [bill] = await tx.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+        if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilă pentru simulare.')
+        const [active] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+          eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+          inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+        )).limit(1)
+        if (active) throw new UtilityPaymentError('Factura are deja o plată simulată sau în verificare.')
+        await tx.insert(utilityPayments).values({
+          id: paymentId, householdId, billId: id, providerKey: 'casasmart-local-demo', status: 'succeeded',
+          amount: bill.amount, currency: bill.currency, idempotencyKey: randomUUID(),
+          providerReference: 'local-demo-' + randomUUID(), confirmedAt: new Date(),
+        })
+      })
+      revalidatePath('/utilities')
+      return { ok: true as const, redirectUrl: '/utilities?payment=simulated' }
+    }
     const result = await beginSmartPay(householdId, id, user.id, quoteToken)
     revalidatePath('/utilities')
     return { ok: true as const, redirectUrl: result.redirectUrl }

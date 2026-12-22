@@ -13,7 +13,7 @@ async function freePort() {
   return port
 }
 
-if (process.env.NODE_ENV === 'production' || process.env.DATABASE_URL) {
+if (process.env.NODE_ENV === 'production' || process.env.DATABASE_URL || process.env.VERCEL || process.env.VERCEL_ENV) {
   throw new Error('Demonstrația cere baze temporare și nu poate porni cu DATABASE_URL sau NODE_ENV=production.')
 }
 
@@ -42,6 +42,9 @@ try {
     cwd: root,
     env: { ...process.env, NODE_ENV: 'production', DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:' + dbPort + '/postgres',
       BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'), CASASMART_PUBLIC_ACCESS: 'true',
+      CASASMART_LOCAL_DEMO_MODE: 'true',
+      UTILITY_BILL_REFERENCE_KEY: randomBytes(32).toString('base64'),
+      UTILITY_PAYMENT_TOKEN_KEY: randomBytes(32).toString('base64'),
       SMARTPAY_CHECKOUT_ENABLED: 'false', SMARTPAY_RECONCILIATION_ENABLED: 'false', NEXT_TELEMETRY_DISABLED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })

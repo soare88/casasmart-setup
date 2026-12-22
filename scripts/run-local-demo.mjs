@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-if (process.env.NODE_ENV === 'production' || process.env.DATABASE_URL) {
+if (process.env.NODE_ENV === 'production' || process.env.DATABASE_URL || process.env.VERCEL || process.env.VERCEL_ENV) {
   throw new Error('Demonstrația cere baze temporare și nu poate porni cu DATABASE_URL sau NODE_ENV=production.')
 }
 

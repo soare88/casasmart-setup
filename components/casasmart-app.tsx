@@ -431,7 +431,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       if (!preview.ok) { setError(preview.message); return }
       const quote = preview.quote
       const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: quote.currency }).format(Number(quote.amount))
-      const mode = quote.mode === 'sandbox' ? ' în mediul de test' : ''
+      const mode = quote.mode === 'sandbox' ? ' în mediul de test' : quote.mode === 'demo' ? ' simulată local, fără transfer bancar' : ''
       if (!window.confirm(`Confirmi plata${mode}?\nFurnizor: ${quote.provider}\nBeneficiar: ${quote.creditorName}\nIBAN: ${quote.creditorIban}\nSumă: ${amount}\nReferință: ${quote.referenceHint}\nVerifică datele cu factura originală.`)) return
       const result = await startUtilityPayment(bill.id, quote.token)
       if (!result.ok) {
@@ -462,6 +462,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
     <div className="section-heading"><div><p className="eyebrow">FACTURILE GOSPODĂRIEI</p><h1>Utilități</h1><p className="welcome-subtitle">Ține evidența facturilor și a scadențelor într-un singur loc.</p></div></div>
     {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
     {error && <div className="toast-message" role="alert"><span>{error}</span><button type="button" className="icon-button small" aria-label="Închide mesajul" onClick={() => setError('')}><X size={15} /></button></div>}
+    {bills.some(bill => bill.paymentMode === 'demo') && <p className="field-note" role="note">Plățile din demo sunt doar simulări locale. Nu se transferă bani, iar factura rămâne neachitată.</p>}
     <div className="utility-summary">
       <div className="summary-card"><span className="summary-label">DE PLATĂ</span><strong>{utilityMoney.format(totalDue)}</strong><small>{unpaid.length} facturi neachitate</small></div>
       <div className="summary-card"><span className="summary-label">SCADENTE</span><strong>{overdue.length}</strong><small>facturi cu termen depășit</small></div>
@@ -482,10 +483,10 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
               const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'Referința a fost salvată.')
               if (saved) setEditingReferenceId(null)
             }}><label>Referința facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="Numărul de pe factură" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">Salvează referința</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>Anulează</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'Referința a fost eliminată.'); if (saved) setEditingReferenceId(null) }}>Elimină referința</button>}</div></form>}
-            {bill.paymentStatus && <p className="field-note" role="status">Plată online · {({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
+            {bill.paymentStatus && <p className="field-note" role="status">{bill.paymentMode === 'demo' ? 'Simulare locală · ' : 'Plată online · '}{({ pending: 'în verificare', processing: 'în curs', succeeded: bill.paymentMode === 'demo' ? 'simulată, factura rămâne neachitată' : bill.paymentMode === 'sandbox' ? 'confirmată în test' : 'confirmată', failed: 'respinsă', cancelled: 'anulată', expired: 'expirată', refunded: 'rambursată' } as Record<string, string>)[bill.paymentStatus] || 'în verificare'}</p>}
             {!bill.paid && !paymentLocked && <div className="utility-actions"><button className="text-button" type="button" onClick={() => setTransferBillId(transferBillId === bill.id ? null : bill.id)}>Date pentru transfer bancar</button></div>}
             {!bill.paid && !paymentLocked && transferBillId === bill.id && <UtilityBankTransfer key={bill.id} billId={bill.id} onClose={() => setTransferBillId(null)} />}
-            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
+            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'demo' ? 'Simulează plata' : bill.paymentMode === 'sandbox' ? 'Plătește în test' : 'Plătește online'}</button></div>}
             {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>Verifică starea plății</button></div>}
             {signature?.billId === bill.id && paymentLocked && !bill.paid && <div className="utility-actions">
               <p className="field-note">Plata necesită autorizarea unui semnatar suplimentar.</p>
