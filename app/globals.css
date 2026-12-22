@@ -376,6 +376,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .discount-empty p { max-width: 470px; margin: 0; font-size: 10px; line-height: 1.6; }
 .discount-results-heading { margin-top: 27px; }
 .discount-disclaimer { margin: 16px 0 0; color: #858e85; font-size: 9px; line-height: 1.65; }
+.shopping-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 900px) { .discount-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .mobile-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } .discount-search { padding: 14px; } .discount-grid { gap: 9px; } .discount-card { padding: 12px; } }
+@media (max-width: 760px) { .mobile-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } .discount-search { padding: 14px; } .discount-grid { gap: 9px; } .discount-card { padding: 12px; } .shopping-heading-actions { width: 100%; } .shopping-heading-actions .button { flex: 1; padding-inline: 8px; } }
 @media (max-width: 480px) { .discount-grid { grid-template-columns: 1fr; } }

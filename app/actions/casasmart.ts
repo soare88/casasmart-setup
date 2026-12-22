@@ -722,6 +722,31 @@ export async function addShoppingItem(input: { name: string; quantity?: number; 
   revalidatePath('/')
 }
 
+export async function addPantryStarterPack() {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const starterItems = [
+    { name: 'Făină', quantity: '1', unit: 'pachet' },
+    { name: 'Mălai', quantity: '1', unit: 'pachet' },
+    { name: 'Zahăr', quantity: '1', unit: 'pachet' },
+    { name: 'Apă plată', quantity: '1', unit: 'bax' },
+    { name: 'Condimente', quantity: '1', unit: 'set' },
+  ]
+  const existing = await db.select({ name: shoppingItems.name }).from(shoppingItems).where(and(
+    eq(shoppingItems.householdId, householdId), eq(shoppingItems.checked, false),
+  ))
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('ro-RO').trim()
+  const existingNames = new Set(existing.map((item) => normalize(item.name)))
+  const missingItems = starterItems.filter((item) => !existingNames.has(normalize(item.name)))
+  if (missingItems.length) {
+    await db.insert(shoppingItems).values(missingItems.map((item) => ({
+      id: randomUUID(), householdId, userId: user.id, ...item,
+    })))
+    revalidatePath('/')
+  }
+  return { added: missingItems.length, alreadyPresent: starterItems.length - missingItems.length }
+}
+
 export async function toggleShoppingItem(id: string) {
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
