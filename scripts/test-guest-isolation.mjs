@@ -37,6 +37,7 @@ try {
   const origin = 'http://127.0.0.1:' + appPort
   child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(appPort)], {
     cwd: root, env: { ...process.env, NODE_ENV: 'production', CASASMART_PUBLIC_ACCESS: 'true',
+      CASASMART_LOCAL_DEMO_MODE: 'true',
       DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:' + dbPort + '/postgres',
       BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'), NEXT_TELEMETRY_DISABLED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -117,6 +118,40 @@ try {
   assert.match(await search.text(), /4006229030008/)
   const [categoryProduct] = (await db.query('SELECT categories FROM product_catalog WHERE barcode=$1', ['4006229030008'])).rows
   assert.match(categoryProduct.categories, /salam/)
+
+  async function invokeAction(name, args) {
+    const actionId = Object.entries(manifest.node).find(([, value]) => value.exportedName === name)?.[0]
+    assert.ok(actionId, `build must include the ${name} action`)
+    try {
+      return await fetch(origin + '/', {
+        method: 'POST', headers: { 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8',
+          accept: 'text/x-component', origin, cookie: authCookies }, body: JSON.stringify(args),
+      })
+    } catch (error) {
+      throw new Error(`The ${name} server action disconnected: ${error instanceof Error ? error.message : String(error)}\n${logs}`)
+    }
+  }
+  const addBill = await invokeAction('addUtilityBill', [{ provider: 'Local payment demo', serviceType: 'electricity',
+    amount: 123.45, dueDate: '2026-12-31', billingPeriod: '2026-12' }])
+  assert.equal(addBill.status, 200, 'authenticated test account can add a utility bill')
+  const [demoBill] = (await db.query('SELECT id, paid FROM utility_bill WHERE provider=$1', ['Local payment demo'])).rows
+  assert.ok(demoBill)
+  assert.equal(demoBill.paid, false)
+  const quote = await invokeAction('getUtilityPaymentQuote', [demoBill.id])
+  assert.equal(quote.status, 200)
+  assert.match(await quote.text(), /casasmart-local-demo-v1/)
+  const simulated = await invokeAction('startUtilityPayment', [demoBill.id, 'casasmart-local-demo-v1'])
+  assert.equal(simulated.status, 200)
+  assert.match(await simulated.text(), /simulated/)
+  const [payment] = (await db.query('SELECT "providerKey", status FROM utility_payment WHERE "billId"=$1', [demoBill.id])).rows
+  assert.equal(payment.providerKey, 'casasmart-local-demo')
+  assert.equal(payment.status, 'succeeded')
+  const [unpaidDemoBill] = (await db.query('SELECT paid FROM utility_bill WHERE id=$1', [demoBill.id])).rows
+  assert.equal(unpaidDemoBill.paid, false, 'local payment demo must not mark the invoice paid')
+  const duplicate = await invokeAction('startUtilityPayment', [demoBill.id, 'casasmart-local-demo-v1'])
+  assert.equal(duplicate.status, 200)
+  assert.match(await duplicate.text(), /Factura are deja o plată simulată sau în verificare/, 'a successful local simulation must not be replayed')
+  assert.equal((await db.query('SELECT count(*)::int AS count FROM utility_payment WHERE "billId"=$1', [demoBill.id])).rows[0].count, 1)
   console.log('Guest isolation passed with Next.js and in-memory PostgreSQL.')
 } finally {
   if (child && child.exitCode === null) {
