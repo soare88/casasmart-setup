@@ -344,7 +344,7 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureHouseholdCustomizationTable()
   const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
-  const [inventory, shopping, members, preference] = await Promise.all([
+  const [inventory, shopping, members, householdPreference, userPreference] = await Promise.all([
     db.select({
       id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
       name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
@@ -354,12 +354,14 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
     }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
     db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
-    db.execute<{ accentId: string; customCategories: unknown }>(sql`SELECT "accentId", "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
+    db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
+    db.execute<{ accentId: string }>(sql`SELECT "accentId" FROM user_customization WHERE "userId" = ${user.id} LIMIT 1`),
   ])
-  const storedPreference = preference.rows[0]
-  const accentId = accentColors.some(color => color.id === storedPreference?.accentId) ? storedPreference!.accentId : 'forest'
-  const customCategories = normalizeCustomCategories(typeof storedPreference?.customCategories === 'string'
-    ? JSON.parse(storedPreference.customCategories) : storedPreference?.customCategories)
+  const storedAccent = userPreference.rows[0]?.accentId
+  const accentId = accentColors.some(color => color.id === storedAccent) ? storedAccent! : 'forest'
+  const storedCategories = householdPreference.rows[0]?.customCategories
+  const customCategories = normalizeCustomCategories(typeof storedCategories === 'string'
+    ? JSON.parse(storedCategories) : storedCategories)
 
   return {
     user: { id: user.id, name: user.name, email: user.email },
@@ -378,14 +380,14 @@ export async function getAuthenticatedDashboardData() {
   return loadDashboardDataForUser(await getAuthenticatedUserForUtilities())
 }
 
-export async function setHouseholdAccent(accentId: string) {
+export async function setUserAccent(accentId: string) {
   const accent = accentColors.find(color => color.id === accentId)
   if (!accent) throw new Error('Alege o culoare din paletă.')
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   await ensureHouseholdCustomizationTable()
-  await db.execute(sql`INSERT INTO household_customization ("householdId", "accentId") VALUES (${householdId}, ${accent.id})
-    ON CONFLICT ("householdId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
+  await db.execute(sql`INSERT INTO user_customization ("userId", "accentId") VALUES (${user.id}, ${accent.id})
+    ON CONFLICT ("userId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
   revalidatePath('/')
 }
 

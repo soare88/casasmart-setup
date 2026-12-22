@@ -132,14 +132,15 @@ try {
       throw new Error(`The ${name} server action disconnected: ${error instanceof Error ? error.message : String(error)}\n${logs}`)
     }
   }
-  const accentSave = await invokeAction('setHouseholdAccent', ['ocean'])
-  assert.equal(accentSave.status, 200, 'household accent can be changed')
+  const accentSave = await invokeAction('setUserAccent', ['ocean'])
+  assert.equal(accentSave.status, 200, 'user accent can be changed')
   const categoryAdd = await invokeAction('addHouseholdCategory', ['Grădină'])
   assert.equal(categoryAdd.status, 200, 'household category can be added')
-  const [customization] = (await db.query('SELECT hc."accentId", hc."customCategories" FROM household_customization hc JOIN household h ON h.id=hc."householdId" WHERE h."userId"=$1', [account.id])).rows
+  const [customization] = (await db.query('SELECT "accentId" FROM user_customization WHERE "userId"=$1', [account.id])).rows
   assert.ok(customization, 'customization row belongs to the account household: ' + JSON.stringify((await db.query('SELECT "householdId", "accentId", "customCategories" FROM household_customization')).rows))
   assert.equal(customization.accentId, 'ocean')
-  assert.deepEqual(customization.customCategories, ['Grădină'])
+  const [householdCategory] = (await db.query('SELECT "customCategories" FROM household_customization hc JOIN household_member hm ON hm."householdId"=hc."householdId" WHERE hm."userId"=$1', [account.id])).rows
+  assert.deepEqual(householdCategory.customCategories, ['Grădină'])
   const customInventory = await invokeAction('addInventoryItem', [{ name: 'Pământ pentru flori', category: 'Grădină', quantity: 2, minimum: 1, unit: 'saci' }])
   assert.equal(customInventory.status, 200, 'custom category is accepted for an inventory item')
   const categoryDelete = await invokeAction('removeHouseholdCategory', ['Grădină'])

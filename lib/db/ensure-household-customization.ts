@@ -11,6 +11,11 @@ export async function ensureHouseholdCustomizationTable() {
       "customCategories" jsonb NOT NULL DEFAULT '[]'::jsonb,
       "updatedAt" timestamp NOT NULL DEFAULT NOW()
     )`)
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS user_customization (
+      "userId" text PRIMARY KEY,
+      "accentId" text NOT NULL DEFAULT 'forest',
+      "updatedAt" timestamp NOT NULL DEFAULT NOW()
+    )`)
   })().catch(error => { ready = undefined; throw error })
   return ready
 }
