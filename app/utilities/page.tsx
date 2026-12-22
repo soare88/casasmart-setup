@@ -8,6 +8,7 @@ export default async function UtilitiesPage() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect('/sign-in?next=%2Futilities')
 
-  const [initialData, initialUtilityBills, initialDiscountOffers] = await Promise.all([getAuthenticatedDashboardData(), getUtilityBills(), getDiscountOffers()])
+  const initialData = await getAuthenticatedDashboardData()
+  const [initialUtilityBills, initialDiscountOffers] = await Promise.all([getUtilityBills(), getDiscountOffers()])
   return <CasaSmartApp initialData={initialData} initialView="utilities" initialUtilityBills={initialUtilityBills} initialDiscountOffers={initialDiscountOffers} />
 }

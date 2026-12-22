@@ -347,6 +347,12 @@ button:disabled { cursor: wait; opacity: .65; }
 .discount-search .search-field { width: 100%; max-width: 560px; }
 .discount-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; }
 .discount-filters > span { color: #788378; font-size: 10px; font-weight: 650; }
+.discount-location { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 13px; border-top: 1px solid #edf0eb; }
+.discount-location > div { display: flex; flex-direction: column; gap: 4px; }
+.discount-location strong { color: #344639; font-size: 11px; }
+.discount-location small { color: #879087; font-size: 9px; line-height: 1.5; }
+.discount-privacy-note, .discount-location-error { margin: -7px 0 0; color: #7d897e; font-size: 9px; line-height: 1.6; }
+.discount-location-error { color: #a64c40; }
 .discount-filters .category-tabs { width: auto; }
 .discount-recommendations { display: flex; flex-direction: column; gap: 8px; padding-top: 13px; border-top: 1px solid #edf0eb; }
 .discount-recommendations > span { display: flex; align-items: center; gap: 6px; color: #657568; font-size: 10px; font-weight: 650; }

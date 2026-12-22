@@ -9,6 +9,7 @@ export default async function HomePage() {
     const session = await auth.api.getSession({ headers: await headers() })
     if (!session?.user) redirect('/sign-in')
   }
-  const [initialData, initialDiscountOffers] = await Promise.all([getDashboardData(), getDiscountOffers()])
+  const initialData = await getDashboardData()
+  const initialDiscountOffers = await getDiscountOffers()
   return <CasaSmartApp initialData={initialData} initialDiscountOffers={initialDiscountOffers} />
 }

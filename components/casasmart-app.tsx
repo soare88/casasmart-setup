@@ -41,7 +41,7 @@ const categoryIcons: Record<string, typeof Package> = {
 }
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
 
-export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [], initialDiscountOffers = { offers: [], status: 'unconfigured', updatedAt: null } }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[]; initialDiscountOffers?: DiscountOfferFeed }) {
+export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [], initialDiscountOffers = { offers: [], status: 'unconfigured', updatedAt: null, radiusKm: 5, hasHomeLocation: false } }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[]; initialDiscountOffers?: DiscountOfferFeed }) {
   const router = useRouter()
   const [data, setData] = useState(initialData)
   const [view, setView] = useState<View>(initialView)

@@ -26,26 +26,87 @@ import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
 type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
 
+const discountRadiusOptions = [1, 3, 5, 10, 20, 50]
+
+async function ensureDiscountPreferences() {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
+    "householdId" text PRIMARY KEY,
+    "homeLatitude" double precision,
+    "homeLongitude" double precision,
+    "radiusKm" integer NOT NULL DEFAULT 5,
+    "updatedAt" timestamp NOT NULL DEFAULT NOW()
+  )`)
+}
+
+async function readDiscountPreferences(householdId: string) {
+  await ensureDiscountPreferences()
+  const result = await db.execute<{ homeLatitude: number | null; homeLongitude: number | null; radiusKm: number }>(sql`SELECT "homeLatitude", "homeLongitude", "radiusKm"
+    FROM household_discount_preferences WHERE "householdId" = ${householdId} LIMIT 1`)
+  const preference = result.rows[0]
+  return {
+    latitude: preference?.homeLatitude ?? null,
+    longitude: preference?.homeLongitude ?? null,
+    radiusKm: discountRadiusOptions.includes(Number(preference?.radiusKm)) ? Number(preference?.radiusKm) : 5,
+  }
+}
+
 export async function getDiscountOffers(): Promise<DiscountOfferFeed> {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const preference = await readDiscountPreferences(householdId)
+  const hasHomeLocation = preference.latitude !== null && preference.longitude !== null
+  const defaults = { radiusKm: preference.radiusKm, hasHomeLocation }
+  if (!hasHomeLocation) return { ...defaults, offers: [], status: 'needs-location', updatedAt: null }
   const feedUrl = process.env.CASASMART_OFFERS_FEED_URL?.trim()
-  if (!feedUrl) return { offers: [], status: 'unconfigured', updatedAt: null }
+  if (!feedUrl) return { ...defaults, offers: [], status: 'unconfigured', updatedAt: null }
 
   try {
     const parsedUrl = new URL(feedUrl)
-    if (parsedUrl.protocol !== 'https:') return { offers: [], status: 'unavailable', updatedAt: null }
-    const response = await fetch(parsedUrl, { cache: 'no-store', signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } })
-    if (!response.ok) return { offers: [], status: 'unavailable', updatedAt: null }
+    if (parsedUrl.protocol !== 'https:') return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    parsedUrl.searchParams.set('lat', String(preference.latitude))
+    parsedUrl.searchParams.set('lon', String(preference.longitude))
+    parsedUrl.searchParams.set('radiusKm', String(preference.radiusKm))
+    const response = await fetch(parsedUrl, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } })
+    if (!response.ok) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const contentLength = Number(response.headers.get('content-length'))
+    if (Number.isFinite(contentLength) && contentLength > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
     const body = await response.text()
-    if (body.length > 1_000_000) return { offers: [], status: 'unavailable', updatedAt: null }
+    if (body.length > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
     const parsed = JSON.parse(body) as { updatedAt?: unknown }
-    const offers = normalizeDiscountOffers(parsed)
+    const offers = normalizeDiscountOffers(parsed, new Date(), preference.radiusKm)
     const updatedAt = typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
       ? new Date(parsed.updatedAt).toISOString()
       : null
-    return { offers, status: 'ready', updatedAt }
+    return { ...defaults, offers, status: 'ready', updatedAt }
   } catch {
-    return { offers: [], status: 'unavailable', updatedAt: null }
+    return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
   }
+}
+
+export async function saveDiscountHomeLocation(latitude: number, longitude: number) {
+  const lat = Number(latitude)
+  const lon = Number(longitude)
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+    throw new Error('Locația primită nu este validă.')
+  }
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "homeLatitude", "homeLongitude")
+    VALUES (${householdId}, ${lat}, ${lon}) ON CONFLICT ("householdId") DO UPDATE SET
+    "homeLatitude" = EXCLUDED."homeLatitude", "homeLongitude" = EXCLUDED."homeLongitude", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function setDiscountSearchRadius(radiusKm: number) {
+  const radius = Number(radiusKm)
+  if (!discountRadiusOptions.includes(radius)) throw new Error('Alege una dintre razele disponibile.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "radiusKm") VALUES (${householdId}, ${radius})
+    ON CONFLICT ("householdId") DO UPDATE SET "radiusKm" = EXCLUDED."radiusKm", "updatedAt" = NOW()`)
+  revalidatePath('/')
 }
 
 async function inboxHousehold() {

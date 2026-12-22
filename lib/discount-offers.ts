@@ -5,6 +5,7 @@ export type DiscountOffer = {
   quantity: string
   store: string
   branch: string
+  distanceKm: number
   oldPrice: number
   currentPrice: number
   discountPercent: number
@@ -16,8 +17,10 @@ export type DiscountOffer = {
 
 export type DiscountOfferFeed = {
   offers: DiscountOffer[]
-  status: 'ready' | 'unconfigured' | 'unavailable'
+  status: 'ready' | 'unconfigured' | 'unavailable' | 'needs-location'
   updatedAt: string | null
+  radiusKm: number
+  hasHomeLocation: boolean
 }
 
 function parseIsoDate(value: unknown) {
@@ -34,7 +37,7 @@ function safeText(value: unknown, maxLength: number) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 }
 
-export function normalizeDiscountOffers(value: unknown, now = new Date()): DiscountOffer[] {
+export function normalizeDiscountOffers(value: unknown, now = new Date(), radiusKm = 50): DiscountOffer[] {
   if (!value || typeof value !== 'object' || !Array.isArray((value as { offers?: unknown }).offers)) return []
   const today = bucharestDate(now)
   const output: DiscountOffer[] = []
@@ -43,6 +46,7 @@ export function normalizeDiscountOffers(value: unknown, now = new Date()): Disco
     const item = raw as Record<string, unknown>
     const oldPrice = Number(item.oldPrice)
     const currentPrice = Number(item.currentPrice)
+    const distanceKm = Number(item.distanceKm)
     const observedAt = parseIsoDate(item.observedAt)
     const validFrom = parseIsoDate(item.validFrom)
     const validUntil = parseIsoDate(item.validUntil)
@@ -54,6 +58,7 @@ export function normalizeDiscountOffers(value: unknown, now = new Date()): Disco
     const name = safeText(item.name, 200)
     if (item.branchVerified !== true || !store || !branch || !name || !isSourceUrlSafe) continue
     if (!Number.isFinite(oldPrice) || !Number.isFinite(currentPrice) || oldPrice <= currentPrice || currentPrice <= 0) continue
+    if (!Number.isFinite(distanceKm) || distanceKm < 0 || distanceKm > radiusKm) continue
     if (!observedAt || !validFrom || !validUntil || validFrom > now || validUntil < now || bucharestDate(observedAt) !== today) continue
     const discountPercent = Math.round(((oldPrice - currentPrice) / oldPrice) * 100)
     if (discountPercent < 1 || discountPercent > 95) continue
@@ -64,6 +69,7 @@ export function normalizeDiscountOffers(value: unknown, now = new Date()): Disco
       quantity: safeText(item.quantity, 80),
       store,
       branch,
+      distanceKm,
       oldPrice,
       currentPrice,
       discountPercent,
