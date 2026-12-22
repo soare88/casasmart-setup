@@ -12,6 +12,8 @@ Preview-ul Vercel folosește în prezent aceeași adresă de bază PostgreSQL ca
 
 Demonstrația folosește PostgreSQL WASM în memoria procesului, legat numai la localhost. Nu folosește `DATABASE_URL`, baza Neon, cheile Better Auth din Vercel, SmartPay sau secrete Resend. Checkoutul și reconcilierea cu SmartPay sunt dezactivate. Simularea locală înregistrează doar un rezultat de test, fără transfer de bani, și nu marchează factura ca achitată. Numele de model, codurile și referințele introduse sunt doar date de test. Dacă terminalul are `DATABASE_URL`, `NODE_ENV=production` sau variabilele Vercel definite, scriptul se oprește intenționat ca să prevină conectarea accidentală la date reale.
 
+Pentru verificarea automată a fluxului de plată locală, rulează `pnpm test:guest:integration`. Testul folosește PostgreSQL temporar, autentifică un cont de probă, adaugă o factură, simulează plata, verifică prevenirea repetării și confirmă că factura rămâne neachitată.
+
 Adresa `127.0.0.1` funcționează numai pe calculatorul pe care rulează demo-ul. Android nu o poate deschide prin shortcut. Pentru testarea camerei de pe telefon este necesar un URL HTTPS către demo. Nu folosi Vercel Preview cât timp folosește baza de producție.
 
 Aceasta permite evaluarea locală a interfeței și a funcțiilor fără a conecta conturi reale la operatori. Preluarea facturilor prin e-mail, autentificarea Resend și plățile reale necesită integrarea și credentialele menționate în ghidurile de lansare.
