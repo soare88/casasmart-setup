@@ -30,6 +30,7 @@ Conține informații de la contribuitorii Open Food Facts, disponibile sub [ODbL
 - Catalogul nu descarcă date la runtime. Eșantionul inițial este inclus în codul serverului, iar scanările îl populează treptat. Administratorul poate rula separat scriptul de import filtrat pentru România.
 - Produsele introduse manual în inventar rămân în inventarul gospodăriei; numele lor nu sunt copiate în catalogul comun.
 - Open Food Facts furnizează informațiile despre produs, nu prețuri de magazin. Prețurile pe sucursală rămân o integrare separată, autorizată.
+- Pagina Oferte și filtrele de 50%, 60% și 70% folosesc doar prețuri dintr-un flux configurat și verificat pe sucursală. Vezi [formatul și condițiile fluxului de oferte](./oferte-si-reduceri.md).
 - Căutarea după nume în CasaSmart caută în datele deja salvate local. Dacă produsul lipsește, utilizatorul poate introduce numele și continua căutarea manuală pe Monitorul Prețurilor.
 
 ## Sursa, licența și popularea inițială

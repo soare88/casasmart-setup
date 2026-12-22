@@ -21,9 +21,32 @@ import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
 import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
 import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
 import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
 
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
 type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
+
+export async function getDiscountOffers(): Promise<DiscountOfferFeed> {
+  const feedUrl = process.env.CASASMART_OFFERS_FEED_URL?.trim()
+  if (!feedUrl) return { offers: [], status: 'unconfigured', updatedAt: null }
+
+  try {
+    const parsedUrl = new URL(feedUrl)
+    if (parsedUrl.protocol !== 'https:') return { offers: [], status: 'unavailable', updatedAt: null }
+    const response = await fetch(parsedUrl, { cache: 'no-store', signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } })
+    if (!response.ok) return { offers: [], status: 'unavailable', updatedAt: null }
+    const body = await response.text()
+    if (body.length > 1_000_000) return { offers: [], status: 'unavailable', updatedAt: null }
+    const parsed = JSON.parse(body) as { updatedAt?: unknown }
+    const offers = normalizeDiscountOffers(parsed)
+    const updatedAt = typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
+      ? new Date(parsed.updatedAt).toISOString()
+      : null
+    return { offers, status: 'ready', updatedAt }
+  } catch {
+    return { offers: [], status: 'unavailable', updatedAt: null }
+  }
+}
 
 async function inboxHousehold() {
   const user = await getAuthenticatedUserForUtilities()

@@ -341,3 +341,41 @@ button:disabled { cursor: wait; opacity: .65; }
 .utility-text-import label { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
 .utility-text-import textarea { width: 100%; padding: 10px; border: 1px solid #e2e8e0; border-radius: 9px; font: inherit; resize: vertical; }
 .utility-text-import ul { padding-left: 18px; line-height: 1.7; }
+
+.discounts-view { max-width: 1050px; }
+.discount-search { display: flex; flex-direction: column; gap: 16px; margin: 22px 0 28px; padding: 18px; }
+.discount-search .search-field { width: 100%; max-width: 560px; }
+.discount-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; }
+.discount-filters > span { color: #788378; font-size: 10px; font-weight: 650; }
+.discount-filters .category-tabs { width: auto; }
+.discount-recommendations { display: flex; flex-direction: column; gap: 8px; padding-top: 13px; border-top: 1px solid #edf0eb; }
+.discount-recommendations > span { display: flex; align-items: center; gap: 6px; color: #657568; font-size: 10px; font-weight: 650; }
+.discount-recommendations > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.discount-recommendations button { min-height: 30px; padding: 0 10px; border: 1px solid #e1e9df; border-radius: 999px; background: #f9fbf8; color: #42644b; cursor: pointer; font-size: 10px; }
+.discount-recommendations button:hover { border-color: #b7cbb5; background: #f1f6ef; }
+.discount-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.discount-section-heading h2 { margin: 0; color: #29382d; font-size: 17px; font-weight: 650; letter-spacing: -.3px; }
+.discount-count { color: #899288; font-size: 10px; }
+.discount-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.discount-card { min-width: 0; padding: 15px; }
+.discount-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.discount-percent { padding: 5px 8px; border-radius: 7px; background: #edf4ed; color: #245c43; font-size: 11px; font-weight: 750; }
+.discount-store { overflow: hidden; color: #798579; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.discount-card h3 { margin: 13px 0 3px; color: #29382d; font-size: 13px; line-height: 1.45; }
+.discount-quantity { margin: 0; color: #879087; font-size: 9px; }
+.discount-price { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+.discount-price strong { color: #245c43; font-size: 18px; }
+.discount-price del { color: #929a91; font-size: 10px; }
+.discount-branch { min-height: 27px; margin: 8px 0; color: #788378; font-size: 9px; line-height: 1.5; }
+.discount-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid #edf0eb; color: #899288; font-size: 9px; }
+.discount-card-footer a { display: inline-flex; align-items: center; gap: 2px; color: #41694c; font-weight: 650; }
+.discount-empty { display: flex; min-height: 145px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 22px; color: #7e897f; text-align: center; }
+.discount-empty > svg, .discount-empty-icon { color: #5c805f; }
+.discount-empty-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: #edf4ed; }
+.discount-empty strong { color: #344639; font-size: 12px; }
+.discount-empty p { max-width: 470px; margin: 0; font-size: 10px; line-height: 1.6; }
+.discount-results-heading { margin-top: 27px; }
+.discount-disclaimer { margin: 16px 0 0; color: #858e85; font-size: 9px; line-height: 1.65; }
+@media (max-width: 900px) { .discount-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .mobile-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); } .discount-search { padding: 14px; } .discount-grid { gap: 9px; } .discount-card { padding: 12px; } }
+@media (max-width: 480px) { .discount-grid { grid-template-columns: 1fr; } }

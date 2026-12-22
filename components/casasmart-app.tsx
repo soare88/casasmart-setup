@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
   House, Leaf, LogOut, Minus, Package, Plus, Search, ShoppingBasket, Sparkles,
-  Trash2, UsersRound, Wallet, X, Share2, FileText, Car,
+  Trash2, UsersRound, Wallet, X, Share2, FileText, Car, Percent,
 } from 'lucide-react'
 import {
   addInventoryItem, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
@@ -20,13 +20,15 @@ import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
 import { VehiclesView } from '@/components/vehicles-view'
 import { UtilityOperatorInbox } from '@/components/utility-operator-inbox'
+import { DiscountsView } from '@/components/discounts-view'
+import type { DiscountOfferFeed } from '@/lib/discount-offers'
 import { SessionRefresh } from '@/components/session-refresh'
 import type { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
 type InventoryItem = DashboardData['inventory'][number]
 type ShoppingItem = DashboardData['shopping'][number]
-type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'utilities' | 'auto'
+type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'discounts' | 'utilities' | 'auto'
 type UtilityBill = Awaited<ReturnType<typeof getUtilityBills>>[number]
 
 const categories = ['Toate', 'Alimente', 'Curățenie', 'Igienă', 'Bucătărie', 'Casă', 'Altele']
@@ -39,7 +41,7 @@ const categoryIcons: Record<string, typeof Package> = {
 }
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
 
-export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [] }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[] }) {
+export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [], initialDiscountOffers = { offers: [], status: 'unconfigured', updatedAt: null } }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[]; initialDiscountOffers?: DiscountOfferFeed }) {
   const router = useRouter()
   const [data, setData] = useState(initialData)
   const [view, setView] = useState<View>(initialView)
@@ -260,6 +262,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           <NavButton icon={Boxes} label="Inventar" count={data.inventory.length} active={view === 'inventory'} onClick={() => setView('inventory')} />
           <NavButton icon={ShoppingBasket} label="Cumpărături" count={openShopping.length} active={view === 'shopping'} onClick={() => setView('shopping')} />
           <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
+          <NavButton icon={Percent} label="Oferte" active={view === 'discounts'} onClick={() => setView('discounts')} />
           <NavButton icon={FileText} label="Utilități" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
           <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
         </nav>
@@ -283,6 +286,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} query={query} setQuery={setQuery} onAdd={() => setModal('inventory')} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} />}
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
           {view === 'budget' && <BudgetView items={data.shopping} total={estimatedTotal} />}
+          {view === 'discounts' && <DiscountsView feed={initialDiscountOffers} />}
           {view === 'utilities' && <UtilitiesView initialBills={initialUtilityBills} />}
           {view === 'auto' && <VehiclesView />}
         </div>
@@ -293,6 +297,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
         <NavButton icon={Boxes} label="Inventar" active={view === 'inventory'} onClick={() => setView('inventory')} />
         <NavButton icon={ShoppingBasket} label="Listă" active={view === 'shopping'} onClick={() => setView('shopping')} />
         <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
+        <NavButton icon={Percent} label="Oferte" active={view === 'discounts'} onClick={() => setView('discounts')} />
         <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
         <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
       </nav>
@@ -518,7 +523,7 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   </section>
 }
 
-function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget', utilities: 'Utilități', auto: 'Auto' })[view] }
+function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'Cumpărături', budget: 'Buget', discounts: 'Oferte', utilities: 'Utilități', auto: 'Auto' })[view] }
 
 function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof House; label: string; active: boolean; onClick: () => void; count?: number }) {
   return <button className={`nav-item${active ? ' is-active' : ''}`} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={active ? 2.2 : 1.8} /><span>{label}</span>{typeof count === 'number' && count > 0 && <span className="nav-count">{count}</span>}</button>
