@@ -63,6 +63,7 @@ try {
   }
   const a = await visit(), b = await visit()
   assert.notEqual(a.cookie, b.cookie)
+  assert.match(a.body, /Personalizare/)
   const homes = (await db.query('SELECT id, "userId" FROM household ORDER BY "createdAt", id')).rows
   assert.equal(homes.length, 2)
   const item = randomUUID()
@@ -119,18 +120,40 @@ try {
   const [categoryProduct] = (await db.query('SELECT categories FROM product_catalog WHERE barcode=$1', ['4006229030008'])).rows
   assert.match(categoryProduct.categories, /salam/)
 
-  async function invokeAction(name, args) {
+  async function invokeAction(name, args, cookie = authCookies) {
     const actionId = Object.entries(manifest.node).find(([, value]) => value.exportedName === name)?.[0]
     assert.ok(actionId, `build must include the ${name} action`)
     try {
       return await fetch(origin + '/', {
         method: 'POST', headers: { 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8',
-          accept: 'text/x-component', origin, cookie: authCookies }, body: JSON.stringify(args),
+          accept: 'text/x-component', origin, cookie }, body: JSON.stringify(args),
       })
     } catch (error) {
       throw new Error(`The ${name} server action disconnected: ${error instanceof Error ? error.message : String(error)}\n${logs}`)
     }
   }
+  const accentSave = await invokeAction('setHouseholdAccent', ['ocean'])
+  assert.equal(accentSave.status, 200, 'household accent can be changed')
+  const categoryAdd = await invokeAction('addHouseholdCategory', ['Grădină'])
+  assert.equal(categoryAdd.status, 200, 'household category can be added')
+  const [customization] = (await db.query('SELECT hc."accentId", hc."customCategories" FROM household_customization hc JOIN household h ON h.id=hc."householdId" WHERE h."userId"=$1', [account.id])).rows
+  assert.ok(customization, 'customization row belongs to the account household: ' + JSON.stringify((await db.query('SELECT "householdId", "accentId", "customCategories" FROM household_customization')).rows))
+  assert.equal(customization.accentId, 'ocean')
+  assert.deepEqual(customization.customCategories, ['Grădină'])
+  const customInventory = await invokeAction('addInventoryItem', [{ name: 'Pământ pentru flori', category: 'Grădină', quantity: 2, minimum: 1, unit: 'saci' }])
+  assert.equal(customInventory.status, 200, 'custom category is accepted for an inventory item')
+  const categoryDelete = await invokeAction('removeHouseholdCategory', ['Grădină'])
+  assert.equal(categoryDelete.status, 200, 'custom category can be removed')
+  const [reassigned] = (await db.query('SELECT category FROM inventory_item WHERE name=$1 AND "householdId"=(SELECT id FROM household WHERE "userId"=$2)', ['Pământ pentru flori', account.id])).rows
+  assert.equal(reassigned.category, 'Altele', 'products from a deleted category remain in the inventory')
+  const dashboardAction = await invokeAction('getDashboardData', [])
+  assert.equal(dashboardAction.status, 200)
+  assert.match(await dashboardAction.text(), /"accentId":"ocean"/)
+  const isolatedDashboard = await invokeAction('getDashboardData', [], b.cookie)
+  assert.equal(isolatedDashboard.status, 200)
+  const isolatedBody = await isolatedDashboard.text()
+  assert.match(isolatedBody, /"accentId":"forest"/)
+  assert.doesNotMatch(isolatedBody, /Grădină|Pământ pentru flori/)
   const addBill = await invokeAction('addUtilityBill', [{ provider: 'Local payment demo', serviceType: 'electricity',
     amount: 123.45, dueDate: '2026-12-31', billingPeriod: '2026-12' }])
   assert.equal(addBill.status, 200, 'authenticated test account can add a utility bill')

@@ -1,6 +1,6 @@
 # Starea lansării CasaSmart
 
-Verificată la 22 decembrie 2026. Starea codului, testelor și deploymentului sunt raportate separat.
+Verificată la 23 decembrie 2026. Starea codului, testelor și deploymentului sunt raportate separat.
 
 ## Accesul contului proprietarului
 
@@ -18,9 +18,10 @@ Verificată la 22 decembrie 2026. Starea codului, testelor și deploymentului su
 
 ## Verificări tehnice
 
-- `pnpm test` a trecut cu 34 de teste. Include securitatea plăților și inboxului, catalogul, reducerile, vehiculele și activarea simulării doar în mediul local.
-- `pnpm test:guest:integration` a trecut cu PostgreSQL temporar și un cont autentificat. Verifică factura, simularea, prevenirea repetării și starea neachitată.
+- `pnpm test` a trecut cu 42 de teste. Include securitatea plăților și inboxului, catalogul, reducerile, vehiculele, finanțele gospodăriei și personalizarea.
+- `pnpm test:guest:integration` a trecut cu PostgreSQL temporar. Verifică salvarea culorii și a categoriilor în gospodăria autentificată, separarea preferințelor între gospodării, ștergerea unei categorii cu mutarea produselor la „Altele”, factura și simularea fără plată reală.
 - `pnpm exec tsc --noEmit` și `pnpm exec next build --webpack` au trecut local. Buildul folosește Webpack pentru compatibilitate cu Windows.
+- Aplicația are o pagină Personalizare cu șase culori de accent și categorii implicite protejate. Categoriile noi sunt partajate în gospodărie și pot fi eliminate.
 - Scannerul încearcă o constrângere video generală dacă preferința pentru camera din spate eșuează. Așteaptă cadre video înainte să raporteze camera pornită și afișează o explicație dacă nu primește imagine în 10 secunde.
 - GitHub Actions pentru PR #45, rularea 29, a trecut pentru commitul `98559a98e8cce53f912765392700f07370b352ec`, inclusiv testul de scanner cu flux video simulat. Testul nu verifică o cameră fizică Android.
 - GitHub a raportat finalizarea deploymentului Vercel Preview pentru acel commit. Acest status nu verifică rutele sau variabilele runtime. Conectorul Vercel curent a returnat zero proiecte la căutarea CasaSmart și 404 la citirea deploymentului.

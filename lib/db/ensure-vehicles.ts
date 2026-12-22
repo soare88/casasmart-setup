@@ -22,6 +22,13 @@ export function ensureVehiclesTable() {
       )
     `)
     await db.execute(sql`CREATE INDEX IF NOT EXISTS vehicle_fuel_log_vehicle_idx ON vehicle_fuel_log ("vehicleId", date)`)
+    await db.execute(sql`CREATE TABLE IF NOT EXISTS vehicle_journal (
+      id text PRIMARY KEY, "vehicleId" text NOT NULL REFERENCES household_vehicle(id) ON DELETE CASCADE,
+      kind text NOT NULL, date text NOT NULL, km integer NOT NULL, amount numeric(10,3),
+      unit text NOT NULL, cost numeric(10,2), note text NOT NULL, "nextKm" integer, "nextDate" text NOT NULL,
+      created timestamp NOT NULL DEFAULT now()
+    )`)
+    await db.execute(sql`CREATE INDEX IF NOT EXISTS vehicle_journal_idx ON vehicle_journal ("vehicleId", date)`)
   })().catch(error => { ready = undefined; throw error })
   return ready
 }

@@ -23,6 +23,8 @@ import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
 import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
 import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
 import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
+import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
+import { accentColors, defaultInventoryCategories, normalizeCustomCategories, normalizeCustomCategory } from '@/lib/household-customization'
 
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
 type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
@@ -200,6 +202,29 @@ function validateVehicle(input: VehicleInput) {
     cascoDate: dates[2] || null, vignetteDate: dates[3] || null }
 }
 
+import { checkEntry, type Entry } from '@/lib/auto-journal'
+
+export async function addAutoEntry(id: string, e: Entry) {
+  const householdId = await vehicleHousehold()
+  checkEntry(e, new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' }).format(new Date()))
+  const result = await db.execute(sql`WITH car AS (
+    UPDATE household_vehicle SET mileage = greatest(mileage, ${e.km}), "updatedAt" = now()
+    WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id, fuel
+  ) INSERT INTO vehicle_journal (id,"vehicleId",kind,date,km,amount,unit,cost,note,"nextKm","nextDate")
+    SELECT ${randomUUID()}, id, ${e.kind}, ${e.date}, ${e.km}, ${e.amount},
+    CASE WHEN fuel = 'electric' THEN 'kWh' ELSE 'l' END, ${e.cost}, ${e.note.trim()}, ${e.nextKm}, ${e.nextDate}
+    FROM car RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehicul indisponibil.')
+  revalidatePath('/auto')
+}
+
+export async function removeAutoEntry(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_journal j USING household_vehicle v
+    WHERE j.id = ${id} AND v.id = j."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
+
 export async function getHouseholdVehicles() {
   const householdId = await vehicleHousehold()
   const vehicles = await db.execute<VehicleRow>(sql`SELECT id, name, plate, fuel, mileage,
@@ -212,7 +237,11 @@ export async function getHouseholdVehicles() {
   const totals = await db.execute<{ vehicleId: string; km: string; litres: string }>(sql`SELECT l."vehicleId",
     sum(l.km)::text AS km, sum(l.litres)::text AS litres FROM vehicle_fuel_log l
     JOIN household_vehicle v ON v.id = l."vehicleId" WHERE v."householdId" = ${householdId} GROUP BY l."vehicleId"`)
-  return { vehicles: vehicles.rows, logs: logs.rows, totals: totals.rows }
+  const journal = await db.execute<Entry & { id: string; vehicleId: string; unit: string }>(sql`
+    SELECT j.id,j."vehicleId",j.kind,j.date,j.km,j.amount::float8 AS amount,j.unit,j.cost::float8 AS cost,
+      j.note,j."nextKm",j."nextDate" FROM vehicle_journal j JOIN household_vehicle v ON v.id=j."vehicleId"
+    WHERE v."householdId"=${householdId} ORDER BY j.date DESC,j.km DESC,j.created DESC`)
+  return { journal: journal.rows, vehicles: vehicles.rows, logs: logs.rows, totals: totals.rows }
 }
 
 export async function saveHouseholdVehicle(id: string | null, input: VehicleInput) {
@@ -313,8 +342,9 @@ function cleanName(value: string) {
 
 async function loadDashboardDataForUser(user: { id: string; name: string; email: string }) {
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
   const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
-  const [inventory, shopping, members] = await Promise.all([
+  const [inventory, shopping, members, preference] = await Promise.all([
     db.select({
       id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
       name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
@@ -324,13 +354,19 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
     }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
     db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
+    db.execute<{ accentId: string; customCategories: unknown }>(sql`SELECT "accentId", "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
   ])
+  const storedPreference = preference.rows[0]
+  const accentId = accentColors.some(color => color.id === storedPreference?.accentId) ? storedPreference!.accentId : 'forest'
+  const customCategories = normalizeCustomCategories(typeof storedPreference?.customCategories === 'string'
+    ? JSON.parse(storedPreference.customCategories) : storedPreference?.customCategories)
 
   return {
     user: { id: user.id, name: user.name, email: user.email },
     household: { id: householdId, name: household?.name ?? 'Casa familiei', members: members.length },
     inventory: inventory.map((item) => ({ ...item, quantity: Number(item.quantity), minimum: Number(item.minimum) })),
     shopping: shopping.map((item) => ({ ...item, quantity: Number(item.quantity), estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice) })),
+    customization: { accentId, categories: [...defaultInventoryCategories, ...customCategories], customCategories },
   }
 }
 
@@ -340,6 +376,48 @@ export async function getDashboardData() {
 
 export async function getAuthenticatedDashboardData() {
   return loadDashboardDataForUser(await getAuthenticatedUserForUtilities())
+}
+
+export async function setHouseholdAccent(accentId: string) {
+  const accent = accentColors.find(color => color.id === accentId)
+  if (!accent) throw new Error('Alege o culoare din paletă.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  await db.execute(sql`INSERT INTO household_customization ("householdId", "accentId") VALUES (${householdId}, ${accent.id})
+    ON CONFLICT ("householdId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function addHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  if (current.length >= 40) throw new Error('Poți avea cel mult 40 de categorii personalizate.')
+  if (current.some(item => item.toLocaleLowerCase('ro-RO') === name.toLocaleLowerCase('ro-RO'))) throw new Error('Categoria există deja.')
+  const next = [...current, name]
+  await db.execute(sql`INSERT INTO household_customization ("householdId", "customCategories") VALUES (${householdId}, ${JSON.stringify(next)}::jsonb)
+    ON CONFLICT ("householdId") DO UPDATE SET "customCategories" = EXCLUDED."customCategories", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function removeHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  const next = current.filter(item => item.toLocaleLowerCase('ro-RO') !== name.toLocaleLowerCase('ro-RO'))
+  if (next.length === current.length) throw new Error('Categoria personalizată nu a fost găsită.')
+  await db.execute(sql`UPDATE inventory_item SET category = 'Altele' WHERE "householdId" = ${householdId} AND lower(category) = lower(${name})`)
+  await db.execute(sql`UPDATE household_customization SET "customCategories" = ${JSON.stringify(next)}::jsonb, "updatedAt" = NOW() WHERE "householdId" = ${householdId}`)
+  revalidatePath('/')
 }
 
 export async function getUtilityBills() {
@@ -585,6 +663,12 @@ export async function addInventoryItem(input: { name: string; category: string; 
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   const name = cleanName(input.name)
+  await ensureHouseholdCustomizationTable()
+  const preference = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const storedCategories = preference.rows[0]?.customCategories
+  const allowedCategories = [...defaultInventoryCategories, ...normalizeCustomCategories(typeof storedCategories === 'string' ? JSON.parse(storedCategories) : storedCategories)]
+  const category = String(input.category || 'Altele').trim()
+  if (!allowedCategories.includes(category)) throw new Error('Alege o categorie disponibilă în gospodărie.')
   const photo = String(input.photo ?? '')
   if (photo && (!photo.startsWith('data:image/jpeg;base64,') || photo.length > 420_000)) {
     throw new Error('Fotografia este prea mare. Încearcă din nou cu o imagine mai mică.')
@@ -595,7 +679,7 @@ export async function addInventoryItem(input: { name: string; category: string; 
 
   await db.insert(inventoryItems).values({
     id: randomUUID(), householdId, userId: user.id, name,
-    category: String(input.category || 'Altele').slice(0, 40),
+    category: category.slice(0, 40),
     quantity: String(quantity), unit: String(input.unit || 'buc').slice(0, 16),
     minimum: String(minimum), barcode: input.barcode?.trim().slice(0, 80) || null, photo: photo || null,
   })

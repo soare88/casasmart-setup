@@ -71,6 +71,7 @@ export function VehiclesView() {
       return <article className="panel utility-card" key={v.id}>
         <div className="panel-heading"><div><span className="panel-kicker">VEHICUL</span><h2>{v.name}</h2></div></div>
         <p>{v.plate ? v.plate + ' · ' : ''}{v.fuel} · {v.mileage.toLocaleString('ro-RO')} km</p>
+        <Journal v={v} rows={data.journal.filter(r => r.vehicleId === v.id)} today={today} busy={busy} run={run} />
         {deadlines.map(([key, label]) => {
           const date = v[key]; if (!date) return null
           const days = daysUntil(date, today)
@@ -79,8 +80,8 @@ export function VehiclesView() {
             <button type="button" className="text-button" onClick={() => calendarDownload(v.name, label, date)}>Adaugă în calendar</button>
           </div>
         })}
-        <div className="utility-bill"><strong>Consum opțional</strong>
-          <p className="field-note">{average === null ? 'Nu există înregistrări.' : average.toLocaleString('ro-RO') + ' l/100 km din ' + totalKm.toLocaleString('ro-RO') + ' km înregistrați'}</p>
+        <div className="utility-bill"><strong>Consum măsurat separat</strong>
+          <p className="field-note">{average === null ? 'Introdu distanța și litrii consumați. Alimentările parțiale nu se includ automat.' : average.toLocaleString('ro-RO') + ' l/100 km din ' + totalKm.toLocaleString('ro-RO') + ' km înregistrați'}</p>
           <button className="text-button" type="button" onClick={() => setFuelFor(fuelFor === v.id ? null : v.id)}>Înregistrează consum</button>
           {fuelFor === v.id && <form className="utility-form modal-form" action={async f => {
             const ok = await run(() => addVehicleFuelLog(v.id, Number(f.get('km')), Number(f.get('litres')), String(f.get('date'))))
@@ -94,9 +95,68 @@ export function VehiclesView() {
         </div>
         <div className="utility-actions"><button className="text-button" type="button" onClick={() => setEditing(v)}>Editează</button>
           <button className="text-button" type="button" disabled={busy} onClick={() => {
-            if (window.confirm('Ștergi vehiculul și istoricul de consum?')) void run(() => deleteHouseholdVehicle(v.id))
+            if (window.confirm('Ștergi vehiculul și întregul jurnal auto?')) void run(() => deleteHouseholdVehicle(v.id))
           }}>Șterge vehiculul</button></div>
       </article>
     })}</div>
+  </section>
+}
+import { addAutoEntry, removeAutoEntry } from '@/app/actions/casasmart'
+import { reminder, type Entry } from '@/lib/auto-journal'
+
+const names = { fuel: 'Alimentare', service: 'Revizie', reading: 'Kilometraj' }
+function Journal({ v, rows, today, busy, run }: {
+  v: Vehicle
+  rows: Awaited<ReturnType<typeof getHouseholdVehicles>>['journal']
+  today: string
+  busy: boolean
+  run: (task: () => Promise<unknown>) => Promise<boolean>
+}) {
+  const [kind, setKind] = useState<Entry['kind'] | null>(null)
+  const service = rows.find(row => row.kind === 'service')
+  const status = service && reminder(service, v.mileage, today)
+  const total = rows.reduce((sum, row) => sum + Math.round((row.cost ?? 0) * 100), 0)
+  return <section className="utility-bill">
+    <strong>Jurnal auto · {(total / 100).toLocaleString('ro-RO', { style: 'currency', currency: 'RON' })}</strong>
+    {status && <p role="status"><strong>{status}</strong></p>}
+    {service?.nextDate && <button className="text-button" type="button" onClick={() => calendarDownload(v.name, 'Revizie', service.nextDate)}>Revizia în calendar</button>}
+    <div className="utility-actions">{(Object.keys(names) as Entry['kind'][]).map(k =>
+      <button key={k} className="text-button" type="button" disabled={busy} aria-pressed={kind === k}
+        onClick={() => setKind(k)}>+ {k === 'fuel' && v.fuel === 'electric' ? 'Încărcare' : names[k]}</button>)}</div>
+    {kind && <form key={kind} className="utility-form modal-form" onSubmit={async event => {
+      event.preventDefault()
+      const f = new FormData(event.currentTarget)
+      const num = (key: string) => f.get(key) ? Number(f.get(key)) : null
+      const ok = await run(() => addAutoEntry(v.id, { kind, km: Number(f.get('km')), date: String(f.get('date')),
+        amount: num('amount'), cost: num('cost'), note: String(f.get('note') ?? ''),
+        nextKm: num('nextKm'), nextDate: String(f.get('nextDate') ?? '') }))
+      if (ok) setKind(null)
+    }}>
+      <div className="form-two">
+        <label>Data<input type="date" name="date" defaultValue={today} max={today} required /></label>
+        <label>Kilometraj la bord<input type="number" name="km" min="0" max="9999999" defaultValue={v.mileage} required /></label>
+      </div>
+      {kind === 'fuel' && <label>{v.fuel === 'electric' ? 'Energie (kWh)' : 'Cantitate (litri)'}<input type="number" name="amount" min="0.001" max="10000" step="0.001" required /></label>}
+      {kind !== 'reading' && <label>Cost total (lei)<input type="number" name="cost" min="0" max="9999999" step="0.01" /></label>}
+      <label>Observații<input name="note" maxLength={200} placeholder={kind === 'service' ? 'Ulei, filtre, manoperă' : ''} /></label>
+      {kind === 'service' && <>
+        <p className="field-note">Introdu limitele din planul de întreținere. Prima limită atinsă declanșează avertizarea. Această revizie înlocuiește termenul anterior.</p>
+        <div className="form-two"><label>Următoarea revizie la (km)<input type="number" name="nextKm" min="1" max="9999999" /></label>
+        <label>Sau până la data<input type="date" name="nextDate" /></label></div>
+      </>}
+      <button className="button button-primary" disabled={busy}>Salvează în jurnal</button>
+      <button type="button" className="text-button" disabled={busy} onClick={() => setKind(null)}>Anulează</button>
+    </form>}
+    {rows.length > 0 && <details><summary>Istoric ({rows.length})</summary>
+      {rows.map(r => <div key={r.id} className="utility-bill">
+        <strong>{r.unit === 'kWh' && r.kind === 'fuel' ? 'Încărcare' : names[r.kind]}</strong> · {r.date} · {r.km.toLocaleString('ro-RO')} km
+        {r.amount !== null && ' · ' + r.amount + ' ' + r.unit}
+        {r.cost !== null && ' · ' + r.cost + ' lei'}
+        {r.note && <p style={{overflowWrap:'anywhere'}}>{r.note}</p>}
+        <button className="text-button" type="button" disabled={busy} onClick={() => {
+          if (confirm('Ștergi înregistrarea? Kilometrajul curent rămâne neschimbat.')) void run(() => removeAutoEntry(r.id))
+        }}>Șterge</button>
+      </div>)}</details>}
+    <p className="field-note">Verificări oficiale · <a target="_blank" rel="noreferrer" href="https://prog.rarom.ro/rarpol/rarpol.asp?job=completare">ITP la RAR</a> · <a target="_blank" rel="noreferrer" href="https://www.aida.info.ro/ro/politerca/cautare">RCA în AIDA</a></p>
   </section>
 }
