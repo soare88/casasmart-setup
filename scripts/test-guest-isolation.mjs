@@ -148,11 +148,12 @@ try {
   const [reassigned] = (await db.query('SELECT category FROM inventory_item WHERE name=$1 AND "householdId"=(SELECT id FROM household WHERE "userId"=$2)', ['Pământ pentru flori', account.id])).rows
   assert.equal(reassigned.category, 'Altele', 'products from a deleted category remain in the inventory')
   const dashboardAction = await invokeAction('getDashboardData', [])
-  assert.equal(dashboardAction.status, 200)
-  assert.match(await dashboardAction.text(), /"accentId":"ocean"/)
+  const dashboardText = await dashboardAction.text()
+  assert.equal(dashboardAction.status, 200, `dashboard failed: ${dashboardText}\n${logs}`)
+  assert.match(dashboardText, /"accentId":"ocean"/)
   const isolatedDashboard = await invokeAction('getDashboardData', [], b.cookie)
-  assert.equal(isolatedDashboard.status, 200)
   const isolatedBody = await isolatedDashboard.text()
+  assert.equal(isolatedDashboard.status, 200, `isolated dashboard failed: ${isolatedBody}\n${logs}`)
   assert.match(isolatedBody, /"accentId":"forest"/)
   assert.doesNotMatch(isolatedBody, /Grădină|Pământ pentru flori/)
   const addBill = await invokeAction('addUtilityBill', [{ provider: 'Local payment demo', serviceType: 'electricity',
