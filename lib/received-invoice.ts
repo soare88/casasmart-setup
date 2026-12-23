@@ -41,10 +41,10 @@ async function pdfText(data: Uint8Array) {
   } finally { await task.destroy() }
 }
 
-export async function extractReceivedInvoice(emailId: string, apiKey: string) {
+export async function extractReceivedInvoice(emailId: string, apiKey: string, fetchImpl: typeof fetch = fetch) {
   const headers = { Authorization: 'Bearer ' + apiKey }
   async function get(path: string) {
-    const response = await fetch('https://api.resend.com/emails/receiving/' + emailId + path, {
+    const response = await fetchImpl('https://api.resend.com/emails/receiving/' + emailId + path, {
       headers, cache: 'no-store', signal: AbortSignal.timeout(15000), redirect: 'error',
     })
     if (!response.ok) throw new Error('Receiving API unavailable')
@@ -54,19 +54,19 @@ export async function extractReceivedInvoice(emailId: string, apiKey: string) {
   const text = typeof email.text === 'string' && email.text.trim() ? email.text
     : typeof email.html === 'string' ? htmlToText(email.html) : ''
   const candidates = [parseUtilityBillText(text.slice(0, 20000))]
-  if (!candidates[0].amount || !candidates[0].dueDate || !candidates[0].billingPeriod) {
-    const list = await get('/attachments')
-    const pdfs = Array.isArray(list.data) ? list.data.filter((a: { content_type?: string; size?: number }) =>
-      a.content_type?.toLowerCase() === 'application/pdf' && typeof a.size === 'number' && a.size <= 4 * 1024 * 1024).slice(0, 2) : []
-    for (const attachment of pdfs) {
-      let url: URL
-      try { url = new URL(attachment.download_url) } catch { continue }
-      if (url.protocol !== 'https:' || url.hostname !== 'cdn.resend.app' || url.username || url.password || url.port) continue
-      const response = await fetch(url, { signal: AbortSignal.timeout(15000), redirect: 'error' })
-      if (!response.ok) throw new Error('Attachment unavailable')
-      const data = await readLimitedBody(response, 4 * 1024 * 1024)
-      try { candidates.push(parseUtilityBillText(await pdfText(data))) } catch { /* Scans and unsupported PDFs need manual review. */ }
-    }
+  // Compare selectable-text PDFs with email text even when the email already
+  // contains all fields. Conflicting sources must remain a manual-review draft.
+  const list = await get('/attachments')
+  const pdfs = Array.isArray(list.data) ? list.data.filter((a: { content_type?: string; size?: number }) =>
+    a.content_type?.toLowerCase() === 'application/pdf' && typeof a.size === 'number' && a.size <= 4 * 1024 * 1024).slice(0, 2) : []
+  for (const attachment of pdfs) {
+    let url: URL
+    try { url = new URL(attachment.download_url) } catch { continue }
+    if (url.protocol !== 'https:' || url.hostname !== 'cdn.resend.app' || url.username || url.password || url.port) continue
+    const response = await fetchImpl(url, { signal: AbortSignal.timeout(15000), redirect: 'error' })
+    if (!response.ok) throw new Error('Attachment unavailable')
+    const data = await readLimitedBody(response, 4 * 1024 * 1024)
+    try { candidates.push(parseUtilityBillText(await pdfText(data))) } catch { /* Scans and unsupported PDFs need manual review. */ }
   }
   function single(key: 'amount' | 'dueDate' | 'billingPeriod') {
     const values = [...new Set(candidates.map(c => c[key]).filter((v): v is string => !!v))]
