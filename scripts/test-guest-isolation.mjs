@@ -20,7 +20,7 @@ async function freePort() {
 const root = fileURLToPath(new URL('../', import.meta.url))
 const db = await PGlite.create()
 const dbPort = await freePort(), appPort = await freePort()
-const socket = new PGLiteSocketServer({ db, port: dbPort, host: '127.0.0.1', maxConnections: 10 })
+const socket = new PGLiteSocketServer({ db, port: dbPort, host: '127.0.0.1', maxConnections: 20 })
 let child
 try {
   await db.exec(`
