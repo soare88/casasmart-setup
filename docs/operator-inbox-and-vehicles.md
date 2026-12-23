@@ -10,7 +10,7 @@ Mesajele apar în lista de verificare la primire. Aplicația încearcă să extr
 
 Este necesar un cont Resend cu domeniu de primire configurat sau subdomeniul de primire oferit de Resend.
 
-1. Configurează `INVOICE_INBOUND_DOMAIN` cu domeniul de primire, `RESEND_API_KEY` cu o cheie ce poate citi mesajele primite și `INVOICE_INBOUND_WEBHOOK_SECRET` cu secretul de semnare al webhookului. Păstrează secretele exclusiv pe server.
+1. Configurează `INVOICE_INBOUND_DOMAIN` cu domeniul de primire, `RESEND_INBOUND_API_KEY` cu o cheie ce poate citi mesajele primite și `INVOICE_INBOUND_WEBHOOK_SECRET` cu secretul de semnare al webhookului. Folosește cont Resend separat pentru cheia de inbound și păstrează secretele exclusiv pe server. `RESEND_API_KEY` rămâne pentru trimiterea e-mailurilor de resetare a parolei.
 2. În Resend configurează evenimentul `email.received` către `https://<domeniul-aplicației>/api/webhooks/utility-inbox`. Redeployează aplicația după configurare.
 3. Testează cu un mesaj de probă și verifică lista de propuneri. Verifică politica de retenție a mesajelor la Resend. Aplicația stochează numai câmpurile extrase și starea propunerii. Resend procesează mesajul și anexele.
 

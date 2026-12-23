@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       WHERE "emailId" = ${emailId} AND "connectionId" IN (${sql.join(matching.rows.map(row => sql`${row.id}`), sql`, `)})`)
     const pending = unprocessedInvoiceConnections(matching.rows, processed.rows.map(row => row.connectionId))
     if (!pending.length) return Response.json({ ok: true })
-    const invoice = await extractReceivedInvoice(emailId, process.env.RESEND_API_KEY!)
+    const invoice = await extractReceivedInvoice(emailId, process.env.RESEND_INBOUND_API_KEY!)
     const confirmedTokens = new Set(invoiceRecipientTokens(invoice.recipients, domain))
     for (const connection of pending) {
       if (!confirmedTokens.has(connection.token)) continue
