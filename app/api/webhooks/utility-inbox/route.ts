@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
 import { db } from '@/lib/db'
 import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
-import { invoiceRecipientTokens, verifyInvoiceWebhook } from '@/lib/invoice-webhook.mjs'
+import { invoiceRecipientTokens, unprocessedInvoiceConnections, verifyInvoiceWebhook } from '@/lib/invoice-webhook.mjs'
 import { inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
 import { extractReceivedInvoice, readLimitedBody } from '@/lib/received-invoice'
 
@@ -33,9 +33,13 @@ export async function POST(request: Request) {
     const matching = await db.execute<{ id: string; token: string }>(sql`SELECT id, token FROM utility_operator_connection
       WHERE active AND token IN (${sql.join(tokens.map(t => sql`${t}`), sql`, `)})`)
     if (!matching.rows.length) return Response.json({ ok: true })
+    const processed = await db.execute<{ connectionId: string }>(sql`SELECT "connectionId" FROM utility_inbox
+      WHERE "emailId" = ${emailId} AND "connectionId" IN (${sql.join(matching.rows.map(row => sql`${row.id}`), sql`, `)})`)
+    const pending = unprocessedInvoiceConnections(matching.rows, processed.rows.map(row => row.connectionId))
+    if (!pending.length) return Response.json({ ok: true })
     const invoice = await extractReceivedInvoice(emailId, process.env.RESEND_API_KEY!)
     const confirmedTokens = new Set(invoiceRecipientTokens(invoice.recipients, domain))
-    for (const connection of matching.rows) {
+    for (const connection of pending) {
       if (!confirmedTokens.has(connection.token)) continue
       await db.execute(sql`INSERT INTO utility_inbox (id, "connectionId", "emailId", amount, "dueDate", "billingPeriod")
         SELECT ${randomUUID()}, id, ${emailId}, ${invoice.amount}, ${invoice.dueDate}, ${invoice.billingPeriod}

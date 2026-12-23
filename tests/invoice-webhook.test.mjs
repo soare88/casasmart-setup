@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
-import { verifyInvoiceWebhook, invoiceRecipientTokens } from '../lib/invoice-webhook.mjs'
+import { verifyInvoiceWebhook, invoiceRecipientTokens, unprocessedInvoiceConnections } from '../lib/invoice-webhook.mjs'
 import { isInvoiceInboxConfigured } from '../lib/utility-operators.ts'
 
 test('webhook validates signature, body and timestamp', () => {
@@ -23,6 +23,12 @@ test('only exact configured recipient domain and token format are accepted', () 
   const token = 'ab'.repeat(32)
   assert.deepEqual(invoiceRecipientTokens(['bills-' + token + '@in.example.com',
     'bills-' + token + '@evil.example', 'bills-' + token + '@in.example.com.evil'], 'in.example.com'), [token])
+})
+
+test('retries process only operator connections without a stored draft', () => {
+  const connections = [{ id: 'a', token: 'token-a' }, { id: 'b', token: 'token-b' }]
+  assert.deepEqual(unprocessedInvoiceConnections(connections, ['a']), [connections[1]])
+  assert.deepEqual(unprocessedInvoiceConnections(connections, ['a', 'b']), [])
 })
 
 test('inbox configuration requires a domain, provider key and signing-secret shape', () => {
