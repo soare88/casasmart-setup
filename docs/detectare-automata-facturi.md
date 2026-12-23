@@ -2,7 +2,7 @@
 
 ## Cum funcționează CasaSmart
 
-Pentru fiecare furnizor și loc de consum, CasaSmart poate crea o adresă de primire unică, cu token aleator. Furnizorul trimite factura acolo, direct sau printr-o regulă de redirecționare a mesajelor. Resend livrează evenimentul `email.received` către ruta semnată `/api/webhooks/utility-inbox`. Ruta verifică semnătura, domeniul destinatarului și tokenul. Aplicația citește textul e-mailului și, când e nevoie, atașamentele PDF cu text selectabil. Suma, scadența și luna sunt precompletate într-o factură „De verificat”. Utilizatorul verifică documentul și confirmă adăugarea.
+Pentru fiecare furnizor și loc de consum, CasaSmart poate crea o adresă de primire unică, cu token aleator. Furnizorul trimite factura acolo, direct sau printr-o regulă de redirecționare a mesajelor. Resend livrează evenimentul `email.received` către ruta semnată `/api/webhooks/utility-inbox`. Ruta verifică semnătura, domeniul destinatarului și tokenul. Aplicația compară câmpurile din e-mail cu textul din până la două atașamente PDF de maximum 4 MB fiecare, pentru a detecta valori contradictorii. Suma, scadența și luna sunt precompletate într-o factură „De verificat”. Utilizatorul verifică documentul și confirmă adăugarea.
 
 CasaSmart nu salvează automat o factură cu date ambigue. PDF-urile care sunt doar imagini nu sunt extrase de acest flux și cer import OCR/manual. Confirmarea rămâne necesară deoarece formatul și totalurile diferă între furnizori.
 
@@ -21,16 +21,23 @@ Nu configura mediul Preview cu baza de date de producție. Testul inițial trebu
 ## Configurarea fiecărui furnizor
 
 1. În CasaSmart, deschide Utilități și creează câte o adresă pentru fiecare furnizor și loc de consum.
-2. În contul oficial al furnizorului, activează factura electronică și folosește adresa CasaSmart ca destinatar dacă furnizorul permite această alegere.
-3. Dacă factura ajunge mai întâi în căsuța ta personală, creează o regulă care redirecționează doar mesajele de factură de la acel furnizor către adresa dedicată. Nu redirecționa toată corespondența personală.
-4. Dacă furnizorul cere confirmarea adresei noi, finalizează verificarea în serviciul lui înainte de a aștepta facturi.
+2. Activează factura electronică în contul furnizorului și păstrează adresa ta obișnuită de e-mail ca adresă principală.
+3. Creează în serviciul tău de e-mail o regulă de redirecționare doar pentru mesajele cu facturi de la furnizorul respectiv către adresa CasaSmart. Nu redirecționa toată corespondența personală.
+4. Dacă furnizorul permite explicit un destinatar suplimentar și confirmarea acestuia poate fi terminată în portal, poți folosi direct adresa CasaSmart. CasaSmart nu afișează mesajele de verificare și nu trebuie să primească parola contului de client.
 5. La prima factură, verifică suma, scadența și perioada cu PDF-ul original, apoi confirmă importul în CasaSmart.
 
-Furnizorii trebuie să permită sau să accepte livrarea facturii la adresa dedicată. PPC descrie activarea e-mailului din myPPC și pagina sa de activare, E.ON oferă factura electronică prin Myline, iar ENGIE documentează activarea prin e-mail din MyENGIE sau din formularul dedicat.
+Furnizorii trebuie să permită sau să accepte livrarea facturii la adresa dedicată. CasaSmart recomandă redirecționarea selectivă din căsuța personală, ca să nu se piardă mesajele de confirmare ale furnizorului. Pașii confirmați din paginile oficiale sunt:
+
+- PPC: myPPC → Contul meu → Factura electronică → selectează „EMAIL” pentru locul de consum și salvează. Pagina descrie activarea prin e-mail, dar nu confirmă un destinatar secundar.
+- E.ON: activează factura electronică în Myline. Pagina E.ON confirmă primirea prin e-mail și faptul că factura poate fi trimisă mai departe din mesajul primit.
+- ENGIE: MyENGIE → Contracte și locuri de consum → alege locul → activează factura pe e-mail și validează adresa. Este disponibil și formularul oficial de activare.
+
+CasaSmart nu poate citi codurile de verificare trimise către adresa sa de recepție. Dacă un furnizor permite doar înlocuirea adresei principale sau cere o confirmare care nu poate fi completată în portal, păstrează e-mailul personal și configurează redirecționarea selectivă în propria căsuță.
 
 - [PPC – activarea facturii electronice](https://www.ppcenergy.ro/servicii-digitale/activare-factura-electronica/)
 - [E.ON – informații Myline și factură electronică](https://www.eon.ro/info-myline)
 - [ENGIE – activarea și primirea facturii pe e-mail](https://www.engie.ro/engieexplica-cum-pot-vedea-cea-mai-recente-factura-engie-online/)
+- [ENGIE – întrebări frecvente și activarea facturii prin e-mail](https://www.engie.ro/intrebari-frecvente/)
 - [Resend – recepția e-mailurilor și webhook-uri](https://resend.com/features/inbound)
 
 ## Limite și extinderi
