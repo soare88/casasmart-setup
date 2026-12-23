@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ['pdfjs-dist'],
+  serverExternalPackages: ['@napi-rs/canvas', 'pdfjs-dist', 'tesseract.js', 'tesseract.js-core'],
+  outputFileTracingIncludes: {
+    '/api/webhooks/utility-inbox': [
+      './node_modules/@tesseract.js-data/ron/4.0.0_best_int/ron.traineddata.gz',
+      './node_modules/@napi-rs/canvas/**/*',
+    ],
+  },
   images: {
     unoptimized: true,
   },

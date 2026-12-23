@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import { extractReceivedInvoice } from '../lib/received-invoice.ts'
+
+const require = createRequire(import.meta.url)
+const pdfjsRequire = createRequire(require.resolve('pdfjs-dist/legacy/build/pdf.mjs'))
+const { createCanvas } = pdfjsRequire('@napi-rs/canvas')
 
 const emailId = 'c68167d4-a72f-4df7-8fd1-b54f635c3d44'
 const pdfUrl = 'https://cdn.resend.app/casasmart-test.pdf'
@@ -26,6 +31,31 @@ function textPdf(lines) {
   for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10, '0') + ' 00000 n \n'
   pdf += 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF'
   return Buffer.from(pdf)
+}
+
+function scannedPdf(jpeg) {
+  const image = Buffer.from(jpeg)
+  const stream = (dictionary, bytes) => Buffer.concat([
+    Buffer.from('<< ' + dictionary + ' /Length ' + bytes.length + ' >>\nstream\n'), bytes, Buffer.from('\nendstream'),
+  ])
+  const objects = [
+    Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),
+    Buffer.from('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
+    Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1200 600] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'),
+    stream('/Type /XObject /Subtype /Image /Width 1200 /Height 600 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', image),
+    stream('', Buffer.from('q 1200 0 0 600 0 0 cm /Im0 Do Q')),
+  ]
+  const parts = [Buffer.from('%PDF-1.4\n')], offsets = [0]
+  let length = parts[0].length
+  for (const [index, object] of objects.entries()) {
+    offsets.push(length)
+    const part = Buffer.concat([Buffer.from((index + 1) + ' 0 obj\n'), object, Buffer.from('\nendobj\n')])
+    parts.push(part); length += part.length
+  }
+  let xref = 'xref\n0 ' + offsets.length + '\n0000000000 65535 f \n'
+  for (const offset of offsets.slice(1)) xref += String(offset).padStart(10, '0') + ' 00000 n \n'
+  xref += 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + length + '\n%%EOF'
+  return Buffer.concat([...parts, Buffer.from(xref)])
 }
 
 function mockResend({ text = '', html = '', attachmentUrls = [pdfUrl], pdf = textPdf([
@@ -58,6 +88,20 @@ test('extracts amounts and dates from a selectable-text PDF received through Res
   })
   assert.equal(mock.calls.filter(call => call.url === pdfUrl).length, 1)
   assert.ok(mock.calls.every(call => call.options.redirect === 'error'))
+})
+
+test('reads a short scanned PDF with local Romanian OCR', async () => {
+  const canvas = createCanvas(1200, 600)
+  const context = canvas.getContext('2d')
+  context.fillStyle = 'white'; context.fillRect(0, 0, 1200, 600)
+  context.fillStyle = 'black'; context.font = '44px Arial'
+  ;['Furnizor: Test Energie', 'Total de plata: 123,45 lei', 'Scadenta: 15.01.2027', 'Luna facturii: 2027-01']
+    .forEach((line, index) => context.fillText(line, 50, 80 + index * 90))
+  const mock = mockResend({ text: '', pdf: scannedPdf(canvas.toBuffer('image/jpeg')) })
+  const result = await extractReceivedInvoice(emailId, 'test_key', mock.fetchImpl)
+  assert.equal(result.amount, '123.45')
+  assert.equal(result.dueDate, '2027-01-15')
+  assert.equal(result.billingPeriod, '2027-01')
 })
 
 test('compares complete email text with the selectable-text PDF', async () => {

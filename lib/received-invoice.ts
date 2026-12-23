@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createCanvas } from '@napi-rs/canvas'
 import { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
 
 export async function readLimitedBody(response: Pick<Response, 'headers' | 'body'>, max: number) {
@@ -41,6 +45,42 @@ async function pdfText(data: Uint8Array) {
   } finally { await task.destroy() }
 }
 
+async function scannedPdfText(data: Uint8Array) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const { createWorker } = await import('tesseract.js')
+  const langPath = join(process.cwd(), 'node_modules', '@tesseract.js-data', 'ron', '4.0.0_best_int')
+  const cachePath = await mkdtemp(join(tmpdir(), 'casasmart-invoice-ocr-'))
+  const task = pdfjs.getDocument({ data: new Uint8Array(data), useSystemFonts: false })
+  let worker: Awaited<ReturnType<typeof createWorker>> | undefined
+  try {
+    const pdf = await task.promise
+    if (pdf.numPages > 3) return ''
+    worker = await createWorker('ron', 1, { langPath, gzip: true, cachePath, cacheMethod: 'write', logger: () => {} })
+    const pages: string[] = []
+    for (let number = 1; number <= pdf.numPages; number++) {
+      const page = await pdf.getPage(number)
+      const initial = page.getViewport({ scale: 1.5 })
+      const scale = Math.min(1.5, 1800 / Math.max(initial.width, initial.height))
+      const viewport = page.getViewport({ scale })
+      const canvas = createCanvas(Math.max(1, Math.ceil(viewport.width)), Math.max(1, Math.ceil(viewport.height)))
+      try {
+        const context = canvas.getContext('2d')
+        await page.render({ canvas: canvas as unknown as HTMLCanvasElement,
+          canvasContext: context as unknown as CanvasRenderingContext2D, viewport }).promise
+        const result = await worker.recognize(canvas.toBuffer('image/png'))
+        pages.push(result.data.confidence >= 60 ? result.data.text : '')
+      } finally {
+        page.cleanup()
+      }
+    }
+    return pages.join('\n').slice(0, 20000)
+  } finally {
+    await worker?.terminate()
+    await task.destroy()
+    await rm(cachePath, { recursive: true, force: true })
+  }
+}
+
 export async function extractReceivedInvoice(emailId: string, apiKey: string, fetchImpl: typeof fetch = fetch) {
   const headers = { Authorization: 'Bearer ' + apiKey }
   async function get(path: string) {
@@ -59,6 +99,7 @@ export async function extractReceivedInvoice(emailId: string, apiKey: string, fe
   const list = await get('/attachments')
   const pdfs = Array.isArray(list.data) ? list.data.filter((a: { content_type?: string; size?: number }) =>
     a.content_type?.toLowerCase() === 'application/pdf' && typeof a.size === 'number' && a.size <= 4 * 1024 * 1024).slice(0, 2) : []
+  let ocrAttempted = false
   for (const attachment of pdfs) {
     let url: URL
     try { url = new URL(attachment.download_url) } catch { continue }
@@ -66,7 +107,14 @@ export async function extractReceivedInvoice(emailId: string, apiKey: string, fe
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(15000), redirect: 'error' })
     if (!response.ok) throw new Error('Attachment unavailable')
     const data = await readLimitedBody(response, 4 * 1024 * 1024)
-    try { candidates.push(parseUtilityBillText(await pdfText(data))) } catch { /* Scans and unsupported PDFs need manual review. */ }
+    try {
+      const parsed = parseUtilityBillText(await pdfText(data))
+      candidates.push(parsed)
+      if (!ocrAttempted && !(parsed.amount && parsed.dueDate && parsed.billingPeriod)) {
+        ocrAttempted = true
+        candidates.push(parseUtilityBillText(await scannedPdfText(data)))
+      }
+    } catch { /* Unsupported scans and PDFs remain available for manual review. */ }
   }
   function single(key: 'amount' | 'dueDate' | 'billingPeriod') {
     const values = [...new Set(candidates.map(c => c[key]).filter((v): v is string => !!v))]

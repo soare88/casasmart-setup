@@ -2,9 +2,9 @@
 
 ## Cum funcționează CasaSmart
 
-Pentru fiecare furnizor și loc de consum, CasaSmart poate crea o adresă de primire unică, cu token aleator. Furnizorul trimite factura acolo, direct sau printr-o regulă de redirecționare a mesajelor. Resend livrează evenimentul `email.received` către ruta semnată `/api/webhooks/utility-inbox`. Ruta verifică semnătura, domeniul destinatarului și tokenul. Aplicația compară câmpurile din e-mail cu textul din până la două atașamente PDF de maximum 4 MB fiecare, pentru a detecta valori contradictorii. Suma, scadența și luna sunt precompletate într-o factură „De verificat”. Utilizatorul verifică documentul și confirmă adăugarea.
+Pentru fiecare furnizor și loc de consum, CasaSmart poate crea o adresă de primire unică, cu token aleator. Furnizorul trimite factura acolo, direct sau printr-o regulă de redirecționare a mesajelor. Resend livrează evenimentul `email.received` către ruta semnată `/api/webhooks/utility-inbox`. Ruta verifică semnătura, domeniul destinatarului și tokenul. Aplicația compară câmpurile din e-mail cu textul din până la două atașamente PDF de maximum 4 MB fiecare, pentru a detecta valori contradictorii. Dacă PDF-ul nu are text selectabil și câmpurile lipsesc, funcția poate rula local OCR în română pentru un singur document de cel mult trei pagini. Suma, scadența și luna sunt precompletate într-o factură „De verificat”. Utilizatorul verifică documentul și confirmă adăugarea.
 
-CasaSmart nu salvează automat o factură cu date ambigue. PDF-urile care sunt doar imagini nu sunt extrase de acest flux și cer import OCR/manual. Confirmarea rămâne necesară deoarece formatul și totalurile diferă între furnizori.
+CasaSmart nu salvează automat o factură cu date ambigue. OCR-ul de pe server folosește modelul românesc Tesseract inclus în aplicație. Rezultatul OCR cu încredere globală sub 60% este ignorat. Fișierul este citit în memoria funcției și nu este salvat în baza de date sau trimis către alt serviciu OCR. Documentul ajunge la Resend prin e-mailul furnizorului și este preluat de funcția CasaSmart pentru analiză. Câmpurile extrase rămân o ciornă pentru verificare manuală, deoarece formatele și totalurile diferă între furnizori.
 
 ## Activarea recepției pe server
 
