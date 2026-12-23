@@ -1,267 +1,1054 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×Ş9å:-jZ.¶›­–)Ş³RwW6R6W'fW"pĞ Ğ¦–×÷'B²æBÂ62ÂFW62ÂWÂwBÂ–Æ–¶RÂ–ä'&’Â÷"Â7ÂÒg&öÒvG&—§¦ÆRÖ÷&ÒpĞ¦–×÷'B²6öö¶–W2Â†VFW'2Òg&öÒvæW‡Bö†VFW'2pĞ¦–×÷'B²&WfÆ–FFUF‚Òg&öÒvæW‡Bö66†RpĞ¦–×÷'B²&æFöÔ'—FW2Â&æFöÕUT”BÒg&öÒvæöFS¦7'—FòpĞ¦–×÷'B²WF‚Òg&öÒtöÆ–"öWF‚pĞ¦–×÷'B²F"Òg&öÒtöÆ–"öF"pĞ¦–×÷'B²Vç7W&T–çfVçF÷'•†÷Fô6öÇVÖâÒg&öÒtöÆ–"öF"öVç7W&RÖ–çfVçF÷'’×†÷FòpĞ¦–×÷'B²Vç7W&UWF–Æ—G”&–ÆÇ5F&ÆRÒg&öÒtöÆ–"öF"öVç7W&R×WF–Æ—G’Ö&–ÆÇ2pĞ¦–×÷'B²Vç7W&UWF–Æ—G•–ÖVçG5F&ÆRÒg&öÒtöÆ–"öF"öVç7W&R×WF–Æ—G’×–ÖVçG2pĞ¦–×÷'B²Væ7'—EWF–Æ—G”&–ÆÅ&VfW&Væ6RÂ—5WF–Æ—G”&–ÆÅ&VfW&Væ6T6öæf–wW&VBÂWF–Æ—G”&–ÆÅ&VfW&Væ6T†–çBÒg&öÒtöÆ–"÷WF–Æ—G’Ö&–ÆÂ×&VfW&Væ6RpĞ¦–×÷'B²&Vv–å6Ö'E’Â6å7F'E6Ö'E’Â6†V6µ6Ö'E’ÂvWE6Ö'E•V÷FRÂWF–Æ—G•–ÖVçDW'&÷"Òg&öÒtöÆ–"÷–ÖVçG2÷WF–Æ—G’×–ÖVçB×6W'f–6RpĞ¦–×÷'B²6V&6„Æö6Å&öGV7E7VvvW7F–öç2Òg&öÒtöÆ–"÷&öGV7BÖæÖR×7VvvW7F–öç2pĞ¦–×÷'B²Vç7W&U&öGV7D6FÆöuF&ÆRÒg&öÒtöÆ–"öF"öVç7W&R×&öGV7BÖ6FÆörpĞ¦–×÷'B²†÷W6V†öÆD–çf—FW2Â†÷W6V†öÆDÖVÖ&W'2Â†÷W6V†öÆG2Â–çfVçF÷'”—FV×2Â&öGV7D6FÆörÂ6†÷–æt—FV×2ÂWF–Æ—G”&–ÆÇ2ÂWF–Æ—G•–ÖVçG2Òg&öÒtöÆ–"öF"÷66†VÖpĞ¦–×÷'B²FV7'—EWF–Æ—G”&–ÆÅ&VfW&Væ6RÒg&öÒtöÆ–"÷WF–Æ—G’Ö&–ÆÂ×&VfW&Væ6RpĞ¦–×÷'B²vWD7W'&VçD666Ö'EW6W"Òg&öÒtöÆ–"ö7W'&VçB×W6W"pĞ¦–×÷'B²wVW7D6öö¶–TæÖRÂ—4wVW7EW6W$–BÂ&VDwVW7E6W76–öâÒg&öÒtöÆ–"öwVW7B×6W76–öâæÖ§2pĞ¦–×÷'B²Vç7W&UfV†–6ÆW5F&ÆRÒg&öÒtöÆ–"öF"öVç7W&R×fV†–6ÆW2pĞ¦–×÷'B²fÆ–DFFTöæÇ’ÂfV†–6ÆTgVVÅG—W2Òg&öÒtöÆ–"÷fV†–6ÆRÖFFpĞ¦–×÷'B²Vç7W&UWF–Æ—G”–æ&÷‚Òg&öÒtöÆ–"öF"öVç7W&R×WF–Æ—G’Ö–æ&÷‚pĞ¦–×÷'B²f–æEWF–Æ—G”÷W&F÷"Â–æ&÷VæDFöÖ–âÂ—4–çfö–6T–æ&÷„6öæf–wW&VBÒg&öÒtöÆ–"÷WF–Æ—G’Ö÷W&F÷'2pĞ¦–×÷'B²æ÷&ÖÆ—¦TF—66÷VçDöffW'2ÂG—RF—66÷VçDöffW$fVVBÒg&öÒtöÆ–"öF—66÷VçBÖöffW'2pĞ¦–×÷'B²—4Æö6Å–ÖVçDFVÖòÒg&öÒtöÆ–"÷–ÖVçG2öÆö6ÂÖFVÖòæÖ§2pĞ¦–×÷'B²Vç7W&T†÷W6V†öÆD7W7FöÖ—¦F–öåF&ÆRÒg&öÒtöÆ–"öF"öVç7W&RÖ†÷W6V†öÆBÖ7W7FöÖ—¦F–öâpĞ¦–×÷'B²66VçD6öÆ÷'2ÂFVfVÇD–çfVçF÷'”6FVv÷&–W2Âæ÷&ÖÆ—¦T7W7FöÔ6FVv÷&–W2Âæ÷&ÖÆ—¦T7W7FöÔ6FVv÷'’Òg&öÒtöÆ–"ö†÷W6V†öÆBÖ7W7FöÖ—¦F–öâpĞ Ğ§G—R÷W&F÷$6öææV7F–öâÒ²–C¢7G&–æs²÷W&F÷$¶W“¢7G&–æs²6W'f–6UG—S¢7G&–æs²Æ&VÃ¢7G&–æs²Fö¶Vã¢7G&–æs²7F—fS¢&ööÆVâĞĞ§G—R–æ&÷„G&gBÒ²–C¢7G&–æs²6öææV7F–öä–C¢7G&–æs²Ö÷VçC¢7G&–ærÂçVÆÃ²GVTFFS¢7G&–ærÂçVÆÃ²&–ÆÆ–æuW&–öC¢7G&–ærÂçVÆÃ²7&VFVDC¢FFRĞĞ Ğ¦6öç7BF—66÷VçE&F—W4÷F–öç2Ò³Â2ÂRÂÂ#ÂSĞĞ Ğ¦7–æ2gVæ7F–öâVç7W&TF—66÷VçE&VfW&Væ6W2‚’°Ğ¢v—BF"æW†V7WFR‡7Æ5$TDRD$ÄR”bäõBU„•5E2†÷W6V†öÆEöF—66÷VçE÷&VfW&Væ6W2€Ğ¢&†÷W6V†öÆD–B"FW‡B$”Ô%’´U’ÀĞ¢&†öÖTÆF—GVFR"F÷V&ÆR&V6—6–öâÀĞ¢&†öÖTÆöæv—GVFR"F÷V&ÆR&V6—6–öâÀĞ¢'&F—W4¶Ò"–çFVvW"äõBåTÄÂDTdTÅBRÀĞ¢'WFFVDB"F–ÖW7F×äõBåTÄÂDTdTÅBäõr‚Ğ¢–Ğ§ĞĞ Ğ¦7–æ2gVæ7F–öâ&VDF—66÷VçE&VfW&Væ6W2††÷W6V†öÆD–C¢7G&–ær’°Ğ¢v—BVç7W&TF—66÷VçE&VfW&Væ6W2‚Ğ¢6öç7B&W7VÇBÒv—BF"æW†V7WFSÇ²†öÖTÆF—GVFS¢çVÖ&W"ÂçVÆÃ²†öÖTÆöæv—GVFS¢çVÖ&W"ÂçVÆÃ²&F—W4¶Ó¢çVÖ&W"Óâ‡7Æ4TÄT5B&†öÖTÆF—GVFR"Â&†öÖTÆöæv—GVFR"Â'&F—W4¶Ò Ğ¢e$ôÒ†÷W6V†öÆEöF—66÷VçE÷&VfW&Væ6W2t„U$R&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒÄ”Ô•BĞ¢6öç7B&VfW&Væ6RÒ&W7VÇBç&÷w5³ĞĞ¢&WGW&â°Ğ¢ÆF—GVFS¢&VfW&Væ6Sòæ†öÖTÆF—GVFRóòçVÆÂÀĞ¢Æöæv—GVFS¢&VfW&Væ6Sòæ†öÖTÆöæv—GVFRóòçVÆÂÀĞ¢&F—W4¶Ó¢F—66÷VçE&F—W4÷F–öç2æ–æ6ÇVFW2„çVÖ&W"‡&VfW&Væ6Sòç&F—W4¶Ò’’òçVÖ&W"‡&VfW&Væ6Sòç&F—W4¶Ò’¢RÀĞ¢ĞĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâvWDF—66÷VçDöffW'2‚“¢&öÖ—6SÄF—66÷VçDöffW$fVVCâ°Ğ¢6öç7BW6W"Òv—BvWEW6W"‚Ğ¢6öç7B†÷W6V†öÆD–BÒv—BvWD†÷W6V†öÆD–B‡W6W"æ–BÂW6W"ææÖRÇÂvfÖ–Æ–V’rĞ¢6öç7B&VfW&Væ6RÒv—B&VDF—66÷VçE&VfW&Væ6W2††÷W6V†öÆD–BĞ¢6öç7B†4†öÖTÆö6F–öâÒ&VfW&Væ6RæÆF—GVFRÓÒçVÆÂbb&VfW&Væ6RæÆöæv—GVFRÓÒçVÆÀĞ¢6öç7BFVfVÇG2Ò²&F—W4¶Ó¢&VfW&Væ6Rç&F—W4¶ÒÂ†4†öÖTÆö6F–öâĞĞ¢–b‚†4†öÖTÆö6F–öâ’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢væVVG2ÖÆö6F–öârÂWFFVDC¢çVÆÂĞĞ¢6öç7BfVVEW&ÂÒ&ö6W72æVçbä444Ô%EôôddU%5ôdTTEõU$ÃòçG&–Ò‚Ğ¢–b‚fVVEW&Â’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæ6öæf–wW&VBrÂWFFVDC¢çVÆÂĞĞ Ğ¢G'’°Ğ¢6öç7B'6VEW&ÂÒæWrU$Â†fVVEW&ÂĞ¢–b‡'6VEW&Âç&÷Fö6öÂÓÒv‡GG3¢r’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæf–Æ&ÆRrÂWFFVDC¢çVÆÂĞĞ¢'6VEW&Âç6V&6…&×2ç6WB‚vÆBrÂ7G&–ær‡&VfW&Væ6RæÆF—GVFR’Ğ¢'6VEW&Âç6V&6…&×2ç6WB‚vÆöârÂ7G&–ær‡&VfW&Væ6RæÆöæv—GVFR’Ğ¢'6VEW&Âç6V&6…&×2ç6WB‚w&F—W4¶ÒrÂ7G&–ær‡&VfW&Væ6Rç&F—W4¶Ò’Ğ¢6öç7B&W7öç6RÒv—BfWF6‚‡'6VEW&ÂÂ²66†S¢væò×7F÷&RrÂ&VF—&V7C¢vW'&÷"rÂ6–væÃ¢&÷'E6–væÂçF–ÖV÷WBƒc’Â†VFW'3¢²66WC¢vÆ–6F–öâö§6öârÒÒĞ¢–b‚&W7öç6Ræö²’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæf–Æ&ÆRrÂWFFVDC¢çVÆÂĞĞ¢6öç7B6öçFVçDÆVæwF‚ÒçVÖ&W"‡&W7öç6Ræ†VFW'2ævWB‚v6öçFVçBÖÆVæwF‚r’Ğ¢–b„çVÖ&W"æ—4f–æ—FR†6öçFVçDÆVæwF‚’bb6öçFVçDÆVæwF‚âóó’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæf–Æ&ÆRrÂWFFVDC¢çVÆÂĞĞ¢6öç7B&öG’Òv—B&W7öç6RçFW‡B‚Ğ¢–b†&öG’æÆVæwF‚âóó’&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæf–Æ&ÆRrÂWFFVDC¢çVÆÂĞĞ¢6öç7B'6VBÒ¥4ôâç'6R†&öG’’2²WFFVDCó¢Væ¶æ÷vâĞĞ¢6öç7BöffW'2Òæ÷&ÖÆ—¦TF—66÷VçDöffW'2‡'6VBÂæWrFFR‚’Â&VfW&Væ6Rç&F—W4¶ÒĞ¢6öç7BWFFVDBÒG—Vöb'6VBçWFFVDBÓÓÒw7G&–ærrbbçVÖ&W"æ—4æâ„FFRç'6R‡'6VBçWFFVDB’Ğ¢òæWrFFR‡'6VBçWFFVDB’çFô•4õ7G&–ær‚Ğ¢¢çVÆÀĞ¢&WGW&â²ââæFVfVÇG2ÂöffW'2Â7FGW3¢w&VG’rÂWFFVDBĞĞ¢Ò6F6‚°Ğ¢&WGW&â²ââæFVfVÇG2ÂöffW'3¢µÒÂ7FGW3¢wVæf–Æ&ÆRrÂWFFVDC¢çVÆÂĞĞ¢ĞĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâ6fTF—66÷VçD†öÖTÆö6F–öâ†ÆF—GVFS¢çVÖ&W"ÂÆöæv—GVFS¢çVÖ&W"’°Ğ¢6öç7BÆBÒçVÖ&W"†ÆF—GVFRĞ¢6öç7BÆöâÒçVÖ&W"†Æöæv—GVFRĞ¢–b‚çVÖ&W"æ—4f–æ—FR†ÆB’ÇÂÆBÂÓ“ÇÂÆBâ“ÇÂçVÖ&W"æ—4f–æ—FR†Æöâ’ÇÂÆöâÂÓƒÇÂÆöââƒ’°Ğ¢F‡&÷ræWrW'&÷"‚tÆö6‰¶–&–Ö—LH2çRW7FRfÆ–LH2ârĞ¢ĞĞ¢6öç7BW6W"Òv—BvWEW6W"‚Ğ¢6öç7B†÷W6V†öÆD–BÒv—BvWD†÷W6V†öÆD–B‡W6W"æ–BÂW6W"ææÖRÇÂvfÖ–Æ–V’rĞ¢v—BVç7W&TF—66÷VçE&VfW&Væ6W2‚Ğ¢v—BF"æW†V7WFR‡7Æ”å4U%B”åDò†÷W6V†öÆEöF—66÷VçE÷&VfW&Væ6W2‚&†÷W6V†öÆD–B"Â&†öÖTÆF—GVFR"Â&†öÖTÆöæv—GVFR"Ğ¢dÅTU2‚G¶†÷W6V†öÆD–GÒÂG¶ÆGÒÂG¶ÆöçÒ’ôâ4ôädÄ”5B‚&†÷W6V†öÆD–B"’DòUDDR4U@Ğ¢&†öÖTÆF—GVFR"ÒU„4ÅTDTBâ&†öÖTÆF—GVFR"Â&†öÖTÆöæv—GVFR"ÒU„4ÅTDTBâ&†öÖTÆöæv—GVFR"Â'WFFVDB"Òäõr‚–Ğ¢&WfÆ–FFUF‚‚ròrĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâ6WDF—66÷VçE6V&6…&F—W2‡&F—W4¶Ó¢çVÖ&W"’°Ğ¢6öç7B&F—W2ÒçVÖ&W"‡&F—W4¶ÒĞ¢–b‚F—66÷VçE&F—W4÷F–öç2æ–æ6ÇVFW2‡&F—W2’’F‡&÷ræWrW'&÷"‚tÆVvRVæF–çG&R&¦VÆRF—7öæ–&–ÆRârĞ¢6öç7BW6W"Òv—BvWEW6W"‚Ğ¢6öç7B†÷W6V†öÆD–BÒv—BvWD†÷W6V†öÆD–B‡W6W"æ–BÂW6W"ææÖRÇÂvfÖ–Æ–V’rĞ¢v—BVç7W&TF—66÷VçE&VfW&Væ6W2‚Ğ¢v—BF"æW†V7WFR‡7Æ”å4U%B”åDò†÷W6V†öÆEöF—66÷VçE÷&VfW&Væ6W2‚&†÷W6V†öÆD–B"Â'&F—W4¶Ò"’dÅTU2‚G¶†÷W6V†öÆD–GÒÂG·&F—W7ÒĞ¢ôâ4ôädÄ”5B‚&†÷W6V†öÆD–B"’DòUDDR4UB'&F—W4¶Ò"ÒU„4ÅTDTBâ'&F—W4¶Ò"Â'WFFVDB"Òäõr‚–Ğ¢&WfÆ–FFUF‚‚ròrĞ§ĞĞ Ğ¦7–æ2gVæ7F–öâ–æ&÷„†÷W6V†öÆB‚’°Ğ¢6öç7BW6W"Òv—BvWDWF†VçF–6FVEW6W$f÷%WF–Æ—F–W2‚Ğ¢6öç7B†÷W6V†öÆD–BÒv—BvWD†÷W6V†öÆD–B‡W6W"æ–BÂW6W"ææÖRÇÂvfÖ–Æ–V’rĞ¢v—BVç7W&UWF–Æ—G”–æ&÷‚‚Ğ¢&WGW&â²W6W"Â†÷W6V†öÆD–BĞĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâvWEWF–Æ—G”–æ&÷‚‚’°Ğ¢6öç7B²†÷W6V†öÆD–BÒÒv—B–æ&÷„†÷W6V†öÆB‚Ğ¢6öç7B6öææV7F–öç2Òv—BF"æW†V7WFSÄ÷W&F÷$6öææV7F–öãâ‡7Æ4TÄT5B–BÂ&÷W&F÷$¶W’"Â'6W'f–6UG—R"ÂÆ&VÂÂFö¶VâÂ7F—fPĞ¢e$ôÒWF–Æ—G•ö÷W&F÷%ö6öææV7F–öât„U$R&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒõ$DU"%’&7&VFVDB"DU46Ğ¢6öç7BG&gG2Òv—BF"æW†V7WFSÄ–æ&÷„G&gCâ‡7Æ4TÄT5B’æ–BÂ’â&6öææV7F–öä–B"Â’æÖ÷VçBÂ’â&GVTFFR"Â’â&&–ÆÆ–æuW&–öB"Â’â&7&VFVDB Ğ¢e$ôÒWF–Æ—G•ö–æ&÷‚’¤ô”âWF–Æ—G•ö÷W&F÷%ö6öææV7F–öâ2ôâ2æ–BÒ’â&6öææV7F–öä–B Ğ¢t„U$R2â&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒäB2æ7F—fRäB’ç7FGW2ÒwVæF–ærrõ$DU"%’’â&7&VFVDB"DU42Ä”Ô•BĞ¢6öç7BFöÖ–âÒ–æ&÷VæDFöÖ–â‚Ğ¢&WGW&â²6öæf–wW&VC¢—4–çfö–6T–æ&÷„6öæf–wW&VB‚’Â6öææV7F–öç3¢6öææV7F–öç2ç&÷w2æf–ÇFW"†2Óâ2æ7F—fR’æÖ‚‡²Fö¶VâÂââæ2Ò’Óâ‡°Ğ¢ââæ2ÂFG&W73¢FöÖ–âòv&–ÆÇ2Òr²Fö¶Vâ²tr²FöÖ–â¢rrÀĞ¢Ò’’ÂG&gG3¢G&gG2ç&÷w2ĞĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâ6öææV7EWF–Æ—G”÷W&F÷"†÷W&F÷$¶W“¢7G&–ærÂ6W'f–6UG—S¢7G&–ærÂÆ&VÃ¢7G&–ær’°Ğ¢6öç7B²†÷W6V†öÆD–BÒÒv—B–æ&÷„†÷W6V†öÆB‚Ğ¢–b‚—4–çfö–6T–æ&÷„6öæf–wW&VB‚’’F‡&÷ræWrW'&÷"‚u&–Ö—&VWFöÖLH2çRW7FR6öæf–wW&LH2R6W'fW"ârĞ¢6öç7B÷W&F÷"Òf–æEWF–Æ—G”÷W&F÷"†÷W&F÷$¶W’Ğ¢–b‚÷W&F÷"ÇÂ†÷W&F÷"ç6W'f–6W22&VFöæÇ’7G&–æuµÒ’æ–æ6ÇVFW2‡6W'f–6UG—R’’F‡&÷ræWrW'&÷"‚tgW&æ—¦÷"6R6W'f–6—R–çfÆ–BârĞ¢6öç7BÆö6F–öâÒ7G&–ær†Æ&VÂóòrr’çG&–Ò‚’ç6Æ–6RƒÂƒ’ÇÂt6<H2pĞ¢v—BF"æW†V7WFR‡7Æ”å4U%B”åDòWF–Æ—G•ö÷W&F÷%ö6öææV7F–öâ†–BÂ&†÷W6V†öÆD–B"Â&÷W&F÷$¶W’"Â'6W'f–6UG—R"ÂÆ&VÂÂFö¶VâĞ¢dÅTU2‚G·&æFöÕUT”B‚—ÒÂG¶†÷W6V†öÆD–GÒÂG¶÷W&F÷$¶W—ÒÂG·6W'f–6UG—WÒÂG¶Æö6F–öçÒÂG·&æFöÔ'—FW2ƒ3"’çFõ7G&–ær‚v†W‚r—Ò–Ğ¢&WfÆ–FFUF‚‚r÷WF–Æ—F–W2rĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâF—66öææV7EWF–Æ—G”÷W&F÷"†–C¢7G&–ær’°Ğ¢6öç7B²†÷W6V†öÆD–BÒÒv—B–æ&÷„†÷W6V†öÆB‚Ğ¢v—BF"æW†V7WFR‡7ÆUDDRWF–Æ—G•ö÷W&F÷%ö6öææV7F–öâ4UB7F—fRÒfÇ6Rt„U$R–BÒG¶–GÒäB&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÖĞ¢&WfÆ–FFUF‚‚r÷WF–Æ—F–W2rĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâF—6Ö—75WF–Æ—G”G&gB†–C¢7G&–ær’°Ğ¢6öç7B²†÷W6V†öÆD–BÒÒv—B–æ&÷„†÷W6V†öÆB‚Ğ¢v—BF"æW†V7WFR‡7ÆUDDRWF–Æ—G•ö–æ&÷‚4UB7FGW2ÒvF—6Ö—76VBrt„U$R–BÒG¶–GĞĞ¢äB&6öææV7F–öä–B"”â…4TÄT5B–Be$ôÒWF–Æ—G•ö÷W&F÷%ö6öææV7F–öât„U$R&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒ’äB7FGW2ÒwVæF–ærvĞ¢&WfÆ–FFUF‚‚r÷WF–Æ—F–W2rĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâ–×÷'EWF–Æ—G”G&gB†–C¢7G&–ærÂ–çWC¢²Ö÷VçC¢çVÖ&W#²GVTFFS¢7G&–æs²&–ÆÆ–æuW&–öC¢7G&–æs²&VfW&Væ6Só¢7G&–ærÒ’°Ğ¢6öç7B²W6W"Â†÷W6V†öÆD–BÒÒv—B–æ&÷„†÷W6V†öÆB‚Ğ¢v—BVç7W&UWF–Æ—G”&–ÆÇ5F&ÆR‚Ğ¢v—BF"çG&ç67F–öâ†7–æ2G‚Óâ°Ğ¢6öç7B&W7VÇBÒv—BG‚æW†V7WFSÇ²÷W&F÷$¶W“¢7G&–æs²6W'f–6UG—S¢7G&–ærÓâ‡7Æ4TÄT5B2â&÷W&F÷$¶W’"Â2â'6W'f–6UG—R Ğ¢e$ôÒWF–Æ—G•ö–æ&÷‚’¤ô”âWF–Æ—G•ö÷W&F÷%ö6öææV7F–öâ2ôâ2æ–BÒ’â&6öææV7F–öä–B Ğ¢t„U$R’æ–BÒG¶–GÒäB2â&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒäB2æ7F—fRäB’ç7FGW2ÒwVæF–ærrdõ"UDDRôb–Ğ¢6öç7BG&gBÒ&W7VÇBç&÷w5³ĞĞ¢6öç7B÷W&F÷"ÒG&gBbbf–æEWF–Æ—G”÷W&F÷"†G&gBæ÷W&F÷$¶W’Ğ¢–b‚G&gBÇÂ÷W&F÷"’F‡&÷ræWrW'&÷"‚tf7GW&çRÖ’W7FRF—7öæ–&–ÌH2ârĞ¢6öç7BfÇVW2ÒfÆ–FFUWF–Æ—G”&–ÆÂ‡²&÷f–FW#¢÷W&F÷"ææÖRÂ6W'f–6UG—S¢G&gBç6W'f–6UG—RÀĞ¢Ö÷VçC¢–çWBæÖ÷VçBÂGVTFFS¢–çWBæGVTFFRÂ&–ÆÆ–æuW&–öC¢–çWBæ&–ÆÆ–æuW&–öBÒĞ¢6öç7B&–ÆÄ–BÒ&æFöÕUT”B‚Ğ¢6öç7B&VfW&Væ6TVæ7'—FVBÒVæ7'—EWF–Æ—G”&–ÆÅ&VfW&Væ6R†–çWBç&VfW&Væ6RÂ†÷W6V†öÆD–BÂ&–ÆÄ–BĞ¢v—BG‚æ–ç6W'B‡WF–Æ—G”&–ÆÇ2’çfÇVW2‡²–C¢&–ÆÄ–BÂ†÷W6V†öÆD–BÂW6W$–C¢W6W"æ–BÂââçfÇVW2Â&VfW&Væ6TVæ7'—FVBÂ7W'&Væ7“¢u$ôârÒĞ¢v—BG‚æW†V7WFR‡7ÆUDDRWF–Æ—G•ö–æ&÷‚4UB7FGW2Òv–×÷'FVBrt„U$R–BÒG¶–GÖĞ¢ÒĞ¢&WfÆ–FFUF‚‚r÷WF–Æ—F–W2rĞ§ĞĞ Ğ§G—RfV†–6ÆT–çWBÒ°Ğ¢æÖS¢7G&–æs²ÆFS¢7G&–æs²gVVÃ¢7G&–æs²Ö–ÆVvS¢çVÖ&W Ğ¢—GFFS¢7G&–æs²&6FFS¢7G&–æs²666ôFFS¢7G&–æs²f–væWGFTFFS¢7G&–æpĞ§ĞĞ§G—RfV†–6ÆU&÷rÒfV†–6ÆT–çWBb²–C¢7G&–ærĞĞ§G—RgVVÅ&÷rÒ²–C¢7G&–æs²fV†–6ÆT–C¢7G&–æs²¶Ó¢çVÖ&W#²Æ—G&W3¢7G&–æs²FFS¢7G&–ærĞĞ Ğ¦7–æ2gVæ7F–öâfV†–6ÆT†÷W6V†öÆB‚’°Ğ¢6öç7BW6W"Òv—BvWDWF†VçF–6FVEW6W$f÷%WF–Æ—F–W2‚Ğ¢6öç7B†÷W6V†öÆD–BÒv—BvWD†÷W6V†öÆD–B‡W6W"æ–BÂW6W"ææÖRÇÂvfÖ–Æ–V’rĞ¢v—BVç7W&UfV†–6ÆW5F&ÆR‚Ğ¢&WGW&â†÷W6V†öÆD–@Ğ§ĞĞ Ğ¦gVæ7F–öâfÆ–FFUfV†–6ÆR†–çWC¢fV†–6ÆT–çWB’°Ğ¢6öç7BæÖRÒ7G&–ær†–çWBææÖRóòrr’çG&–Ò‚’ç6Æ–6RƒÂƒĞ¢6öç7BÆFRÒ7G&–ær†–çWBçÆFRóòrr’çG&–Ò‚’çFõWW$66R‚’ç6Æ–6RƒÂ#Ğ¢6öç7BÖ–ÆVvRÒçVÖ&W"†–çWBæÖ–ÆVvRĞ¢–b‚æÖRÇÂfV†–6ÆTgVVÅG—W2ç6öÖR†bÓâbÓÓÒ–çWBægVVÂ’’F‡&÷ræWrW'&÷"‚t6ö×ÆWFV¬H2çVÖVÆR‰–’F—VÂFR6öÖ'W7F–&–ÂârĞ¢–b‚çVÖ&W"æ—4–çFVvW"†Ö–ÆVvR’ÇÂÖ–ÆVvRÂÇÂÖ–ÆVvRâ““““““’’F‡&÷ræWrW'&÷"‚t¶–ÆöÖWG&¢–çfÆ–BârĞ¢6öç7BFFW2Ò¶–çWBæ—GFFRÂ–çWBç&6FFRÂ–çWBæ666ôFFRÂ–çWBçf–væWGFTFFUÒæÖ‡bÓâ7G&–ær‡bóòrr’Ğ¢–b†FFW2ç6öÖR‡bÓâbbbfÆ–DFFTöæÇ’‡b’’’F‡&÷ræWrW'&÷"‚uVæF–çG&RFFRçRW7FRfÆ–LH2ârĞ¢&WGW&â²æÖRÂÆFRÂÖ–ÆVvRÂgVVÃ¢–çWBægVVÂÂ—GFFS¢FFW5³ÒÇÂçVÆÂÂ&6FFS¢FFW5³ÒÇÂçVÆÂÀĞ¢666ôFFS¢FFW5³%ÒÇÂçVÆÂÂf–væWGFTFFS¢FFW5³5ÒÇÂçVÆÂĞĞ§ĞĞ Ğ¦–×÷'B²6†V6´VçG'’ÂG—RVçG'’Òg&öÒtöÆ–"öWFòÖ¦÷W&æÂpĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâFDWFôVçG'’†–C¢7G&–ærÂS¢VçG'’’°Ğ¢6öç7B†÷W6V†öÆD–BÒv—BfV†–6ÆT†÷W6V†öÆB‚Ğ¢6†V6´VçG'’†RÂæWr–çFÂäFFUF–ÖTf÷&ÖB‚w7bÕ4RrÂ²F–ÖU¦öæS¢tWW&÷Rô'V6†&W7BrÒ’æf÷&ÖB†æWrFFR‚’’Ğ¢6öç7B&W7VÇBÒv—BF"æW†V7WFR‡7Æt•D‚6"2€Ğ¢UDDR†÷W6V†öÆE÷fV†–6ÆR4UBÖ–ÆVvRÒw&VFW7B†Ö–ÆVvRÂG¶Ræ¶×Ò’Â'WFFVDB"Òæ÷r‚Ğ¢t„U$R–BÒG¶–GÒäB&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒ$UEU$ä”är–BÂgVVÀĞ¢’”å4U%B”åDòfV†–6ÆUö¦÷W&æÂ†–BÂ'fV†–6ÆT–B"Æ¶–æBÆFFRÆ¶ÒÆÖ÷VçBÇVæ—BÆ6÷7BÆæ÷FRÂ&æW‡D¶Ò"Â&æW‡DFFR"Ğ¢4TÄT5BG·&æFöÕUT”B‚—ÒÂ–BÂG¶Ræ¶–æGÒÂG¶RæFFWÒÂG¶Ræ¶×ÒÂG¶RæÖ÷VçGÒÀĞ¢44Rt„TâgVVÂÒvVÆV7G&–2rD„Tâvµv‚rTÅ4RvÂrTäBÂG¶Ræ6÷7GÒÂG¶Rææ÷FRçG&–Ò‚—ÒÂG¶RææW‡D¶×ÒÂG¶RææW‡DFFWĞĞ¢e$ôÒ6"$UEU$ä”är–FĞ¢–b‚&W7VÇBç&÷w2æÆVæwF‚’F‡&÷ræWrW'&÷"‚ufV†–7VÂ–æF—7öæ–&–ÂârĞ¢&WfÆ–FFUF‚‚röWFòrĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâ&VÖ÷fTWFôVçG'’†–C¢7G&–ær’°Ğ¢6öç7B†÷W6V†öÆD–BÒv—BfV†–6ÆT†÷W6V†öÆB‚Ğ¢v—BF"æW†V7WFR‡7ÆDTÄUDRe$ôÒfV†–6ÆUö¦÷W&æÂ¢U4”är†÷W6V†öÆE÷fV†–6ÆR`Ğ¢t„U$R¢æ–BÒG¶–GÒäBbæ–BÒ¢â'fV†–6ÆT–B"äBbâ&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÖĞ¢&WfÆ–FFUF‚‚röWFòrĞ§ĞĞ Ğ¦W‡÷'B7–æ2gVæ7F–öâvWD†÷W6V†öÆEfV†–6ÆW2‚’°Ğ¢6öç7B†÷W6V†öÆD–BÒv—BfV†–6ÆT†÷W6V†öÆB‚Ğ¢6öç7BfV†–6ÆW2Òv—BF"æW†V7WFSÅfV†–6ÆU&÷sâ‡7Æ4TÄT5B–BÂæÖRÂÆFRÂgVVÂÂÖ–ÆVvRÀĞ¢6öÆW66R‚&—GFFR"Ârr’2&—GFFR"Â6öÆW66R‚'&6FFR"Ârr’2'&6FFR"ÀĞ¢6öÆW66R‚&666ôFFR"Ârr’2&666ôFFR"Â6öÆW66R‚'f–væWGFTFFR"Ârr’2'f–væWGFTFFR Ğ¢e$ôÒ†÷W6V†öÆE÷fV†–6ÆRt„U$R&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒõ$DU"%’æÖVĞ¢6öç7BÆöw2Òv—BF"æW†V7WFSÄgVVÅ&÷sâ‡7Æ4TÄT5BÂæ–BÂÂâ'fV†–6ÆT–B"ÂÂæ¶ÒÂÂæÆ—G&W2ÂÂæFFPĞ¢e$ôÒfV†–6ÆUögVVÅöÆörÂ¤ô”â†÷W6V†öÆE÷fV†–6ÆRbôâbæ–BÒÂâ'fV†–6ÆT–B Ğ¢t„U$Rbâ&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒõ$DU"%’ÂæFFRDU42ÂÂâ&7&VFVDB"DU42Ä”Ô•B#Ğ¢6öç7BF÷FÇ2Òv—BF"æW†V7WFSÇ²fV†–6ÆT–C¢7G&–æs²¶Ó¢7G&–æs²Æ—G&W3¢7G&–ærÓâ‡7Æ4TÄT5BÂâ'fV†–6ÆT–B"ÀĞ¢7VÒ†Âæ¶Ò“£§FW‡B2¶ÒÂ7VÒ†ÂæÆ—G&W2“£§FW‡B2Æ—G&W2e$ôÒfV†–6ÆUögVVÅöÆörÀĞ¢¤ô”â†÷W6V†öÆE÷fV†–6ÆRbôâbæ–BÒÂâ'fV†–6ÆT–B"t„U$Rbâ&†÷W6V†öÆD–B"ÒG¶†÷W6V†öÆD–GÒu$õU%’Ââ'fV†–6ÆT–B&Ğ¢6öç7B¦÷W&æÂÒv—BF"æW†V7WFSÄVçG'’b²–C¢7G&–æs²fV†–6ÆT–C¢7G&–æs²Væ—C¢7G&–ærÓâ‡7Æ Ğ¢4TÄT5B¢æ–BÆ¢â'fV†–6ÆT–B"Æ¢æ¶–æBÆ¢æFFRÆ¢æ¶ÒÆ¢æÖ÷VçC£¦fÆöC‚2Ö÷VçBÆ¢çVæ—BÆ¢æ6÷7C£¦fÆöC‚26÷7BÀĞ¢¢ææ÷FRÆ¢â&æW‡D¶Ò"Æ¢â&æW‡DFFR"e$ôÒfV†–6ÆUö¦÷W&æÂ¢¤ô”â†÷W6V†öÆE÷fV†–6ÆRbôâbæ–CÖ¢â'fV†–6ÆT–B Ğ¢t„U$Rbâ&†÷W6V†öÆD–B#ÒG¶†÷W6V†öÆD–GÒÿxç›h‘éì¶»§q«^wÏÎˆİš[™ÃBˆ›ÙXİÛ˜[YOÎˆİš[™ÃBˆœ˜[™ÏÎˆİš[™ÃBˆ]X[]OÎˆİš[™ÃBˆØ]YÛÜšY\ÏÎˆİš[™ÃBˆØ]YÛÜšY\×İYÜÏÎˆ\œ˜^Oİš[™ÈÈ×Û˜[YOÎˆİš[™ÎÈ˜[YOÎˆİš[™ÈOƒBˆ›ÙXİİ\OÎˆİš[™ÃBˆ[XYÙWÙœ›Ûİ\›Îˆİš[™ÃBˆ\›Îˆİš[™ÃBˆCBˆ›ÙXİİ\OÎˆİš[™ÃBˆCBˆYˆ
-\™\İ[œ›ÙXİ™\İ[œİ]\ÈOOH	Ù˜Z[\™IÊH™]\›ˆ[BƒBˆÛÛœİ›ÙXİH™\İ[œ›ÙXİBˆÛÛœİ˜[YHH›ÙXİœ›ÙXİÛ˜[YWÜ›ÏËš[J
-H›ÙXİœ›ÙXİÛ˜[YOËš[J
-H	ÉÃBˆYˆ
-[˜[YJH™]\›ˆ[BˆÛÛœİ›ÙXİ\HHİš[™Ê›ÙXİœ›ÙXİİ\H™\İ[œ›ÙXİİ\H	ÉÊKÓİÙ\Ø\ÙJ
-CBˆÛÛœİØ]YÛÜHH›ÙXİ\HOOH	Ù›ÛÙ	ÈÈ	Ğ[[Y[IÈˆ›ÙXİ\HOOH	Ø™X]]IÈÈ	ÒYÚY[± ÉÈˆ	Ğ[[IÃBˆÛÛœİØ][ÙĞØ]YÛÜHH\œ˜^Kš\Ğ\œ˜^J›ÙXİ˜Ø]YÛÜšY\×İYÜÊCBˆÈ›ÙXİ˜Ø]YÛÜšY\×İYÜË›X\
+'use server'
 
-YÊHOˆ\[ÙˆYÈOOH	Üİš[™ÉÈÈYËœ™\XÙJ×–ØK^—^ÌŸN‹ÚK	ÉÊKœ™\XÙJËKÙË	È	ÊHˆYË›×Û˜[YHYË›˜[YH	ÉÊK™š[\Š›ÛÛX[ŠKœÛXÙJÊKš›Ú[Š	Ë	ÊCBˆˆ	ÉÃBˆÛÛœİØ]YÛÜšY\ÈHØ][ÙĞØ]YÛÜH›ÙXİ˜Ø]YÛÜšY\ÏËœÜ]
-	Ë	ÊK›X\
+import { and, asc, desc, eq, gt, ilike, inArray, or, sql } from 'drizzle-orm'
+import { cookies, headers } from 'next/headers'
+import { revalidatePath } from 'next/cache'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { auth } from '@/lib/auth'
+import { db } from '@/lib/db'
+import { ensureInventoryPhotoColumn } from '@/lib/db/ensure-inventory-photo'
+import { ensureUtilityBillsTable } from '@/lib/db/ensure-utility-bills'
+import { ensureUtilityPaymentsTable } from '@/lib/db/ensure-utility-payments'
+import { encryptUtilityBillReference, isUtilityBillReferenceConfigured, utilityBillReferenceHint } from '@/lib/utility-bill-reference'
+import { beginSmartPay, canStartSmartPay, checkSmartPay, getSmartPayQuote, UtilityPaymentError } from '@/lib/payments/utility-payment-service'
+import { searchLocalProductSuggestions } from '@/lib/product-name-suggestions'
+import { ensureProductCatalogTable } from '@/lib/db/ensure-product-catalog'
+import { householdInvites, householdMembers, households, inventoryItems, productCatalog, shoppingItems, utilityBills, utilityPayments } from '@/lib/db/schema'
+import { decryptUtilityBillReference } from '@/lib/utility-bill-reference'
+import { getCurrentCasaSmartUser } from '@/lib/current-user'
+import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-session.mjs'
+import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
+import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
+import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
+import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
+import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
+import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
+import { accentColors, defaultInventoryCategories, normalizeCustomCategories, normalizeCustomCategory } from '@/lib/household-customization'
 
-][JHOˆ][Kš[J
-JK™š[\Š›ÛÛX[ŠKœÛXÙJÊKš›Ú[Š	Ë	ÊH	ÉÃBˆÛÛœİ›ÙXİ]Z[ÈHÃBˆ˜[YNˆ˜[YKœÛXÙJŒ
-KBˆœ˜[™ˆ›ÙXİ˜œ˜[™ÏËš[J
-KœÛXÙJŒ
-H	ÉËBˆ]X[]Nˆ›ÙXİœ]X[]OËš[J
-KœÛXÙJL
-H	ÉËBˆØ]YÛÜšY\ÎˆØ]YÛÜšY\ËœÛXÙJL
-KBˆ›ÙXİ\Nˆ›ÙXİ\HOOH	Ù›ÛÙ	ÈÈ	Ğ[[Y[	Èˆ›ÙXİ\HOOH	Ø™X]]IÈÈ	Ô›Ù\ÈHYÚY[± ÈØ]HÛÜÛY]XÉÈˆ›ÙXİ\HOOH	Ü]›ÛÙ	ÈÈ	Ò˜[± È[H[š[X[IÈˆ	Ô›Ù\ÉËBˆØ]YÛÜKBˆ[XYÙU\›ˆ›ÙXİš[XYÙWÙœ›Ûİ\›Ëš[J
-KœÛXÙJL
-H	ÉËBˆ›ÙXİ\›ˆ›ÙXİ\›Ëš[J
-KœÛXÙJL
-H	ÉËBˆCBƒBˆ]ØZ]‹š[œÙ\
-›ÙXİØ][ÙÊK˜[Y\ÊÃBˆ˜\˜ÛÙKBˆ‹‹œ›ÙXİ]Z[ËBˆÛİ\˜ÙNˆ	ÛÜ[‹Y›ÛÙY˜XİÉËBˆJK›ÛÛÛ™›XİÕ\]JÃBˆ\™Ù]ˆ›ÙXİØ][ÙË˜˜\˜ÛÙKBˆÙ]ˆÈ‹‹œ›ÙXİ]Z[ËÛİ\˜ÙNˆ	ÛÜ[‹Y›ÛÙY˜XİÉË\]Y]ˆ™]È]J
-HKBˆJCBƒBˆ™]\›ˆ›ÙXİ]Z[ÃBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÙX\˜Ú›ÙXİĞS˜[YJ˜[YNˆİš[™ÊHÃBˆÛÛœİ]Y\HHİš[™Ê˜[YHÏÈ	ÉÊKš[J
-Kœ™\XÙJ×ÊËÙË	È	ÊKœÛXÙJ
-CBˆYˆ
-]Y\K›[™İÊH™]\›ˆ×CBƒBˆ]ØZ][œİ\™T›ÙXİØ][ÙÕX›J
-CBˆÛÛœİ]\›ˆH	ÉIÈ
-È]Y\Kœ™\XÙJÖ×	W×KÙË	×		‰ÊH
-È	ÉIÃBˆÛÛœİ˜[YT™Yš^H]Y\H
-È	ÉIÃBˆÛÛœİ\Ô›ÛX[šX[™Y\”]Y\HH]Y\KÓØØ[SİÙ\Ø\ÙJ	Ü›ËT“ÉÊHOOH	Ø™\™IÃBˆÛÛœİØ]YÛÜT]\›œÈH\Ô›ÛX[šX[™Y\”]Y\HÈÜ]\›‹	ÉX™Y\‰I×HˆÜ]\›—CBˆÛÛœİØ]YÛÜPÛÛ™][ÛœÈHØ]YÛÜT]\›œË›X\
+type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
+type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
 
-Ø]YÛÜT]\›ŠHOˆ[ZÙJ›ÙXİØ][ÙË˜Ø]YÛÜšY\ËØ]YÛÜT]\›ŠJCBˆÛÛœİØ][ÙÓX]Ú\ÈH]ØZ]‹œÙ[Xİ
+const discountRadiusOptions = [1, 3, 5, 10, 20, 50]
 
-K™œ›ÛJ›ÙXİØ][ÙÊCBˆÚ\™JÜŠBˆ[ZÙJ›ÙXİØ][ÙË›˜[YK]\›ŠKBˆ[ZÙJ›ÙXİØ][ÙË˜œ˜[™]\›ŠKBˆ‹‹˜Ø]YÛÜPÛÛ™][ÛœËBˆ
-JCBˆ›Ü™\JBˆÜ[[X™\˜ĞTÑCBˆÒSˆİÙ\Š	Ü›ÙXİØ][ÙË›˜[Y_JHHİÙ\Š	Ü]Y\_JHSˆBˆÒSˆ	Ü›ÙXİØ][ÙË›˜[Y_HSRÑH	Û˜[YT™Yš^HSˆCBˆÒSˆ	Ü›ÙXİØ][ÙË˜œ˜[™HSRÑH	Û˜[YT™Yš^HSˆƒBˆÒSˆ	Ü›ÙXİØ][ÙË˜Ø]YÛÜšY\ßHSRÑH	Ü]\›ŸHÔˆ
-	Ú\Ô›ÛX[šX[™Y\”]Y\_HS‘	Ü›ÙXİØ][ÙË˜Ø]YÛÜšY\ßHSRÑH	ÉX™Y\‰IÊHSˆÃBˆSÑHBˆS‘Bˆ\ØÊ›ÙXİØ][ÙË›˜[YJKBˆ\ØÊ›ÙXİØ][ÙË\]Y]
-KBˆ
-CBˆ›[Z]
-
-CBƒBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİ[™[ÜSX]Ú\ÈH]ØZ]‹œÙ[Xİ
-ÃBˆ˜\˜ÛÙNˆ[™[ÜR][\Ë˜˜\˜ÛÙKBˆ˜[YNˆ[™[ÜR][\Ë›˜[YKBˆØ]YÛÜNˆ[™[ÜR][\Ë˜Ø]YÛÜKBˆJK™œ›ÛJ[™[ÜR][\ÊKÚ\™J[™
-Bˆ\J[™[ÜR][\Ëšİ\ÙZÛYİ\ÙZÛY
-KBˆ[ZÙJ[™[ÜR][\Ë›˜[YK]\›ŠKBˆ
-JK›[Z]
-
-CBƒBˆÛÛœİ™\İ[ÈH™]ÈX\İš[™ËÃBˆ˜\˜ÛÙNˆİš[™È[BˆİYÙÙ\İ[ÛÎˆ›ÛÛX[ƒBˆ˜[YNˆİš[™ÃBˆœ˜[™ˆİš[™ÃBˆ]X[]Nˆİš[™ÃBˆØ]YÛÜšY\Îˆİš[™ÃBˆ›ÙXİ\Nˆİš[™ÃBˆØ]YÛÜNˆİš[™ÃBˆ[XYÙU\›ˆİš[™ÃBˆ›ÙXİ\›ˆİš[™ÃBˆOŠ
-CBƒBˆ›Üˆ
-ÛÛœİ][HÙˆØ][ÙÓX]Ú\ÊHÃBˆYˆ
-\™\İ[Ëš\Ê][K˜˜\˜ÛÙJJHÃBˆ™\İ[ËœÙ]
-][K˜˜\˜ÛÙKÈ‹‹œ›ÙXİØ][ÙÔ™\İ[
-][JK˜\˜ÛÙNˆ][K˜˜\˜ÛÙHJCBˆCBˆCBˆ›Üˆ
-ÛÛœİ][HÙˆ[™[ÜSX]Ú\ÊHÃBˆYˆ
-Z][K˜˜\˜ÛÙH™\İ[Ëš\Ê][K˜˜\˜ÛÙJJHÛÛ[YCBˆ™\İ[ËœÙ]
-][K˜˜\˜ÛÙKÃBˆ˜\˜ÛÙNˆ][K˜˜\˜ÛÙKBˆ˜[YNˆ][K›˜[YKBˆœ˜[™ˆ	ÉËBˆ]X[]Nˆ	ÉËBˆØ]YÛÜšY\Îˆ][K˜Ø]YÛÜKBˆ›ÙXİ\Nˆ	Ô›Ù\ÉËBˆØ]YÛÜNˆ][K˜Ø]YÛÜKBˆ[XYÙU\›ˆ	ÉËBˆ›ÙXİ\›ˆ	ÉËBˆJCBˆCBˆÛÛœİØ][ÙÔ™\İ[ÈHË‹‹œ™\İ[Ë˜[Y\Ê
-WKœÛXÙJ
-CBˆÛÛœİİYÙÙ\İ[ÛœÈHÙX\˜ÚØØ[›ÙXİİYÙÙ\İ[ÛœÊ]Y\K
-K›X\
+async function ensureDiscountPreferences() {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
+    "householdId" text PRIMARY KEY,
+    "homeLatitude" double precision,
+    "homeLongitude" double precision,
+    "radiusKm" integer NOT NULL DEFAULT 5,
+    "updatedAt" timestamp NOT NULL DEFAULT NOW()
+  )`)
+}
 
-][JHOˆ
-ÃBˆ‹‹š][KBˆ]X[]Nˆ	ÉËBˆ˜\˜ÛÙNˆ[Bˆ›ÙXİ\Nˆ	ÔİYÙ\İYHÜšY[]]± ÉËBˆ[XYÙU\›ˆ	ÉËBˆ›ÙXİ\›ˆ	ÉËBˆİYÙÙ\İ[ÛˆYKBˆJJCBˆ™]\›ˆË‹‹˜Ø][ÙÔ™\İ[Ë‹‹œİYÙÙ\İ[Ûœ×CBŸCB˜\Ş[˜È[˜İ[ÛˆYÚÜ[™ÒY“Z\ÜÚ[™Êİ\ÙZÛYˆİš[™Ë\Ù\’Yˆİš[™Ë˜[YNˆİš[™Ë[š]ˆİš[™ÊHÃBˆÛÛœİÙ^\İ[™×HH]ØZ]‹œÙ[Xİ
-ÈYˆÚÜ[™Ò][\ËšYJK™œ›ÛJÚÜ[™Ò][\ÊKÚ\™J[™
-Bˆ\JÚÜ[™Ò][\Ëšİ\ÙZÛYİ\ÙZÛY
-K\JÚÜ[™Ò][\Ë›˜[YK˜[YJK\JÚÜ[™Ò][\Ë˜ÚXÚÙY˜[ÙJKBˆ
-JK›[Z]
-JCBˆYˆ
-Y^\İ[™ÊH]ØZ]‹š[œÙ\
-ÚÜ[™Ò][\ÊK˜[Y\ÊÈYˆ˜[™ÛUURQ
+async function readDiscountPreferences(householdId: string) {
+  await ensureDiscountPreferences()
+  const result = await db.execute<{ homeLatitude: number | null; homeLongitude: number | null; radiusKm: number }>(sql`SELECT "homeLatitude", "homeLongitude", "radiusKm"
+    FROM household_discount_preferences WHERE "householdId" = ${householdId} LIMIT 1`)
+  const preference = result.rows[0]
+  return {
+    latitude: preference?.homeLatitude ?? null,
+    longitude: preference?.homeLongitude ?? null,
+    radiusKm: discountRadiusOptions.includes(Number(preference?.radiusKm)) ? Number(preference?.radiusKm) : 5,
+  }
+}
 
-Kİ\ÙZÛY\Ù\’Y˜[YK[š]ˆİš[™Ê[š]	ØXÉÊKœÛXÙJMŠHJCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÛÛœİ[YR[™[ÜR][JYˆİš[™Ë[[İ[HJHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİÚ][WHH]ØZ]‹œÙ[Xİ
+export async function getDiscountOffers(): Promise<DiscountOfferFeed> {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const preference = await readDiscountPreferences(householdId)
+  const hasHomeLocation = preference.latitude !== null && preference.longitude !== null
+  const defaults = { radiusKm: preference.radiusKm, hasHomeLocation }
+  if (!hasHomeLocation) return { ...defaults, offers: [], status: 'needs-location', updatedAt: null }
+  const feedUrl = process.env.CASASMART_OFFERS_FEED_URL?.trim()
+  if (!feedUrl) return { ...defaults, offers: [], status: 'unconfigured', updatedAt: null }
 
-K™œ›ÛJ[™[ÜR][\ÊKÚ\™J[™
-\J[™[ÜR][\ËšYY
-K\J[™[ÜR][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJK›[Z]
-JCBˆYˆ
-Z][JH›İÈ™]È\œ›ÜŠ	Ô›Ù\İ[HH›Üİñ ÜÚ]‰ÊCBˆÛÛœİ]X[]HHX]›X^
-[X™\Š][Kœ]X[]JHHX]›X^
-ŒK[X™\Š[[İ[
-HJJCBˆ]ØZ]‹\]J[™[ÜR][\ÊKœÙ]
-È]X[]Nˆİš[™Ê]X[]JK\]Y]ˆ™]È]J
-HJKÚ\™J[™
-\J[™[ÜR][\ËšYY
-K\J[™[ÜR][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJCBˆYˆ
-]X[]HH[X™\Š][K›Z[š[][JJH]ØZ]YÚÜ[™ÒY“Z\ÜÚ[™Êİ\ÙZÛY\Ù\‹šY][K›˜[YK][K[š]
-CBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆYÚÜ[™Ò][J[œ]ˆÈ˜[YNˆİš[™ÎÈ]X[]OÎˆ[X™\È[š]Îˆİš[™ÎÈ\İ[X]YšXÙOÎˆ[X™\ˆ[JHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİ˜[YHHÛX[“˜[YJ[œ]›˜[YJCBˆÛÛœİ]X[]HH[X™\Š[œ]œ]X[]HÏÈJCBˆÛÛœİ\İ[X]YšXÙHH[œ]™\İ[X]YšXÙHOOH[[œ]™\İ[X]YšXÙHOOH[™Yš[™Y[œ]™\İ[X]YšXÙHOOHÈ[ˆ[X™\Š[œ]™\İ[X]YšXÙJCBˆYˆ
-S[X™\‹š\Ñš[š]J]X[]JH]X[]HH
-\İ[X]YšXÙHOOH[	‰ˆ
-S[X™\‹š\Ñš[š]J\İ[X]YšXÙJH\İ[X]YšXÙH
-JJH›İÈ™]È\œ›ÜŠ	ĞØ[]]XHØ]H™r&İ[H\İH˜[Y‰ÊCBˆ]ØZ]‹š[œÙ\
-ÚÜ[™Ò][\ÊK˜[Y\ÊÈYˆ˜[™ÛUURQ
+  try {
+    const parsedUrl = new URL(feedUrl)
+    if (parsedUrl.protocol !== 'https:') return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    parsedUrl.searchParams.set('lat', String(preference.latitude))
+    parsedUrl.searchParams.set('lon', String(preference.longitude))
+    parsedUrl.searchParams.set('radiusKm', String(preference.radiusKm))
+    const response = await fetch(parsedUrl, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } })
+    if (!response.ok) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const contentLength = Number(response.headers.get('content-length'))
+    if (Number.isFinite(contentLength) && contentLength > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const body = await response.text()
+    if (body.length > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const parsed = JSON.parse(body) as { updatedAt?: unknown }
+    const offers = normalizeDiscountOffers(parsed, new Date(), preference.radiusKm)
+    const updatedAt = typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
+      ? new Date(parsed.updatedAt).toISOString()
+      : null
+    return { ...defaults, offers, status: 'ready', updatedAt }
+  } catch {
+    return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+  }
+}
 
-Kİ\ÙZÛY\Ù\’Yˆ\Ù\‹šY˜[YK]X[]Nˆİš[™Ê]X[]JK[š]ˆİš[™Ê[œ][š]	ØXÉÊKœÛXÙJMŠK\İ[X]YšXÙNˆ\İ[X]YšXÙHOOH[È[ˆİš[™Ê\İ[X]YšXÙJHJCBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆY[Tİ\\”XÚÊ
-HÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİİ\\’][\ÈHÃBˆÈ˜[YNˆ	Ñ± Ú[± ÉË]X[]Nˆ	ÌIË[š]ˆ	ÜXÚ]	ÈKBˆÈ˜[YNˆ	Óq ÛZIË]X[]Nˆ	ÌIË[š]ˆ	ÜXÚ]	ÈKBˆÈ˜[YNˆ	Ö˜Z1 Ü‰Ë]X[]Nˆ	ÌIË[š]ˆ	ÜXÚ]	ÈKBˆÈ˜[YNˆ	Ğ\1 È]1 ÉË]X[]Nˆ	ÌIË[š]ˆ	Ø˜^	ÈKBˆÈ˜[YNˆ	ĞÛÛ™[Y[IË]X[]Nˆ	ÌIË[š]ˆ	ÜÙ]	ÈKBˆCBˆÛÛœİ^\İ[™ÈH]ØZ]‹œÙ[Xİ
-È˜[YNˆÚÜ[™Ò][\Ë›˜[YHJK™œ›ÛJÚÜ[™Ò][\ÊKÚ\™J[™
-Bˆ\JÚÜ[™Ò][\Ëšİ\ÙZÛYİ\ÙZÛY
-K\JÚÜ[™Ò][\Ë˜ÚXÚÙY˜[ÙJKBˆ
-JCBˆÛÛœİ›Ü›X[^™HH
-˜[YNˆİš[™ÊHOˆ˜[YK››Ü›X[^™J	Ó‘‘	ÊKœ™\XÙJÖ×LÌWLÍ™—KÙË	ÉÊKÓØØ[SİÙ\Ø\ÙJ	Ü›ËT“ÉÊKš[J
-CBˆÛÛœİ^\İ[™Ó˜[Y\ÈH™]ÈÙ]
-^\İ[™Ë›X\
+export async function saveDiscountHomeLocation(latitude: number, longitude: number) {
+  const lat = Number(latitude)
+  const lon = Number(longitude)
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+    throw new Error('LocaÈ›ia primitÄƒ nu este validÄƒ.')
+  }
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "homeLatitude", "homeLongitude")
+    VALUES (${householdId}, ${lat}, ${lon}) ON CONFLICT ("householdId") DO UPDATE SET
+    "homeLatitude" = EXCLUDED."homeLatitude", "homeLongitude" = EXCLUDED."homeLongitude", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
 
-][JHOˆ›Ü›X[^™J][K›˜[YJJJCBˆÛÛœİZ\ÜÚ[™Ò][\ÈHİ\\’][\Ë™š[\Š
-][JHOˆY^\İ[™Ó˜[Y\Ëš\Ê›Ü›X[^™J][K›˜[YJJJCBˆYˆ
-Z\ÜÚ[™Ò][\Ë›[™İ
-HÃBˆ]ØZ]‹š[œÙ\
-ÚÜ[™Ò][\ÊK˜[Y\ÊZ\ÜÚ[™Ò][\Ë›X\
+export async function setDiscountSearchRadius(radiusKm: number) {
+  const radius = Number(radiusKm)
+  if (!discountRadiusOptions.includes(radius)) throw new Error('Alege una dintre razele disponibile.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "radiusKm") VALUES (${householdId}, ${radius})
+    ON CONFLICT ("householdId") DO UPDATE SET "radiusKm" = EXCLUDED."radiusKm", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
 
-][JHOˆ
-ÃBˆYˆ˜[™ÛUURQ
+async function inboxHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityInbox()
+  return { user, householdId }
+}
 
-Kİ\ÙZÛY\Ù\’Yˆ\Ù\‹šY‹‹š][KBˆJJJCBˆ™]˜[Y]T]
-	ËÉÊCBˆCBˆ™]\›ˆÈYYˆZ\ÜÚ[™Ò][\Ë›[™İ[™XYT™\Ù[ˆİ\\’][\Ë›[™İHZ\ÜÚ[™Ò][\Ë›[™İCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÙÙÛTÚÜ[™Ò][JYˆİš[™ÊHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİÚ][WHH]ØZ]‹œÙ[Xİ
+export async function getUtilityInbox() {
+  const { householdId } = await inboxHousehold()
+  const connections = await db.execute<OperatorConnection>(sql`SELECT id, "operatorKey", "serviceType", label, token, active
+    FROM utility_operator_connection WHERE "householdId" = ${householdId} ORDER BY "createdAt" DESC`)
+  const drafts = await db.execute<InboxDraft>(sql`SELECT i.id, i."connectionId", i.amount, i."dueDate", i."billingPeriod", i."createdAt"
+    FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+    WHERE c."householdId" = ${householdId} AND c.active AND i.status = 'pending' ORDER BY i."createdAt" DESC LIMIT 100`)
+  const domain = inboundDomain()
+  return { configured: isInvoiceInboxConfigured(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
+    ...c, address: domain ? 'bills-' + token + '@' + domain : '',
+  })), drafts: drafts.rows }
+}
 
-K™œ›ÛJÚÜ[™Ò][\ÊKÚ\™J[™
-\JÚÜ[™Ò][\ËšYY
-K\JÚÜ[™Ò][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJK›[Z]
-JCBˆYˆ
-Z][JH›İÈ™]È\œ›ÜŠ	Ô›Ù\İ[HH›Üİñ ÜÚ]H\İ1 Ë‰ÊCBˆ]ØZ]‹\]JÚÜ[™Ò][\ÊKœÙ]
-ÈÚXÚÙYˆZ][K˜ÚXÚÙYJKÚ\™J[™
-\JÚÜ[™Ò][\ËšYY
-K\JÚÜ[™Ò][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJCBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[Ûˆ[]TÚÜ[™Ò][JYˆİš[™ÊHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆ]ØZ]‹™[]JÚÜ[™Ò][\ÊKÚ\™J[™
-\JÚÜ[™Ò][\ËšYY
-K\JÚÜ[™Ò][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJCBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[Ûˆ[]R[™[ÜR][JYˆİš[™ÊHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]\Ù\Š
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆ]ØZ]‹™[]J[™[ÜR][\ÊKÚ\™J[™
-\J[™[ÜR][\ËšYY
-K\J[™[ÜR][\Ëšİ\ÙZÛYİ\ÙZÛY
-JJCBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÜ™X]Rİ\ÙZÛ[š]J
-HÃBˆÛÛœİÙ\ÜÚ[ÛˆH]ØZ]]]˜\K™Ù]Ù\ÜÚ[ÛŠÈXY\œÎˆ]ØZ]XY\œÊ
-HJCBˆYˆ
-\Ù\ÜÚ[ÛË\Ù\ŠH™]\›ˆ[BˆÛÛœİ\Ù\ˆHÙ\ÜÚ[Û‹\Ù\ƒBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİÚÙ[ˆH	İŒ—ÉÈ
-È˜[™ÛP]\Ê
-KÔİš[™Ê	Ø˜\ÙM\›	ÊCBˆÛÛœİ^\™\Ğ]H™]È]J]K››İÊ
-H
-ÈM
-ˆ
-ˆŒ
-ˆŒ
-ˆL
-CBˆ]ØZ]‹š[œÙ\
-İ\ÙZÛ[š]\ÊK˜[Y\ÊÈYˆ˜[™ÛUURQ
+export async function connectUtilityOperator(operatorKey: string, serviceType: string, label: string) {
+  const { householdId } = await inboxHousehold()
+  if (!isInvoiceInboxConfigured()) throw new Error('Primirea automatÄƒ nu este configuratÄƒ pe server.')
+  const operator = findUtilityOperator(operatorKey)
+  if (!operator || !(operator.services as readonly string[]).includes(serviceType)) throw new Error('Furnizor sau serviciu invalid.')
+  const location = String(label ?? '').trim().slice(0, 80) || 'AcasÄƒ'
+  await db.execute(sql`INSERT INTO utility_operator_connection (id, "householdId", "operatorKey", "serviceType", label, token)
+    VALUES (${randomUUID()}, ${householdId}, ${operatorKey}, ${serviceType}, ${location}, ${randomBytes(32).toString('hex')})`)
+  revalidatePath('/utilities')
+}
 
-Kİ\ÙZÛY\Ù\’Yˆ\Ù\‹šYÚÙ[‹^\™\Ğ]JCBˆÛÛœİÜšYÚ[ˆH›ØÙ\ÜË™[‹‘UT—ĞUUÕT“ÏÃBˆ
-›ØÙ\ÜË™[‹•‘TÑSÔ“Ò‘PÕÔ“ÑPÕSÓ—ÕT“BˆÈÎ‹ËÉÜ›ØÙ\ÜË™[‹•‘TÑSÔ“Ò‘PÕÔ“ÑPÕSÓ—ÕT“XBˆˆ›ØÙ\ÜË™[‹•‘TÑSÕT“BˆÈÎ‹ËÉÜ›ØÙ\ÜË™[‹•‘TÑSÕT“XBˆˆ›ØÙ\ÜË™[‹•ŒÔ•S•SQWÕT“ÏÈ	Ú‹ËÛØØ[ÜİŒÌ	ÊCBˆ™]\›ˆ	ÛÜšYÚ[‹œ™\XÙJ×ÉË	ÉÊ_KÚ›Ú[‹ÉİÚÙ[ŸXBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆXØÙ\İ\ÙZÛ[š]JÚÙ[ˆİš[™ÊHÃBˆÛÛœİÙ\ÜÚ[ÛˆH]ØZ]]]˜\K™Ù]Ù\ÜÚ[ÛŠÈXY\œÎˆ]ØZ]XY\œÊ
-HJCBˆYˆ
-\Ù\ÜÚ[ÛË\Ù\ŠH›İÈ™]È\œ›ÜŠ	Ğ]][YšXñ Ë]H[HHXØÙ\H[š]r&ÚXK‰ÊCBˆYˆ
-\[ÙˆÚÙ[ˆOOH	Üİš[™ÉÈK×Œ—ÖĞKV˜K^ŒNWËW^ÌÌŸIË\İ
-ÚÙ[ŠJHÃBˆ›İÈ™]È\œ›ÜŠ	Ò[š]r&ÚXHH^\˜]Ø]HHXZH\İH˜[Y1 ËˆÙ\™H[ˆ[šÈ›İK‰ÊCBˆCBˆÛÛœİ\Ù\ˆHÙ\ÜÚ[Û‹\Ù\ƒBˆÛÛœİÚ[š]WHH]ØZ]‹œÙ[Xİ
+export async function disconnectUtilityOperator(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_operator_connection SET active = false WHERE id = ${id} AND "householdId" = ${householdId}`)
+  revalidatePath('/utilities')
+}
 
-K™œ›ÛJİ\ÙZÛ[š]\ÊKÚ\™J[™
-\Jİ\ÙZÛ[š]\ËÚÙ[‹ÚÙ[ŠKİ
-İ\ÙZÛ[š]\Ë™^\™\Ğ]™]È]J
-JJJK›[Z]
-JCBˆYˆ
-Z[š]JH›İÈ™]È\œ›ÜŠ	Ò[š]r&ÚXHH^\˜]Ø]HH\İH˜[Y1 Ë‰ÊCBˆÛÛœİÙ^\İ[™ÓY[X™\œÚ\HH]ØZ]‹œÙ[Xİ
-ÈYˆİ\ÙZÛY[X™\œËšYJK™œ›ÛJİ\ÙZÛY[X™\œÊKÚ\™J[™
-Bˆ\Jİ\ÙZÛY[X™\œËšİ\ÙZÛY[š]Kšİ\ÙZÛY
-K\Jİ\ÙZÛY[X™\œË\Ù\’Y\Ù\‹šY
-KBˆ
-JK›[Z]
-JCBˆYˆ
-Y^\İ[™ÓY[X™\œÚ\
-HÃBˆ]ØZ]‹š[œÙ\
-İ\ÙZÛY[X™\œÊK˜[Y\ÊÈYˆ˜[™ÛUURQ
+export async function dismissUtilityDraft(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_inbox SET status = 'dismissed' WHERE id = ${id}
+    AND "connectionId" IN (SELECT id FROM utility_operator_connection WHERE "householdId" = ${householdId}) AND status = 'pending'`)
+  revalidatePath('/utilities')
+}
 
-Kİ\ÙZÛYˆ[š]Kšİ\ÙZÛY\Ù\’Yˆ\Ù\‹šY›ÛNˆ	ÛY[X™\‰ÈJCBˆCBˆ™]˜[Y]T]
-	ËÉÊCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÙ]][]P˜[šÕ˜[œÙ™\‘]Z[ÊYˆİš[™ÊHÃBˆYˆ
-Z\Õ][]Pš[Y
-Y
-JH™]\›ˆÈÚÎˆ˜[ÙH\ÈÛÛœİY\ÜØYÙNˆ	Ñ˜Xİ\˜HH\İH˜[Y1 Ë‰ÈCBˆHÃBˆÛÛœİ\Ù\ˆH]ØZ]Ù]]][XØ]Y\Ù\‘›Ü•][]Y\Ê
-CBˆÛÛœİİ\ÙZÛYH]ØZ]Ù]İ\ÙZÛY
-\Ù\‹šY\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆ]ØZ][œİ\™U][]T^[Y[ÕX›J
-CBˆÛÛœİØš[HH]ØZ]‹œÙ[Xİ
+export async function importUtilityDraft(id: string, input: { amount: number; dueDate: string; billingPeriod: string; reference?: string }) {
+  const { user, householdId } = await inboxHousehold()
+  await ensureUtilityBillsTable()
+  await db.transaction(async tx => {
+    const result = await tx.execute<{ operatorKey: string; serviceType: string }>(sql`SELECT c."operatorKey", c."serviceType"
+      FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+      WHERE i.id = ${id} AND c."householdId" = ${householdId} AND c.active AND i.status = 'pending' FOR UPDATE OF i`)
+    const draft = result.rows[0]
+    const operator = draft && findUtilityOperator(draft.operatorKey)
+    if (!draft || !operator) throw new Error('Factura nu mai este disponibilÄƒ.')
+    const values = validateUtilityBill({ provider: operator.name, serviceType: draft.serviceType,
+      amount: input.amount, dueDate: input.dueDate, billingPeriod: input.billingPeriod })
+    const billId = randomUUID()
+    const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, billId)
+    await tx.insert(utilityBills).values({ id: billId, householdId, userId: user.id, ...values, referenceEncrypted, currency: 'RON' })
+    await tx.execute(sql`UPDATE utility_inbox SET status = 'imported' WHERE id = ${id}`)
+  })
+  revalidatePath('/utilities')
+}
 
-K™œ›ÛJ][]Pš[ÊKÚ\™J[™
-Bˆ\J][]Pš[ËšYY
-K\J][]Pš[Ëšİ\ÙZÛYİ\ÙZÛY
-KBˆ
-JK›[Z]
-JCBˆYˆ
-Xš[š[œZY
-H™]\›ˆÈÚÎˆ˜[ÙH\ÈÛÛœİY\ÜØYÙNˆ	Ñ˜Xİ\˜HH\İH\ÜÛšXš[1 È[H˜[œÙ™\‹‰ÈCBˆÛÛœİÜ^[Y[HH]ØZ]‹œÙ[Xİ
-ÈYˆ][]T^[Y[ËšYJK™œ›ÛJ][]T^[Y[ÊKÚ\™J[™
-Bˆ\J][]T^[Y[Ë˜š[YY
-K\J][]T^[Y[Ëšİ\ÙZÛYİ\ÙZÛY
-KBˆ[\œ˜^J][]T^[Y[Ëœİ]\ËÉÜ[™[™ÉË	Ü›ØÙ\ÜÚ[™ÉË	ÜİXØÙYYY	×JKBˆ
-JK›[Z]
-JCBˆYˆ
-^[Y[
-H™]\›ˆÈÚÎˆ˜[ÙH\ÈÛÛœİY\ÜØYÙNˆ	Õ™\šYšXñ È]H^\İ[1 È0ë›˜Z[HH[ˆ˜[œÙ™\ˆ›İK‰ÈCBˆÛÛœİ™Y™\™[˜ÙHHš[œ™Y™\™[˜ÙQ[˜Ü\YÈXÜ\][]Pš[™Y™\™[˜ÙJš[œ™Y™\™[˜ÙQ[˜Ü\Yİ\ÙZÛYY
-Hˆ[Bˆ™]\›ˆÈÚÎˆYH\ÈÛÛœİ]Z[ÎˆÈ›İšY\ˆš[œ›İšY\‹[[İ[ˆš[˜[[İ[İ\œ™[˜ŞNˆš[˜İ\œ™[˜ŞK™Y™\™[˜ÙHHCBˆHØ]ÚÃBˆ™]\›ˆÈÚÎˆ˜[ÙH\ÈÛÛœİY\ÜØYÙNˆ	Ñ][H˜Xİ\šZHHİšH0ë›˜ñ Ü˜Ø]HXİ[K‰ÈCBˆCBŸCBƒB™^Ü\Ş[˜È[˜İ[ÛˆÙ]İY\İ[\Ü]˜Z[X›J
-HÃBˆÛÛœİÙ\ÜÚ[ÛˆH]ØZ]]]˜\K™Ù]Ù\ÜÚ[ÛŠÈXY\œÎˆ]ØZ]XY\œÊ
-HJCBˆYˆ
-\Ù\ÜÚ[ÛË\Ù\ŠH™]\›ˆ˜[ÙCBˆÛÛœİYH™XYİY\İÙ\ÜÚ[ÛŠ
-]ØZ]ÛÛÚÚY\Ê
-JK™Ù]
-İY\İÛÛÚÚYS˜[YJOË˜[YK›ØÙ\ÜË™[‹‘UT—ĞUUÔÑPÔ‘U
-CBˆYˆ
-ZY
-H™]\›ˆ˜[ÙCBˆÛÛœİÙİY\İHH]ØZ]‹œÙ[Xİ
-ÈYˆİ\ÙZÛËšYJK™œ›ÛJİ\ÙZÛÊKÚ\™J[™
-Bˆ\Jİ\ÙZÛËšYY
-K\Jİ\ÙZÛË\Ù\’Y	ÙİY\İ‰È
-ÈY
-KBˆ
-JK›[Z]
-JCBˆYˆ
-YİY\İ
-H™]\›ˆ˜[ÙCBˆÛÛœİÚ[™[ÜKÚÜ[™×HH]ØZ]›ÛZ\ÙK˜[
-ÃBˆ‹œÙ[Xİ
-ÈYˆ[™[ÜR][\ËšYJK™œ›ÛJ[™[ÜR][\ÊKÚ\™J\J[™[ÜR][\Ëšİ\ÙZÛYY
-JK›[Z]
-JKBˆ‹œÙ[Xİ
-ÈYˆÚÜ[™Ò][\ËšYJK™œ›ÛJÚÜ[™Ò][\ÊKÚ\™J\JÚÜ[™Ò][\Ëšİ\ÙZÛYY
-JK›[Z]
-JKBˆJCBˆ™]\›ˆ[™[ÜK›[™İˆÚÜ[™Ë›[™İˆBŸCBƒB™^Ü\Ş[˜È[˜İ[Ûˆ[\ÜİY\İİ\ÙZÛ
+type VehicleInput = {
+  name: string; plate: string; fuel: string; mileage: number
+  itpDate: string; rcaDate: string; cascoDate: string; vignetteDate: string
+}
+type VehicleRow = VehicleInput & { id: string }
+type FuelRow = { id: string; vehicleId: string; km: number; litres: string; date: string }
 
-HÃBˆÛÛœİÙ\ÜÚ[ÛˆH]ØZ]]]˜\K™Ù]Ù\ÜÚ[ÛŠÈXY\œÎˆ]ØZ]XY\œÊ
-HJCBˆYˆ
-\Ù\ÜÚ[ÛË\Ù\ŠH™]\›ˆ˜[ÙCBˆÛÛœİÛÛÚÚYTİÜ™HH]ØZ]ÛÛÚÚY\Ê
-CBˆÛÛœİYH™XYİY\İÙ\ÜÚ[ÛŠÛÛÚÚYTİÜ™K™Ù]
-İY\İÛÛÚÚYS˜[YJOË˜[YK›ØÙ\ÜË™[‹‘UT—ĞUUÔÑPÔ‘U
-CBˆYˆ
-ZY
-H™]\›ˆ˜[ÙCBˆÛÛœİ\™Ù]H]ØZ]Ù]İ\ÙZÛY
-Ù\ÜÚ[Û‹\Ù\‹šYÙ\ÜÚ[Û‹\Ù\‹›˜[YH	Ù˜[Z[YZIÊCBˆÛÛœİ[\ÜYH]ØZ]‹˜[œØXİ[ÛŠ\Ş[˜È
-
-HOˆÃBˆÛÛœİÙİY\İHH]ØZ]œÙ[Xİ
-ÈYˆİ\ÙZÛËšYJK™œ›ÛJİ\ÙZÛÊKÚ\™J[™
-Bˆ\Jİ\ÙZÛËšYY
-K\Jİ\ÙZÛË\Ù\’Y	ÙİY\İ‰È
-ÈY
-KBˆ
-JK™›ÜŠ	İ\]IÊCBˆYˆ
-YİY\İİY\İšYOOH\™Ù]
-H™]\›ˆ˜[ÙCBˆ]ØZ]\]J[™[ÜR][\ÊKœÙ]
-Èİ\ÙZÛYˆ\™Ù]\Ù\’YˆÙ\ÜÚ[Û‹\Ù\‹šYJKÚ\™J\J[™[ÜR][\Ëšİ\ÙZÛYY
-JCBˆ]ØZ]\]JÚÜ[™Ò][\ÊKœÙ]
-Èİ\ÙZÛYˆ\™Ù]\Ù\’YˆÙ\ÜÚ[Û‹\Ù\‹šYJKÚ\™J\JÚÜ[™Ò][\Ëšİ\ÙZÛYY
-JCBˆ™]\›ˆYCBˆJCBˆYˆ
-[\ÜY
-HÃBˆÛÛÚÚYTİÜ™KœÙ]
-İY\İÛÛÚÚYS˜[YK	ÉËÈÛ›NˆYKÙXİ\™Nˆ›ØÙ\ÜË™[‹““ÑWÑS•ˆOOH	Ü›ÙXİ[Û‰ËØ[YTÚ]Nˆ	Û^	Ë]ˆ	ËÉËX^YÙNˆJCBˆ™]˜[Y]T]
-	ËÉÊCBˆCBˆ™]\›ˆ[\ÜYBŸCB
+async function vehicleHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureVehiclesTable()
+  return householdId
+}
+
+function validateVehicle(input: VehicleInput) {
+  const name = String(input.name ?? '').trim().slice(0, 80)
+  const plate = String(input.plate ?? '').trim().toUpperCase().slice(0, 20)
+  const mileage = Number(input.mileage)
+  if (!name || !vehicleFuelTypes.some(f => f === input.fuel)) throw new Error('CompleteazÄƒ numele È™i tipul de combustibil.')
+  if (!Number.isInteger(mileage) || mileage < 0 || mileage > 9999999) throw new Error('Kilometraj invalid.')
+  const dates = [input.itpDate, input.rcaDate, input.cascoDate, input.vignetteDate].map(v => String(v ?? ''))
+  if (dates.some(v => v && !validDateOnly(v))) throw new Error('Una dintre date nu este validÄƒ.')
+  return { name, plate, mileage, fuel: input.fuel, itpDate: dates[0] || null, rcaDate: dates[1] || null,
+    cascoDate: dates[2] || null, vignetteDate: dates[3] || null }
+}
+
+import { checkEntry, type Entry } from '@/lib/auto-journal'
+
+export async function addAutoEntry(id: string, e: Entry) {
+  const householdId = await vehicleHousehold()
+  checkEntry(e, new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' }).format(new Date()))
+  const result = await db.execute(sql`WITH car AS (
+    UPDATE household_vehicle SET mileage = greatest(mileage, ${e.km}), "updatedAt" = now()
+    WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id, fuel
+  ) INSERT INTO vehicle_journal (id,"vehicleId",kind,date,km,amount,unit,cost,note,"nextKm","nextDate")
+    SELECT ${randomUUID()}, id, ${e.kind}, ${e.date}, ${e.km}, ${e.amount},
+    CASE WHEN fuel = 'electric' THEN 'kWh' ELSE 'l' END, ${e.cost}, ${e.note.trim()}, ${e.nextKm}, ${e.nextDate}
+    FROM car RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehicul indisponibil.')
+  revalidatePath('/auto')
+}
+
+export async function removeAutoEntry(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_journal j USING household_vehicle v
+    WHERE j.id = ${id} AND v.id = j."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
+
+export async function getHouseholdVehicles() {
+  const householdId = await vehicleHousehold()
+  const vehicles = await db.execute<VehicleRow>(sql`SELECT id, name, plate, fuel, mileage,
+    coalesce("itpDate", '') AS "itpDate", coalesce("rcaDate", '') AS "rcaDate",
+    coalesce("cascoDate", '') AS "cascoDate", coalesce("vignetteDate", '') AS "vignetteDate"
+    FROM household_vehicle WHERE "householdId" = ${householdId} ORDER BY name`)
+  const logs = await db.execute<FuelRow>(sql`SELECT l.id, l."vehicleId", l.km, l.litres, l.date
+    FROM vehicle_fuel_log l JOIN household_vehicle v ON v.id = l."vehicleId"
+    WHERE v."householdId" = ${householdId} ORDER BY l.date DESC, l."createdAt" DESC LIMIT 200`)
+  const totals = await db.execute<{ vehicleId: string; km: string; litres: string }>(sql`SELECT l."vehicleId",
+    sum(l.km)::text AS km, sum(l.litres)::text AS litres FROM vehicle_fuel_log l
+    JOIN household_vehicle v ON v.id = l."vehicleId" WHERE v."householdId" = ${householdId} GROUP BY l."vehicleId"`)
+  const journal = await db.execute<Entry & { id: string; vehicleId: string; unit: string }>(sql`
+    SELECT j.id,j."vehicleId",j.kind,j.date,j.km,j.amount::float8 AS amount,j.unit,j.cost::float8 AS cost,
+      j.note,j."nextKm",j."nextDate" FROM vehicle_journal j JOIN household_vehicle v ON v.id=j."vehicleId"
+    WHERE v."householdId"=${householdId} ORDER BY j.date DESC,j.km DESC,j.created DESC`)
+  return { journal: journal.rows, vehicles: vehicles.rows, logs: logs.rows, totals: totals.rows }
+}
+
+export async function saveHouseholdVehicle(id: string | null, input: VehicleInput) {
+  const householdId = await vehicleHousehold()
+  const v = validateVehicle(input)
+  if (id) {
+    const result = await db.execute(sql`UPDATE household_vehicle SET name = ${v.name}, plate = ${v.plate},
+      fuel = ${v.fuel}, mileage = ${v.mileage}, "itpDate" = ${v.itpDate}, "rcaDate" = ${v.rcaDate},
+      "cascoDate" = ${v.cascoDate}, "vignetteDate" = ${v.vignetteDate}, "updatedAt" = now()
+      WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+    if (!result.rows.length) throw new Error('Vehiculul nu a fost gÄƒsit.')
+  } else {
+    await db.execute(sql`INSERT INTO household_vehicle
+      (id, "householdId", name, plate, fuel, mileage, "itpDate", "rcaDate", "cascoDate", "vignetteDate")
+      VALUES (${randomUUID()}, ${householdId}, ${v.name}, ${v.plate}, ${v.fuel}, ${v.mileage},
+      ${v.itpDate}, ${v.rcaDate}, ${v.cascoDate}, ${v.vignetteDate})`)
+  }
+  revalidatePath('/auto')
+}
+
+export async function deleteHouseholdVehicle(id: string) {
+  const householdId = await vehicleHousehold()
+  const result = await db.execute(sql`DELETE FROM household_vehicle WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost gÄƒsit.')
+  revalidatePath('/auto')
+}
+
+export async function addVehicleFuelLog(vehicleId: string, km: number, litres: number, date: string) {
+  const householdId = await vehicleHousehold()
+  if (!Number.isInteger(km) || km < 1 || km > 100000 || !Number.isFinite(litres)
+    || litres < 0.001 || litres > 10000 || !validDateOnly(date)) throw new Error('CompleteazÄƒ distanÈ›a, litrii È™i data corect.')
+  const result = await db.execute(sql`INSERT INTO vehicle_fuel_log (id, "vehicleId", km, litres, date)
+    SELECT ${randomUUID()}, id, ${km}, ${litres.toFixed(3)}, ${date} FROM household_vehicle
+    WHERE id = ${vehicleId} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost gÄƒsit.')
+  revalidatePath('/auto')
+}
+
+export async function deleteVehicleFuelLog(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_fuel_log l USING household_vehicle v
+    WHERE l.id = ${id} AND v.id = l."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
+
+async function getAuthenticatedUserForUtilities() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) throw new Error('AutentificÄƒ-te pentru a accesa secÈ›iunea UtilitÄƒÈ›i.')
+  return session.user
+}
+
+async function getUser() {
+  const user = await getCurrentCasaSmartUser()
+  if (user) return user
+  throw new Error('Sesiunea a expirat. AutentificÄƒ-te din nou.')
+}
+
+async function getHouseholdId(userId: string, displayName: string) {
+  await ensureInventoryPhotoColumn()
+  if (isGuestUserId(userId)) {
+    const id = userId.slice(6)
+    await db.transaction(async (tx) => {
+      await tx.insert(households).values({ id, userId, name: 'Casa vizitatorului' }).onConflictDoNothing()
+      await tx.insert(householdMembers).values({ id: 'guest-member:' + id, householdId: id, userId, role: 'owner' }).onConflictDoNothing()
+    })
+    return id
+  }
+  const [membership] = await db
+    .select({ householdId: householdMembers.householdId })
+    .from(householdMembers)
+    .where(eq(householdMembers.userId, userId))
+    .orderBy(desc(householdMembers.joinedAt))
+    .limit(1)
+
+  if (membership) return membership.householdId
+
+  const id = randomUUID()
+  await db.insert(households).values({ id, userId, name: `Casa ${displayName}` })
+  await db.insert(householdMembers).values({ id: randomUUID(), householdId: id, userId, role: 'owner' })
+  return id
+}
+
+function isValidDateOnly(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00.000Z`)
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
+function isUtilityBillId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+}
+
+function cleanName(value: string) {
+  const name = String(value ?? '').trim().slice(0, 100)
+  if (!name) throw new Error('Introdu un nume pentru produs.')
+  return name
+}
+
+async function loadDashboardDataForUser(user: { id: string; name: string; email: string }) {
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
+  const [inventory, shopping, members, householdPreference, userPreference] = await Promise.all([
+    db.select({
+      id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
+      name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
+      unit: inventoryItems.unit, minimum: inventoryItems.minimum, barcode: inventoryItems.barcode,
+      hasPhoto: sql<boolean>`${inventoryItems.photo} IS NOT NULL`,
+      updatedAt: inventoryItems.updatedAt, createdAt: inventoryItems.createdAt,
+    }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
+    db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
+    db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
+    db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
+    db.execute<{ accentId: string }>(sql`SELECT "accentId" FROM user_customization WHERE "userId" = ${user.id} LIMIT 1`),
+  ])
+  const storedAccent = userPreference.rows[0]?.accentId
+  const accentId = accentColors.some(color => color.id === storedAccent) ? storedAccent! : 'forest'
+  const storedCategories = householdPreference.rows[0]?.customCategories
+  const customCategories = normalizeCustomCategories(typeof storedCategories === 'string'
+    ? JSON.parse(storedCategories) : storedCategories)
+
+  return {
+    user: { id: user.id, name: user.name, email: user.email },
+    household: { id: householdId, name: household?.name ?? 'Casa familiei', members: members.length },
+    inventory: inventory.map((item) => ({ ...item, quantity: Number(item.quantity), minimum: Number(item.minimum) })),
+    shopping: shopping.map((item) => ({ ...item, quantity: Number(item.quantity), estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice) })),
+    customization: { accentId, categories: [...defaultInventoryCategories, ...customCategories], customCategories },
+  }
+}
+
+export async function getDashboardData() {
+  return loadDashboardDataForUser(await getUser())
+}
+
+export async function getAuthenticatedDashboardData() {
+  return loadDashboardDataForUser(await getAuthenticatedUserForUtilities())
+}
+
+export async function setUserAccent(accentId: string) {
+  const accent = accentColors.find(color => color.id === accentId)
+  if (!accent) throw new Error('Alege o culoare din paletÄƒ.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  await db.execute(sql`INSERT INTO user_customization ("userId", "accentId") VALUES (${user.id}, ${accent.id})
+    ON CONFLICT ("userId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function addHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  if (current.length >= 40) throw new Error('PoÈ›i avea cel mult 40 de categorii personalizate.')
+  if (current.some(item => item.toLocaleLowerCase('ro-RO') === name.toLocaleLowerCase('ro-RO'))) throw new Error('Categoria existÄƒ deja.')
+  const next = [...current, name]
+  await db.execute(sql`INSERT INTO household_customization ("householdId", "customCategories") VALUES (${householdId}, ${JSON.stringify(next)}::jsonb)
+    ON CONFLICT ("householdId") DO UPDATE SET "customCategories" = EXCLUDED."customCategories", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function removeHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  const next = current.filter(item => item.toLocaleLowerCase('ro-RO') !== name.toLocaleLowerCase('ro-RO'))
+  if (next.length === current.length) throw new Error('Categoria personalizatÄƒ nu a fost gÄƒsitÄƒ.')
+  await db.execute(sql`UPDATE inventory_item SET category = 'Altele' WHERE "householdId" = ${householdId} AND lower(category) = lower(${name})`)
+  await db.execute(sql`UPDATE household_customization SET "customCategories" = ${JSON.stringify(next)}::jsonb, "updatedAt" = NOW() WHERE "householdId" = ${householdId}`)
+  revalidatePath('/')
+}
+
+export async function getUtilityBills() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  await ensureUtilityPaymentsTable()
+  const bills = await db.select().from(utilityBills)
+    .where(eq(utilityBills.householdId, householdId))
+    .orderBy(asc(utilityBills.dueDate), desc(utilityBills.createdAt))
+  const payments = await db.select({
+    billId: utilityPayments.billId, status: utilityPayments.status, providerKey: utilityPayments.providerKey,
+    providerReference: utilityPayments.providerReference, hasToken: sql<boolean>` ${utilityPayments.providerSecretEncrypted} IS NOT NULL`,
+  }).from(utilityPayments).where(eq(utilityPayments.householdId, householdId)).orderBy(desc(utilityPayments.createdAt))
+  const latestPayments = new Map<string, (typeof payments)[number]>()
+  for (const payment of payments) if (!latestPayments.has(payment.billId)) latestPayments.set(payment.billId, payment)
+  const localDemo = isLocalPaymentDemo()
+
+  return bills.map((bill) => ({
+    paymentStatus: latestPayments.get(bill.id)?.status ?? null,
+    paymentMode: latestPayments.get(bill.id)?.providerKey === 'casasmart-local-demo' || localDemo ? 'demo' : latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
+    canCheckPayment: !!(latestPayments.get(bill.id)?.providerReference && latestPayments.get(bill.id)?.hasToken
+      && latestPayments.get(bill.id)?.providerKey === 'smartpay-' + (process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox')),
+    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '')
+      && (localDemo || canStartSmartPay(bill.provider, !!bill.referenceEncrypted)),
+    id: bill.id,
+    provider: bill.provider,
+    serviceType: bill.serviceType,
+    amount: Number(bill.amount),
+    currency: bill.currency,
+    dueDate: bill.dueDate,
+    billingPeriod: bill.billingPeriod,
+    referenceHint: utilityBillReferenceHint(bill.referenceEncrypted, householdId, bill.id),
+    paid: bill.paid,
+    paidAt: bill.paidAt?.toISOString() ?? null,
+    createdAt: bill.createdAt.toISOString(),
+  }))
+}
+
+export async function getUtilityBillReferenceAvailability() {
+  await getAuthenticatedUserForUtilities()
+  return isUtilityBillReferenceConfigured()
+}
+
+type UtilityBillInput = { provider: string; serviceType: string; amount: number; dueDate: string; billingPeriod: string; reference?: string }
+
+function validateUtilityBill(input: UtilityBillInput) {
+  const provider = String(input.provider ?? '').trim().slice(0, 100)
+  const serviceType = String(input.serviceType ?? '')
+  const allowedServices = ['electricity', 'gas', 'water', 'internet', 'mobile', 'other']
+  const amount = Number(input.amount)
+  const dueDate = String(input.dueDate ?? '')
+  const billingPeriod = String(input.billingPeriod ?? '')
+  if (!provider) throw new Error('Introdu numele furnizorului.')
+  if (!allowedServices.includes(serviceType)) throw new Error('Alege un tip valid de utilitate.')
+  const cents = Math.round(amount * 100)
+  if (!Number.isFinite(amount) || cents < 1 || amount > 1000000 || Math.abs(amount * 100 - cents) > 0.000001) throw new Error('Introdu o sumÄƒ validÄƒ Ã®n lei, cu cel mult douÄƒ zecimale.')
+  if (!isValidDateOnly(dueDate)) throw new Error('Introdu o datÄƒ realÄƒ pentru scadenÈ›Äƒ.')
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingPeriod)) throw new Error('Alege luna facturii.')
+  return { provider, serviceType, amount: amount.toFixed(2), dueDate, billingPeriod }
+}
+
+export async function addUtilityBill(input: UtilityBillInput) {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityBillsTable()
+  const values = validateUtilityBill(input)
+  const id = randomUUID()
+  const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, id)
+  await db.insert(utilityBills).values({
+    id, householdId, userId: user.id, ...values, referenceEncrypted, currency: 'RON',
+  })
+  revalidatePath('/utilities')
+}
+
+export async function updateUtilityBill(id: string, input: UtilityBillInput) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectatÄƒ nu este validÄƒ.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const values = validateUtilityBill(input)
+  await ensureUtilityPaymentsTable()
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ paid: utilityBills.paid, provider: utilityBills.provider }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost gÄƒsitÄƒ Ã®n gospodÄƒrie.')
+    if (bill.paid) throw new Error('O facturÄƒ achitatÄƒ nu poate fi modificatÄƒ.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments)
+      .where(and(eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId))).limit(1)
+    if (payment) throw new Error('Factura are istoric de platÄƒ È™i nu poate fi modificatÄƒ.')
+    await tx.update(utilityBills).set({ ...values, ...(bill.provider !== values.provider ? { referenceEncrypted: null } : {}), updatedAt: new Date() }).where(eq(utilityBills.id, id))
+  })
+  revalidatePath('/utilities')
+}
+
+export async function setUtilityBillReference(id: string, reference: string) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectatÄƒ nu este validÄƒ.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityPaymentsTable()
+  const referenceEncrypted = encryptUtilityBillReference(reference, householdId, id)
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ id: utilityBills.id }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost gÄƒsitÄƒ Ã®n gospodÄƒrie.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) throw new Error('ReferinÈ›a unei facturi cu platÄƒ activÄƒ sau confirmatÄƒ nu poate fi modificatÄƒ.')
+    await tx.update(utilityBills).set({ referenceEncrypted, updatedAt: new Date() }).where(eq(utilityBills.id, id))
+  })
+  revalidatePath('/utilities')
+}
+
+export async function markUtilityBillPaid(id: string, paid: boolean) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectatÄƒ nu este validÄƒ.')
+  if (typeof paid !== 'boolean') throw new Error('Starea plÄƒÈ›ii nu este validÄƒ.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityPaymentsTable()
+  await db.transaction(async (tx) => {
+    const [bill] = await tx.select({ id: utilityBills.id }).from(utilityBills)
+      .where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+    if (!bill) throw new Error('Factura nu a fost gÄƒsitÄƒ Ã®n gospodÄƒrie.')
+    const [payment] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) throw new Error('Starea unei plÄƒÈ›i online nu poate fi modificatÄƒ manual.')
+    await tx.update(utilityBills).set({ paid, paidAt: paid ? new Date() : null, updatedAt: new Date() }).where(eq(utilityBills.id, id))
+  })
+  revalidatePath('/utilities')
+}
+
+export async function getUtilityPaymentQuote(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validÄƒ.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      await ensureUtilityPaymentsTable()
+      const [bill] = await db.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).limit(1)
+      if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilÄƒ pentru simulare.')
+      const [active] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+        eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+        inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+      )).limit(1)
+      if (active) throw new UtilityPaymentError('Factura are deja o platÄƒ simulatÄƒ sau Ã®n verificare.')
+      return { ok: true as const, quote: {
+        provider: bill.provider, amount: bill.amount, currency: bill.currency, mode: 'demo' as const,
+        creditorName: 'Simulare localÄƒ CasaSmart', creditorIban: 'Nu se transferÄƒ bani',
+        referenceHint: bill.referenceEncrypted ? utilityBillReferenceHint(bill.referenceEncrypted, householdId, bill.id) : 'Demo local',
+        token: 'casasmart-local-demo-v1',
+      } }
+    }
+    return { ok: true as const, quote: await getSmartPayQuote(householdId, id, user.id) }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Datele plÄƒÈ›ii nu pot fi verificate acum.' }
+  }
+}
+
+export async function startUtilityPayment(id: string, quoteToken: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validÄƒ.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      if (quoteToken !== 'casasmart-local-demo-v1') throw new UtilityPaymentError('Confirmarea simulÄƒrii nu este validÄƒ.')
+      await ensureUtilityPaymentsTable()
+      const paymentId = randomUUID()
+      await db.transaction(async (tx) => {
+        const [bill] = await tx.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+        if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilÄƒ pentru simulare.')
+        const [active] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+          eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+          inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+        )).limit(1)
+        if (active) throw new UtilityPaymentError('Factura are deja o platÄƒ simulatÄƒ sau Ã®n verificare.')
+        await tx.insert(utilityPayments).values({
+          id: paymentId, householdId, billId: id, providerKey: 'casasmart-local-demo', status: 'succeeded',
+          amount: bill.amount, currency: bill.currency, idempotencyKey: randomUUID(),
+          providerReference: 'local-demo-' + randomUUID(), confirmedAt: new Date(),
+        })
+      })
+      revalidatePath('/utilities')
+      return { ok: true as const, redirectUrl: '/utilities?payment=simulated' }
+    }
+    const result = await beginSmartPay(householdId, id, user.id, quoteToken)
+    revalidatePath('/utilities')
+    return { ok: true as const, redirectUrl: result.redirectUrl }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Plata nu poate fi iniÈ›iatÄƒ acum. VerificÄƒ starea Ã®nainte de a Ã®ncerca din nou.' }
+  }
+}
+
+export async function checkUtilityPayment(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validÄƒ.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    const result = await checkSmartPay(householdId, id)
+    revalidatePath('/utilities')
+    return { ok: true as const, state: result.state, requiresSignature: result.requiresSignature, signatureUrl: result.signatureUrl }
+  } catch (error) {
+    return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Starea plÄƒÈ›ii nu poate fi verificatÄƒ acum.' }
+  }
+}
+
+function hasUtilityPaymentBillConstraint(error: unknown) {
+  let current: unknown = error
+  for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth += 1) {
+    const details = current as { code?: unknown; constraint?: unknown; cause?: unknown }
+    if (details.code === '23503' && details.constraint === 'utility_payment_bill_household_fk') return true
+    current = details.cause
+  }
+  return false
+}
+
+export async function deleteUtilityBill(id: string) {
+  if (!isUtilityBillId(id)) throw new Error('Factura selectatÄƒ nu este validÄƒ.')
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityPaymentsTable()
+  const [payment] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+    eq(utilityPayments.billId, id),
+    eq(utilityPayments.householdId, householdId),
+  )).limit(1)
+  if (payment) throw new Error('Factura are istoric de platÄƒ È™i nu poate fi È™tearsÄƒ.')
+
+  try {
+    await db.delete(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId)))
+  } catch (error) {
+    if (hasUtilityPaymentBillConstraint(error)) {
+      throw new Error('Factura are istoric de platÄƒ È™i nu poate fi È™tearsÄƒ.')
+    }
+    throw error
+  }
+  revalidatePath('/utilities')
+}
+
+
+export async function addInventoryItem(input: { name: string; category: string; quantity: number; unit: string; minimum: number; barcode?: string; photo?: string }) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const name = cleanName(input.name)
+  await ensureHouseholdCustomizationTable()
+  const preference = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const storedCategories = preference.rows[0]?.customCategories
+  const allowedCategories = [...defaultInventoryCategories, ...normalizeCustomCategories(typeof storedCategories === 'string' ? JSON.parse(storedCategories) : storedCategories)]
+  const category = String(input.category || 'Altele').trim()
+  if (!allowedCategories.includes(category)) throw new Error('Alege o categorie disponibilÄƒ Ã®n gospodÄƒrie.')
+  const photo = String(input.photo ?? '')
+  if (photo && (!photo.startsWith('data:image/jpeg;base64,') || photo.length > 420_000)) {
+    throw new Error('Fotografia este prea mare. ÃncearcÄƒ din nou cu o imagine mai micÄƒ.')
+  }
+  const quantity = Number(input.quantity)
+  const minimum = Number(input.minimum)
+  if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(minimum) || minimum < 0) throw new Error('Cantitatea sau pragul minim nu este valid.')
+
+  await db.insert(inventoryItems).values({
+    id: randomUUID(), householdId, userId: user.id, name,
+    category: category.slice(0, 40),
+    quantity: String(quantity), unit: String(input.unit || 'buc').slice(0, 16),
+    minimum: String(minimum), barcode: input.barcode?.trim().slice(0, 80) || null, photo: photo || null,
+  })
+  if (quantity <= minimum) await addShoppingIfMissing(householdId, user.id, name, input.unit || 'buc')
+  revalidatePath('/')
+}
+
+
+function productCatalogResult(item: typeof productCatalog.$inferSelect) {
+  return {
+    name: item.name,
+    brand: item.brand,
+    quantity: item.quantity,
+    categories: item.categories,
+    productType: item.productType,
+    category: item.category,
+    imageUrl: item.imageUrl,
+    productUrl: item.productUrl,
+  }
+}
+
+export async function lookupProductByBarcode(value: string) {
+  const barcode = String(value ?? '').replace(/\\D/g, '').slice(0, 80)
+  if (!barcode) return null
+
+  await ensureProductCatalogTable()
+  const [cached] = await db.select().from(productCatalog).where(eq(productCatalog.barcode, barcode)).limit(1)
+  if (cached) return productCatalogResult(cached)
+
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const [householdItem] = await db.select({
+    name: inventoryItems.name,
+    category: inventoryItems.category,
+  }).from(inventoryItems).where(and(
+    eq(inventoryItems.householdId, householdId),
+    eq(inventoryItems.barcode, barcode),
+  )).limit(1)
+  if (householdItem) {
+    return {
+      name: householdItem.name,
+      brand: '',
+      quantity: '',
+      categories: householdItem.category,
+      productType: 'Produs',
+      category: householdItem.category,
+      imageUrl: '',
+      productUrl: '',
+    }
+  }
+
+  const params = new URLSearchParams({
+    product_type: 'all',
+    lc: 'ro',
+    tags_lc: 'ro',
+    cc: 'ro',
+    fields: 'product_name,product_name_ro,brands,quantity,categories,categories_tags,product_type,image_front_url,url',
+  })
+  const response = await fetch(`https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(barcode)}?${params}`, {
+    headers: { 'User-Agent': 'CasaSmart/1.0 (https://casasmart-setup.vercel.app)' },
+    signal: AbortSignal.timeout(7000),
+    cache: 'no-store',
+  })
+  if (!response.ok) return null
+
+  const result = await response.json() as {
+    status?: string
+    product?: {
+      product_name_ro?: string
+      product_name?: string
+      brands?: string
+      quantity?: string
+      categories?: string
+      categories_tags?: Array<string | { lc_name?: string; name?: string }>
+      product_type?: string
+      image_front_url?: string
+      url?: string
+    }
+    product_type?: string
+  }
+  if (!result.product || result.status === 'failure') return null
+
+  const product = result.product
+  const name = product.product_name_ro?.trim() || product.product_name?.trim() || ''
+  if (!name) return null
+  const productType = String(product.product_type || result.product_type || '').toLowerCase()
+  const category = productType === 'food' ? 'Alimente' : productType === 'beauty' ? 'IgienÄƒ' : 'Altele'
+  const catalogCategory = Array.isArray(product.categories_tags)
+    ? product.categories_tags.map((tag) => typeof tag === 'string' ? tag.replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ') : tag.lc_name || tag.name || '').filter(Boolean).slice(0, 3).join(', ')
+    : ''
+  const categories = catalogCategory || product.categories?.split(',').map((item) => item.trim()).filter(Boolean).slice(0, 3).join(', ') || ''
+  const productDetails = {
+    name: name.slice(0, 200),
+    brand: product.brands?.trim().slice(0, 200) || '',
+    quantity: product.quantity?.trim().slice(0, 100) || '',
+    categories: categories.slice(0, 500),
+    productType: productType === 'food' ? 'Aliment' : productType === 'beauty' ? 'Produs de igienÄƒ sau cosmetic' : productType === 'petfood' ? 'HranÄƒ pentru animale' : 'Produs',
+    category,
+    imageUrl: product.image_front_url?.trim().slice(0, 500) || '',
+    productUrl: product.url?.trim().slice(0, 500) || '',
+  }
+
+  await db.insert(productCatalog).values({
+    barcode,
+    ...productDetails,
+    source: 'open-food-facts',
+  }).onConflictDoUpdate({
+    target: productCatalog.barcode,
+    set: { ...productDetails, source: 'open-food-facts', updatedAt: new Date() },
+  })
+
+  return productDetails
+}
+
+export async function searchProductsByName(value: string) {
+  const query = String(value ?? '').trim().replace(/\s+/g, ' ').slice(0, 80)
+  if (query.length < 3) return []
+
+  await ensureProductCatalogTable()
+  const pattern = '%' + query.replace(/[\\%_]/g, '\\$&') + '%'
+  const namePrefix = query + '%'
+  const isRomanianBeerQuery = query.toLocaleLowerCase('ro-RO') === 'bere'
+  const categoryPatterns = isRomanianBeerQuery ? [pattern, '%beer%'] : [pattern]
+  const categoryConditions = categoryPatterns.map((categoryPattern) => ilike(productCatalog.categories, categoryPattern))
+  const catalogMatches = await db.select().from(productCatalog)
+    .where(or(
+      ilike(productCatalog.name, pattern),
+      ilike(productCatalog.brand, pattern),
+      ...categoryConditions,
+    ))
+    .orderBy(
+      sql<number>`CASE
+        WHEN lower(${productCatalog.name}) = lower(${query}) THEN 0
+        WHEN ${productCatalog.name} ILIKE ${namePrefix} THEN 1
+        WHEN ${productCatalog.brand} ILIKE ${namePrefix} THEN 2
+        WHEN ${productCatalog.categories} ILIKE ${pattern} OR (${isRomanianBeerQuery} AND ${productCatalog.categories} ILIKE '%beer%') THEN 3
+        ELSE 4
+      END`,
+      asc(productCatalog.name),
+      desc(productCatalog.updatedAt),
+    )
+    .limit(8)
+
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const inventoryMatches = await db.select({
+    barcode: inventoryItems.barcode,
+    name: inventoryItems.name,
+    category: inventoryItems.category,
+  }).from(inventoryItems).where(and(
+    eq(inventoryItems.householdId, householdId),
+    ilike(inventoryItems.name, pattern),
+  )).limit(8)
+
+  const results = new Map<string, {
+    barcode: string | null
+    suggestion?: boolean
+    name: string
+    brand: string
+    quantity: string
+    categories: string
+    productType: string
+    category: string
+    imageUrl: string
+    productUrl: string
+  }>()
+
+  for (const item of catalogMatches) {
+    if (!results.has(item.barcode)) {
+      results.set(item.barcode, { ...productCatalogResult(item), barcode: item.barcode })
+    }
+  }
+  for (const item of inventoryMatches) {
+    if (!item.barcode || results.has(item.barcode)) continue
+    results.set(item.barcode, {
+      barcode: item.barcode,
+      name: item.name,
+      brand: '',
+      quantity: '',
+      categories: item.category,
+      productType: 'Produs',
+      category: item.category,
+      imageUrl: '',
+      productUrl: '',
+    })
+  }
+  const catalogResults = [...results.values()].slice(0, 8)
+  const suggestions = searchLocalProductSuggestions(query, 8).map((item) => ({
+    ...item,
+    quantity: '',
+    barcode: null,
+    productType: 'Sugestie orientativÄƒ',
+    imageUrl: '',
+    productUrl: '',
+    suggestion: true,
+  }))
+  return [...catalogResults, ...suggestions]
+}
+async function addShoppingIfMissing(householdId: string, userId: string, name: string, unit: string) {
+  const [existing] = await db.select({ id: shoppingItems.id }).from(shoppingItems).where(and(
+    eq(shoppingItems.householdId, householdId), eq(shoppingItems.name, name), eq(shoppingItems.checked, false),
+  )).limit(1)
+  if (!existing) await db.insert(shoppingItems).values({ id: randomUUID(), householdId, userId, name, unit: String(unit || 'buc').slice(0, 16) })
+}
+
+export async function consumeInventoryItem(id: string, amount = 1) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const [item] = await db.select().from(inventoryItems).where(and(eq(inventoryItems.id, id), eq(inventoryItems.householdId, householdId))).limit(1)
+  if (!item) throw new Error('Produsul nu a fost gÄƒsit.')
+  const quantity = Math.max(0, Number(item.quantity) - Math.max(0.01, Number(amount) || 1))
+  await db.update(inventoryItems).set({ quantity: String(quantity), updatedAt: new Date() }).where(and(eq(inventoryItems.id, id), eq(inventoryItems.householdId, householdId)))
+  if (quantity <= Number(item.minimum)) await addShoppingIfMissing(householdId, user.id, item.name, item.unit)
+  revalidatePath('/')
+}
+
+export async function addShoppingItem(input: { name: string; quantity?: number; unit?: string; estimatedPrice?: number | null }) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const name = cleanName(input.name)
+  const quantity = Number(input.quantity ?? 1)
+  const estimatedPrice = input.estimatedPrice === null || input.estimatedPrice === undefined || input.estimatedPrice === 0 ? null : Number(input.estimatedPrice)
+  if (!Number.isFinite(quantity) || quantity <= 0 || (estimatedPrice !== null && (!Number.isFinite(estimatedPrice) || estimatedPrice < 0))) throw new Error('Cantitatea sau preÈ›ul nu este valid.')
+  await db.insert(shoppingItems).values({ id: randomUUID(), householdId, userId: user.id, name, quantity: String(quantity), unit: String(input.unit || 'buc').slice(0, 16), estimatedPrice: estimatedPrice === null ? null : String(estimatedPrice) })
+  revalidatePath('/')
+}
+
+export async function addPantryStarterPack() {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const starterItems = [
+    { name: 'FÄƒinÄƒ', quantity: '1', unit: 'pachet' },
+    { name: 'MÄƒlai', quantity: '1', unit: 'pachet' },
+    { name: 'ZahÄƒr', quantity: '1', unit: 'pachet' },
+    { name: 'ApÄƒ platÄƒ', quantity: '1', unit: 'bax' },
+    { name: 'Condimente', quantity: '1', unit: 'set' },
+  ]
+  const existing = await db.select({ name: shoppingItems.name }).from(shoppingItems).where(and(
+    eq(shoppingItems.householdId, householdId), eq(shoppingItems.checked, false),
+  ))
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('ro-RO').trim()
+  const existingNames = new Set(existing.map((item) => normalize(item.name)))
+  const missingItems = starterItems.filter((item) => !existingNames.has(normalize(item.name)))
+  if (missingItems.length) {
+    await db.insert(shoppingItems).values(missingItems.map((item) => ({
+      id: randomUUID(), householdId, userId: user.id, ...item,
+    })))
+    revalidatePath('/')
+  }
+  return { added: missingItems.length, alreadyPresent: starterItems.length - missingItems.length }
+}
+
+export async function toggleShoppingItem(id: string) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const [item] = await db.select().from(shoppingItems).where(and(eq(shoppingItems.id, id), eq(shoppingItems.householdId, householdId))).limit(1)
+  if (!item) throw new Error('Produsul nu a fost gÄƒsit pe listÄƒ.')
+  await db.update(shoppingItems).set({ checked: !item.checked }).where(and(eq(shoppingItems.id, id), eq(shoppingItems.householdId, householdId)))
+  revalidatePath('/')
+}
+
+export async function deleteShoppingItem(id: string) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await db.delete(shoppingItems).where(and(eq(shoppingItems.id, id), eq(shoppingItems.householdId, householdId)))
+  revalidatePath('/')
+}
+
+export async function deleteInventoryItem(id: string) {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await db.delete(inventoryItems).where(and(eq(inventoryItems.id, id), eq(inventoryItems.householdId, householdId)))
+  revalidatePath('/')
+}
+
+export async function createHouseholdInvite() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return null
+  const user = session.user
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const token = 'v2_' + randomBytes(24).toString('base64url')
+  const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+  await db.insert(householdInvites).values({ id: randomUUID(), householdId, userId: user.id, token, expiresAt })
+  const origin = process.env.BETTER_AUTH_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : process.env.V0_RUNTIME_URL ?? 'http://localhost:3000')
+  return `${origin.replace(/\/$/, '')}/join/${token}`
+}
+
+export async function acceptHouseholdInvite(token: string) {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) throw new Error('AutentificÄƒ-te pentru a accepta invitaÈ›ia.')
+  if (typeof token !== 'string' || !/^v2_[A-Za-z0-9_-]{32}$/.test(token)) {
+    throw new Error('InvitaÈ›ia a expirat sau nu mai este validÄƒ. Cere un link nou.')
+  }
+  const user = session.user
+  const [invite] = await db.select().from(householdInvites).where(and(eq(householdInvites.token, token), gt(householdInvites.expiresAt, new Date()))).limit(1)
+  if (!invite) throw new Error('InvitaÈ›ia a expirat sau nu este validÄƒ.')
+  const [existingMembership] = await db.select({ id: householdMembers.id }).from(householdMembers).where(and(
+    eq(householdMembers.householdId, invite.householdId), eq(householdMembers.userId, user.id),
+  )).limit(1)
+  if (!existingMembership) {
+    await db.insert(householdMembers).values({ id: randomUUID(), householdId: invite.householdId, userId: user.id, role: 'member' })
+  }
+  revalidatePath('/')
+}
+
+export async function getUtilityBankTransferDetails(id: string) {
+  if (!isUtilityBillId(id)) return { ok: false as const, message: 'Factura nu este validÄƒ.' }
+  try {
+    const user = await getAuthenticatedUserForUtilities()
+    const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    await ensureUtilityPaymentsTable()
+    const [bill] = await db.select().from(utilityBills).where(and(
+      eq(utilityBills.id, id), eq(utilityBills.householdId, householdId),
+    )).limit(1)
+    if (!bill || bill.paid) return { ok: false as const, message: 'Factura nu este disponibilÄƒ pentru transfer.' }
+    const [payment] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+      eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+      inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+    )).limit(1)
+    if (payment) return { ok: false as const, message: 'VerificÄƒ plata existentÄƒ Ã®nainte de un transfer nou.' }
+    const reference = bill.referenceEncrypted ? decryptUtilityBillReference(bill.referenceEncrypted, householdId, id) : null
+    return { ok: true as const, details: { provider: bill.provider, amount: bill.amount, currency: bill.currency, reference } }
+  } catch {
+    return { ok: false as const, message: 'Datele facturii nu pot fi Ã®ncÄƒrcate acum.' }
+  }
+}
+
+export async function getGuestImportAvailable() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return false
+  const id = readGuestSession((await cookies()).get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
+  if (!id) return false
+  const [guest] = await db.select({ id: households.id }).from(households).where(and(
+    eq(households.id, id), eq(households.userId, 'guest:' + id),
+  )).limit(1)
+  if (!guest) return false
+  const [inventory, shopping] = await Promise.all([
+    db.select({ id: inventoryItems.id }).from(inventoryItems).where(eq(inventoryItems.householdId, id)).limit(1),
+    db.select({ id: shoppingItems.id }).from(shoppingItems).where(eq(shoppingItems.householdId, id)).limit(1),
+  ])
+  return inventory.length > 0 || shopping.length > 0
+}
+
+export async function importGuestHousehold() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session?.user) return false
+  const cookieStore = await cookies()
+  const id = readGuestSession(cookieStore.get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
+  if (!id) return false
+  const target = await getHouseholdId(session.user.id, session.user.name || 'familiei')
+  const imported = await db.transaction(async (tx) => {
+    const [guest] = await tx.select({ id: households.id }).from(households).where(and(
+      eq(households.id, id), eq(households.userId, 'guest:' + id),
+    )).for('update')
+    if (!guest || guest.id === target) return false
+    await tx.update(inventoryItems).set({ householdId: target, userId: session.user.id }).where(eq(inventoryItems.householdId, id))
+    await tx.update(shoppingItems).set({ householdId: target, userId: session.user.id }).where(eq(shoppingItems.householdId, id))
+    return true
+  })
+  if (imported) {
+    cookieStore.set(guestCookieName, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 0 })
+    revalidatePath('/')
+  }
+  return imported
+}

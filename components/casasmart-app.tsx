@@ -1,5 +1,559 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛNöñ:-jZ.¶›­–)Ş³RwW6R6Æ–VçBpĞ Ğ¦–×÷'B²fÖ–Ç”'VFvWBÒg&öÒtö6ö×öæVçG2öfÖ–Ç’Ö'VFvWBpĞ¦–×÷'B²W6TVffV7BÂW6TÖVÖòÂW6U&VbÂW6U7FFRÒg&öÒw&V7BpĞ¦–×÷'B²W6U&÷WFW"Òg&öÒvæW‡Böæf–vF–öâpĞ¦–×÷'B°Ğ¢'&÷u&–v‡BÂ&VÆÂÂ&÷†W2Â6ÖW&Â6†V6²Â6†Wg&öäF÷vâÂ6—&6ÆTÆW'BÂ6Æ—&ö&DÆ—7BÂ6÷’ÀĞ¢†÷W6RÂÆVbÂÆöt÷WBÂÖ–çW2Â6¶vRÂÇW2Â6V&6‚Â6†÷–æt&6¶WBÂ7&¶ÆW2ÀĞ¢G&6ƒ"ÂW6W'5&÷VæBÂvÆÆWBÂ‚Â6†&S"Âf–ÆUFW‡BÂ6"ÂW&6VçBÂÆWGFRÂ6WGF–æw3"ÀĞ§Òg&öÒvÇV6–FR×&V7BpĞ¦–×÷'B°Ğ¢FD–çfVçF÷'”—FVÒÂFEçG'•7F'FW%6²ÂFE6†÷–æt—FVÒÂ6öç7VÖT–çfVçF÷'”—FVÒÂ7&VFT†÷W6V†öÆD–çf—FRÂÆöö·W&öGV7D'”&&6öFRÀĞ¢FVÆWFT–çfVçF÷'”—FVÒÂFVÆWFU6†÷–æt—FVÒÂvWDF6†&ö&DFFÂFövvÆU6†÷–æt—FVÒÀĞ¢FEWF–Æ—G”&–ÆÂÂFVÆWFUWF–Æ—G”&–ÆÂÂvWEWF–Æ—G”&–ÆÇ2ÂÖ&µWF–Æ—G”&–ÆÅ–BÂvWEWF–Æ—G”&–ÆÅ&VfW&Væ6Tf–Æ&–Æ—G’Â6WEWF–Æ—G”&–ÆÅ&VfW&Væ6RÂWFFUWF–Æ—G”&–ÆÂÂvWEWF–Æ—G•–ÖVçEV÷FRÂ7F'EWF–Æ—G•–ÖVçBÂ6†V6µWF–Æ—G•–ÖVçBÂ6V&6…&öGV7G4'”æÖRÀĞ¢FD†÷W6V†öÆD6FVv÷'’Â&VÖ÷fT†÷W6V†öÆD6FVv÷'’Â6WEW6W$66VçBÀĞ§Òg&öÒtöö7F–öç2ö666Ö'BpĞ¦–×÷'B²WF„6Æ–VçBÒg&öÒtöÆ–"öWF‚Ö6Æ–VçBpĞ¦–×÷'B²WF–Æ—G”&æµG&ç6fW"Òg&öÒtö6ö×öæVçG2÷WF–Æ—G’Ö&æ²×G&ç6fW"pĞ¦–×÷'B²wVW7D–×÷'Dæ÷F–6RÒg&öÒtö6ö×öæVçG2öwVW7BÖ–×÷'BÖæ÷F–6RpĞ¦–×÷'B²6V&6„'VæFÆVE&öGV7G2Âf–æD'VæFÆVE&öGV7BÒg&öÒtöÆ–"ö'VæFÆVB×&öGV7B×6V&6‚pĞ¦–×÷'B²&&6öFU66ææW$F–ÆörÒg&öÒtö6ö×öæVçG2ö&&6öFR×66ææW"ÖF–ÆörpĞ¦–×÷'B²WF–Æ—G”&–ÆÅFW‡D–×÷'BÒg&öÒtö6ö×öæVçG2÷WF–Æ—G’Ö&–ÆÂ×FW‡BÖ–×÷'BpĞ¦–×÷'B²fV†–6ÆW5f–WrÒg&öÒtö6ö×öæVçG2÷fV†–6ÆW2×f–WrpĞ¦–×÷'B²WF–Æ—G”÷W&F÷$–æ&÷‚Òg&öÒtö6ö×öæVçG2÷WF–Æ—G’Ö÷W&F÷"Ö–æ&÷‚pĞ¦–×÷'B²F—66÷VçG5f–WrÒg&öÒtö6ö×öæVçG2öF—66÷VçG2×f–WrpĞ¦–×÷'BG—R²F—66÷VçDöffW$fVVBÒg&öÒtöÆ–"öF—66÷VçBÖöffW'2pĞ¦–×÷'B²6W76–öå&Vg&W6‚Òg&öÒtö6ö×öæVçG2÷6W76–öâ×&Vg&W6‚pĞ¦–×÷'BG—R²'6UWF–Æ—G”&–ÆÅFW‡BÒg&öÒtöÆ–"÷WF–Æ—G’Ö&–ÆÂ×FW‡BæÖ§2pĞ¦–×÷'B²66VçD6öÆ÷'2ÂFVfVÇD–çfVçF÷'”6FVv÷&–W2Òg&öÒtöÆ–"ö†÷W6V†öÆBÖ7W7FöÖ—¦F–öâpĞ Ğ§G—RF6†&ö&DFFÒv—FVCÅ&WGW&åG—SÇG—VöbvWDF6†&ö&DFFãàĞ§G—R–çfVçF÷'”—FVÒÒF6†&ö&DFF²v–çfVçF÷'’uÕ¶çVÖ&W%ĞĞ§G—R6†÷–æt—FVÒÒF6†&ö&DFF²w6†÷–æruÕ¶çVÖ&W%ĞĞ§G—Rf–WrÒv÷fW'f–WrrÂv–çfVçF÷'’rÂw6†÷–ærrÂv'VFvWBrÂvF—66÷VçG2rÂwWF–Æ—F–W2rÂvWFòrÂw6WGF–æw2pĞ§G—RWF–Æ—G”&–ÆÂÒv—FVCÅ&WGW&åG—SÇG—VöbvWEWF–Æ—G”&–ÆÇ3ãå¶çVÖ&W%ĞĞ Ğ¦6öç7B6FVv÷'”–6öç3¢&V6÷&CÇ7G&–ærÂG—Vöb6¶vSâÒ°Ğ¢Æ–ÖVçFS¢ÆVbÀĞ¢7W,H<‰¶Væ–S¢7&¶ÆW2ÀĞ¢–v–VìH3¢6¶vRÀĞ¢'V<H7LH7&–S¢6†÷–æt&6¶WBÀĞ¢6<H3¢†÷W6RÀĞ§ĞĞ¦6öç7BÖöæW’ÒæWr–çFÂäçVÖ&W$f÷&ÖB‚w&òÕ$òrÂ²7G–ÆS¢v7W'&Væ7’rÂ7W'&Væ7“¢u$ôârÂÖ†–×VÔg&7F–öäF–v—G3¢ÒĞ Ğ¦W‡÷'BgVæ7F–öâ666Ö'D‡²–æ—F–ÄFFÂ–æ—F–Åf–WrÒv÷fW'f–WrrÂ–æ—F–ÅWF–Æ—G”&–ÆÇ2ÒµÒÂ–æ—F–ÄF—66÷VçDöffW'2Ò²öffW'3¢µÒÂ7FGW3¢wVæ6öæf–wW&VBrÂWFFVDC¢çVÆÂÂ&F—W4¶Ó¢RÂ†4†öÖTÆö6F–öã¢fÇ6RÒÓ¢²–æ—F–ÄFF¢F6†&ö&DFF²–æ—F–Åf–Wsó¢f–Ws²–æ—F–ÅWF–Æ—G”&–ÆÇ3ó¢WF–Æ—G”&–ÆÅµÓ²–æ—F–ÄF—66÷VçDöffW'3ó¢F—66÷VçDöffW$fVVBÒ’°Ğ¢6öç7B&÷WFW"ÒW6U&÷WFW"‚Ğ¢6öç7B¶FFÂ6WDFFÒÒW6U7FFR†–æ—F–ÄFFĞ¢6öç7B·f–WrÂ6WEf–WuÒÒW6U7FFSÅf–Wsâ†–æ—F–Åf–WrĞ¢6öç7B¶6FVv÷'’Â6WD6FVv÷'•ÒÒW6U7FFR‚uFöFRrĞ¢6öç7B·VW'’Â6WEVW'•ÒÒW6U7FFR‚rrĞ¢6öç7B¶ÖöFÂÂ6WDÖöFÅÒÒW6U7FFSÂv–çfVçF÷'’rÂw6†÷–ærrÂv–çf—FRrÂçVÆÃâ†çVÆÂĞ¢6öç7B¶'W7’Â6WD'W7•ÒÒW6U7FFR†fÇ6RĞ¢6öç7B¶ÖW76vRÂ6WDÖW76vUÒÒW6U7FFR‚rrĞ¢6öç7B¶–çf—FTÆ–æ²Â6WD–çf—FTÆ–æµÒÒW6U7FFR‚rrĞ¢6öç7B¶&&6öFRÂ6WD&&6öFUÒÒW6U7FFR‚rrĞ¢6öç7B·&öGV7DæÖRÂ6WE&öGV7DæÖUÒÒW6U7FFR‚rrĞ¢6öç7B·&öGV7D6FVv÷'’Â6WE&öGV7D6FVv÷'•ÒÒW6U7FFR‚tÆ–ÖVçFRrĞ¢6öç7B·&öGV7DFWF–Ç2Â6WE&öGV7DFWF–Ç5ÒÒW6U7FFSÄv—FVCÅ&WGW&åG—SÇG—VöbÆöö·W&öGV7D'”&&6öFSããâ†çVÆÂĞ¢6öç7B·&öGV7E†÷FòÂ6WE&öGV7E†÷FõÒÒW6U7FFR‚rrĞ¢6öç7B·†÷FôÖW76vRÂ6WE†÷FôÖW76vUÒÒW6U7FFR‚rrĞ¢6öç7B¶&&6öFTÖW76vRÂ6WD&&6öFTÖW76vUÒÒW6U7FFR‚rrĞ¢6öç7B·66ææW$÷VâÂ6WE66ææW$÷VåÒÒW6U7FFR†fÇ6RĞ¢6öç7B¶6FÆötÖF6†W2Â6WD6FÆötÖF6†W5ÒÒW6U7FFSÄv—FVCÅ&WGW&åG—SÇG—Vöb6V&6…&öGV7G4'”æÖSããâ…µÒĞ¢6öç7B¶6FÆöu6V&6„'W7’Â6WD6FÆöu6V&6„'W7•ÒÒW6U7FFR†fÇ6RĞ¢6öç7B¶æWt6FVv÷'’Â6WDæWt6FVv÷'•ÒÒW6U7FFR‚rrĞ Ğ¢W6TVffV7B‚‚’Óâ°Ğ¢6öç7BVW'’Ò&öGV7DæÖRçG&–Ò‚Ğ¢–b†ÖöFÂÓÒv–çfVçF÷'’rÇÂVW'’æÆVæwF‚Â2’°Ğ¢6WD6FÆötÖF6†W2…µÒĞ¢6WD6FÆöu6V&6„'W7’†fÇ6RĞ¢&WGW&àĞ¢ĞĞ Ğ¢ÆWB6æ6VÆÆVBÒfÇ6PĞ¢6öç7BF–ÖW"Ò6WEF–ÖV÷WB‚‚’Óâ°Ğ¢6WD6FÆöu6V&6„'W7’‡G'VRĞ¢fö–B6V&6…&öGV7G4'”æÖR‡VW'’Ğ¢çF†Vâ‚†ÖF6†W2’Óâ²–b‚6æ6VÆÆVB’6WD6FÆötÖF6†W2†ÖF6†W2’ÒĞ¢æ6F6‚‚‚’Óâ²–b‚6æ6VÆÆVB’6WD6FÆötÖF6†W2…µÒ’ÒĞ¢æf–æÆÇ’‚‚’Óâ²–b‚6æ6VÆÆVB’6WD6FÆöu6V&6„'W7’†fÇ6R’ÒĞ¢ÒÂ3Ğ Ğ¢&WGW&â‚’Óâ°Ğ¢6æ6VÆÆVBÒG'VPĞ¢6ÆV%F–ÖV÷WB‡F–ÖW"Ğ¢ĞĞ¢ÒÂ¶ÖöFÂÂ&öGV7DæÖUÒĞ Ğ¢6öç7Bf—6–&ÆT6FÆötÖF6†W2ÒW6TÖVÖò‚‚’Óâ°Ğ¢–b†6FÆötÖF6†W2æÆVæwF‚ÇÂ&öGV7DæÖRçG&–Ò‚’æÆVæwF‚Â2’&WGW&â6FÆötÖF6†W0Ğ¢&WGW&â6V&6„'VæFÆVE&öGV7G2‡&öGV7DæÖRĞ¢ÒÂ¶6FÆötÖF6†W2Â&öGV7DæÖUÒĞ Ğ¢6öç7BÆ÷u7Fö6²ÒW6TÖVÖò‚‚’ÓâFFæ–çfVçF÷'’æf–ÇFW"‚†—FVÒ’Óâ—FVÒçVçF—G’ÃÒ—FVÒæÖ–æ–×VÒ’Â¶FFæ–çfVçF÷'•ÒĞ¢6öç7BW7F–ÖFVEF÷FÂÒFFç6†÷–æræf–ÇFW"‚†—FVÒ’Óâ—FVÒæ6†V6¶VB’ç&VGV6R‚‡7VÒÂ—FVÒ’Óâ7VÒ²†—FVÒæW7F–ÖFVE&–6Róò’¢—FVÒçVçF—G’ÂĞ¢6öç7Bf–ÇFW&VD–çfVçF÷'’ÒFFæ–çfVçF÷'’æf–ÇFW"‚†—FVÒ’ÓàĞ¢†6FVv÷'’ÓÓÒuFöFRrÇÂ—FVÒæ6FVv÷'’ÓÓÒ6FVv÷'’’bb—FVÒææÖRçFôÆ÷vW$66R‚’æ–æ6ÇVFW2‡VW'’çFôÆ÷vW$66R‚’’ÀĞ¢Ğ¢6öç7B÷Vå6†÷–ærÒFFç6†÷–æræf–ÇFW"‚†—FVÒ’Óâ—FVÒæ6†V6¶VBĞ¢6öç7B6ö×ÆWFU6†÷–ærÒFFç6†÷–æræf–ÇFW"‚†—FVÒ’Óâ—FVÒæ6†V6¶VBĞ¢6öç7B6FVv÷&–W2ÒFFæ7W7FöÖ—¦F–öãòæ6FVv÷&–W2óò²ââæFVfVÇD–çfVçF÷'”6FVv÷&–W5ĞĞ¢6öç7B66VçBÒ66VçD6öÆ÷'2æf–æB†6öÆ÷"Óâ6öÆ÷"æ–BÓÓÒFFæ7W7FöÖ—¦F–öãòæ66VçD–B’óò66VçD6öÆ÷'5³ĞĞ Ğ¢7–æ2gVæ7F–öâ&Vg&W6‚‚’°Ğ¢6öç7BæW‡DFFÒv—BvWDF6†&ö&DFF‚Ğ¢6WDFF†æW‡DFFĞ¢–b†6FVv÷'’ÓÒuFöFRrbbæW‡DFFæ7W7FöÖ—¦F–öâæ6FVv÷&–W2æ–æ6ÇVFW2†6FVv÷'’’’6WD6FVv÷'’‚uFöFRrĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ'Vä7F–öâ†7F–öã¢‚’Óâ&öÖ—6SÇVæ¶æ÷vãâÂ7V66W75FW‡Có¢7G&–ær’°Ğ¢6WD'W7’‡G'VRĞ¢6WDÖW76vR‚rrĞ¢G'’°Ğ¢v—B7F–öâ‚Ğ¢v—B&Vg&W6‚‚Ğ¢–b‡7V66W75FW‡B’6WDÖW76vR‡7V66W75FW‡BĞ¢&WGW&âG'VPĞ¢Ò6F6‚†W'&÷"’°Ğ¢6WDÖW76vR†W'&÷"–ç7Fæ6VöbW'&÷"òW'&÷"æÖW76vR¢tH7'WBòW&ö&Râ8ææ6V&<H2F–âæ÷RârĞ¢&WGW&âfÇ6PĞ¢Òf–æÆÇ’°Ğ¢6WD'W7’†fÇ6RĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ†æFÆT&&6öFTFWFV7FVB‡fÇVS¢7G&–ær’°Ğ¢6öç7B6öFRÒfÇVRç&WÆ6R‚õÄBörÂrr’ç6Æ–6RƒÂƒĞ¢6WD&&6öFR†6öFRÇÂfÇVRç6Æ–6RƒÂƒ’Ğ¢6WE66ææW$÷Vâ†fÇ6RĞ¢6WE&öGV7DFWF–Ç2†çVÆÂĞ¢6WD&&6öFTÖW76vR‚t6öB66æBâ6WB:æâ&¦666Ö'B‰–’:æâ6FÆöwVÂöæÆ–æ^(
-brĞ¢–b‚6öFR’°Ğ¢6WD&&6öFTÖW76vR‚t6öB66æBâ6ö×ÆWFV¬H2çVÖVÆR&öGW7VÇV’ârĞ¢&WGW&àĞ¢ĞĞ¢G'’°Ğ¢6öç7BÖF6‚Òv—BÆöö·W&öGV7D'”&&6öFR†6öFRĞ¢–b†ÖF6‚’°Ğ¢6WE&öGV7DFWF–Ç2†ÖF6‚Ğ¢6WE&öGV7DæÖR†ÖF6‚ææÖRĞ¢6WE&öGV7D6FVv÷'’†ÖF6‚æ6FVv÷'’Ğ¢6WD&&6öFTÖW76vR‚tÒ|H76—B&öGW7VÂ:æâ6FÆörârĞ¢ÒVÇ6R°Ğ¢6WD&&6öFTÖW76vR‚tçRÒ|H76—B&öGW7VÂGWH26öBâ6ö×ÆWFV¬H2çVÖVÆRVçG'R<H7WF:æâ6FÆöwVÂ666Ö'BârĞ¢ĞĞ¢Ò6F6‚°Ğ¢6öç7BÆö6ÂÒf–æD'VæFÆVE&öGV7B†6öFRĞ¢–b†Æö6Â’°Ğ¢6WE&öGV7DFWF–Ç2†Æö6ÂĞ¢6WE&öGV7DæÖR†Æö6ÂææÖRĞ¢6WE&öGV7D6FVv÷'’†Æö6Âæ6FVv÷'’Ğ¢6WD&&6öFTÖW76vR‚tÒ|H76—B&öGW7VÂ:æâ6FÆöwVÂ–æ6ÇW2:æâÆ–6‰¶–RârĞ¢ÒVÇ6R6WD&&6öFTÖW76vR‚t<H7WF&VöæÆ–æRçR&W\‰–—C²ü‰¶’6ö×ÆWFçVÖVÆR‰–’<H7WF:æâ6FÆöwVÂ666Ö'BârĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ†æFÆU†÷Fô6†ævR†WfVçC¢&V7Bä6†ævTWfVçCÄ…DÔÄ–çWDVÆVÖVçCâ’°Ğ¢6öç7Bf–ÆRÒWfVçBæ7W'&VçEF&vWBæf–ÆW3òå³ĞĞ¢–b‚f–ÆR’&WGW&àĞ¢6WE†÷FôÖW76vR‚rrĞ¢6WE&öGV7E†÷Fò‚rrĞ¢G'’°Ğ¢6öç7B6ö×&W76VBÒv—B6ö×&W75&öGV7E†÷Fò†f–ÆRĞ¢6WE&öGV7E†÷Fò†6ö×&W76VBĞ¢6WE†÷FôÖW76vR‚tf÷Föw&f–ff’H77G&LH2:æ×&WVìH27R&öGW7VÂârĞ¢Ò6F6‚†W'&÷"’°Ğ¢6WE†÷FôÖW76vR†W'&÷"–ç7Fæ6VöbW'&÷"òW'&÷"æÖW76vR¢tçRÒWGWB&V|H7F’f÷Föw&f–ârĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ7V&Ö—D–çfVçF÷'’†f÷&ÔFF¢f÷&ÔFF’°Ğ¢6öç7B–ÆöBÒ°Ğ¢æÖS¢7G&–ær†f÷&ÔFFævWB‚væÖRr’óòrr’ÀĞ¢6FVv÷'“¢7G&–ær†f÷&ÔFFævWB‚v6FVv÷'’r’óòtÆ–ÖVçFRr’ÀĞ¢VçF—G“¢çVÖ&W"†f÷&ÔFFævWB‚wVçF—G’r’óò’ÀĞ¢Ö–æ–×VÓ¢çVÖ&W"†f÷&ÔFFævWB‚vÖ–æ–×VÒr’óò’ÀĞ¢Væ—C¢7G&–ær†f÷&ÔFFævWB‚wVæ—Br’óòv'V2r’ÀĞ¢&&6öFS¢7G&–ær†f÷&ÔFFævWB‚v&&6öFRr’óòrr’ÀĞ¢†÷Fó¢7G&–ær†f÷&ÔFFævWB‚w†÷Fòr’óòrr’ÀĞ¢ĞĞ¢–b†v—B'Vä7F–öâ‚‚’ÓâFD–çfVçF÷'”—FVÒ‡–ÆöB’Âu&öGW7VÂf÷7BLH7VvB:æâ–çfVçF"âr’’°Ğ¢6WDÖöFÂ†çVÆÂĞ¢6WE&öGV7DæÖR‚rrĞ¢6WE&öGV7D6FVv÷'’‚tÆ–ÖVçFRrĞ¢6WE&öGV7DFWF–Ç2†çVÆÂĞ¢6WD&&6öFR‚rrĞ¢6WE&öGV7E†÷Fò‚rrĞ¢6WD&&6öFTÖW76vR‚rrĞ¢6WE†÷FôÖW76vR‚rrĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ7V&Ö—E6†÷–ær†f÷&ÔFF¢f÷&ÔFF’°Ğ¢6öç7B–ÆöBÒ°Ğ¢æÖS¢7G&–ær†f÷&ÔFFævWB‚væÖRr’óòrr’ÀĞ¢VçF—G“¢çVÖ&W"†f÷&ÔFFævWB‚wVçF—G’r’óò’ÀĞ¢Væ—C¢7G&–ær†f÷&ÔFFævWB‚wVæ—Br’óòv'V2r’ÀĞ¢W7F–ÖFVE&–6S¢f÷&ÔFFævWB‚w&–6Rr’òçVÖ&W"†f÷&ÔFFævWB‚w&–6Rr’’¢çVÆÂÀĞ¢ĞĞ¢–b†v—B'Vä7F–öâ‚‚’ÓâFE6†÷–æt—FVÒ‡–ÆöB’Âu&öGW7VÂf÷7BLH7VvBRÆ—7LH2âr’’6WDÖöFÂ†çVÆÂĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ†æFÆT–çf—FR‚’°Ğ¢6WD'W7’‡G'VRĞ¢6WDÖW76vR‚rrĞ¢G'’°Ğ¢6öç7BÆ–æ²Òv—B7&VFT†÷W6V†öÆD–çf—FR‚Ğ¢–b‚Æ–æ²’²&÷WFW"çW6‚‚r÷6–vâÖ–ãöæW‡CÒS$br“²&WGW&âĞĞ¢6WD–çf—FTÆ–æ²†Æ–æ²Ğ¢6WDÖöFÂ‚v–çf—FRrĞ¢Ò6F6‚†W'&÷"’°Ğ¢6WDÖW76vR†W'&÷"–ç7Fæ6VöbW'&÷"òW'&÷"æÖW76vR¢tçRÒWGWB7&V–çf—F‰¶–ârĞ¢Òf–æÆÇ’°Ğ¢6WD'W7’†fÇ6RĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ6÷”–çf—FR‚’°Ğ¢G'’°Ğ¢v—Bæf–vF÷"æ6Æ—&ö&Bçw&—FUFW‡B†–çf—FTÆ–æ²Ğ¢6WDÖW76vR‚tÆ–æ·VÂFR–çf—F‰¶–Rf÷7B6÷–BârĞ¢Ò6F6‚°Ğ¢6WDÖW76vR‚u6VÆV7FV¬H2‰–’6÷–¬H2Æ–æ·VÂFRÖ’7W2ârĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ6†&T–çf—FR‚’°Ğ¢–b‚–çf—FTÆ–æ²’&WGW&àĞ¢6öç7BFW‡BÒFR–çf—B<H2FRÌH7GW&’v÷7öLH7&–V’æö7G&R666Ö'C¢G¶–çf—FTÆ–æ·Ö Ğ¢–b‚æf–vF÷"ç6†&R’°Ğ¢v—B6÷”–çf—FR‚Ğ¢&WGW&àĞ¢ĞĞ¢G'’°Ğ¢v—Bæf–vF÷"ç6†&R‡²F—FÆS¢t–çf—F‰¶–R666Ö'BrÂFW‡BÂW&Ã¢–çf—FTÆ–æ²ÒĞ¢6WDÖW76vR‚tÖVæ—VÂFRF—7G&–'V—&R2Ö:ææ6†—2ârĞ¢Ò6F6‚†W'&÷"’°Ğ¢–b†W'&÷"–ç7Fæ6VöbDôÔW†6WF–öâbbW'&÷"ææÖRÓÓÒt&÷'DW'&÷"r’&WGW&àĞ¢6WDÖW76vR‚tçRÒWGWBFW66†–FRÖVæ—VÂFRF—7G&–'V—&Râü‰¶’ÆVvRVæF–çG&R÷‰¶—Væ’6R<H26÷–W¦’Æ–æ·VÂârĞ¢ĞĞ¢ĞĞ Ğ¢7–æ2gVæ7F–öâ6–vä÷WB‚’°Ğ¢v—BWF„6Æ–VçBç6–vä÷WB‚Ğ¢&÷WFW"çW6‚‚r÷6–vâÖ–ârĞ¢&÷WFW"ç&Vg&W6‚‚Ğ¢ĞĞ Ğ¢6öç7Bf—'7DæÖRÒFFçW6W"ææÖRç7Æ—B‚rr•³ÒÇÂv&–æR’fVæ—BpĞ Ğ¢&WGW&â€Ğ¢ÆF—b6Æ74æÖSÒ&×6†VÆÂ"7G–ÆS×·²rÒÖw&VVâs¢66VçBæ6öÆ÷"ÂrÒÖw&VVâÖF&²s¢66VçBæF&²ÂrÒÖw&VVâ×6ögBs¢66VçBç6ögBÂrÒ×&–ærÖ6öÆ÷"s¢66VçBç&–ærÒ2&V7Bä555&÷W'F–W7ÓàĞ¢²FFçW6W"æ–Bç7F'G5v—F‚‚vwVW7C¢r’bbÅ6W76–öå&Vg&W6‚óçĞĞ¢Æ6–FR6Æ74æÖSÒ'6–FV&"#àĞ¢Æ6Æ74æÖSÒ&'&æB"‡&VcÒ"ò"&–ÖÆ&VÃÒ$666Ö'BÂv–æ&–æ6—ÌH2#àĞ¢Ç7â6Æ74æÖSÒ&'&æBÖÖ&²#ãÇ7âóãÂ÷7ããÇ7ãæ66Ç7â6Æ74æÖSÒ&'&æBÖ66VçB#ç6Ö'CÂ÷7ããÂ÷7ãàĞ¢ÂöàĞ¢ÆF—b6Æ74æÖSÒ&†öÖR×7v—F6†W"#àĞ¢Ç7â6Æ74æÖSÒ&†öÖRÖ–6öâ#ãÄ†÷W6R6—¦S×³‡ÒóãÂ÷7ãàĞ¢Ç7â6Æ74æÖSÒ&†öÖR×7v—F6†W"×FW‡B#ãÇ7G&öæsç¶FFæ†÷W6V†öÆBææÖWÓÂ÷7G&öæsãÇ6ÖÆÃç¶FFæ†÷W6V†öÆBæÖVÖ&W'7Ò¶FFæ†÷W6V†öÆBæÖVÖ&W'2ÓÓÒòvÖVÖ''Rr¢vÖVÖ'&’wÓÂ÷6ÖÆÃãÂ÷7ãàĞ¢Ä6†Wg&öäF÷vâ6—¦S×³gÒ&–Ö†–FFVãÒ'G'VR"óàĞ¢ÂöF—càĞ¢Ç6Æ74æÖSÒ&æbÖÆ&VÂ#äÔTä•SÂ÷àĞ¢Ææb6Æ74æÖSÒ&Ö–âÖæb"&–ÖÆ&VÃÒ$æf–v&R&–æ6—ÌH2#àĞ¢Äæd'WGFöâ–6öã×´†÷W6WÒÆ&VÃÒ%&W¦VçF&R"7F—fS×·f–WrÓÓÒv÷fW'f–WrwÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚v÷fW'f–Wrr—ÒóàĞ¢Äæd'WGFöâ–6öã×´&÷†W7ÒÆ&VÃÒ$–çfVçF""6÷VçC×¶FFæ–çfVçF÷'’æÆVæwF‡Ò7F—fS×·f–WrÓÓÒv–çfVçF÷'’wÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚v–çfVçF÷'’r—ÒóàĞ¢Äæd'WGFöâ–6öã×µ6†÷–æt&6¶WGÒÆ&VÃÒ$7V×H7,H7GW&’"6÷VçC×¶÷Vå6†÷–æræÆVæwF‡Ò7F—fS×·f–WrÓÓÒw6†÷–ærwÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚w6†÷–ærr—ÒóàĞ¢Äæd'WGFöâ–6öã×µvÆÆWGÒÆ&VÃÒ$'VvWB"7F—fS×·f–WrÓÓÒv'VFvWBwÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚v'VFvWBr—ÒóàĞ¢Äæd'WGFöâ–6öã×µW&6VçGÒÆ&VÃÒ$öfW'FR"7F—fS×·f–WrÓÓÒvF—66÷VçG2wÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚vF—66÷VçG2r—ÒóàĞ¢Äæd'WGFöâ–6öã×´f–ÆUFW‡GÒÆ&VÃÒ%WF–Æ—LH<‰¶’"7F—fS×·f–WrÓÓÒwWF–Æ—F–W2wÒöä6Æ–6³×²‚’Óâ&÷WFW"çW6‚‚r÷WF–Æ—F–W2r—ÒóàĞ¢Äæd'WGFöâ–6öã×´6'ÒÆ&VÃÒ$WFò"7F—fS×·f–WrÓÓÒvWFòwÒöä6Æ–6³×²‚’Óâ&÷WFW"çW6‚‚röWFòr—ÒóàĞ¢Äæd'WGFöâ–6öã×µ6WGF–æw3'ÒÆ&VÃÒ%W'6öæÆ—¦&R"7F—fS×·f–WrÓÓÒw6WGF–æw2wÒöä6Æ–6³×²‚’Óâ6WEf–Wr‚w6WGF–æw2r—ÒóàĞ¢ÂöæcàĞ¢ÆF—b6Æ74æÖSÒ'6–FV&"Ö&÷GFöÒ#àĞ¢ÆF—b6Æ74æÖSÒ&fÖ–Ç’Ö6&B#ãÇ7â6Æ74æÖSÒ&fÖ–Ç’Ö6&BÖ–6öâ#ãÅW6W'5&÷VæB6—¦S×³‡ÒóãÂ÷7ããÇ7G&öæsä66RÖ’6–×ÌH2:æ×&WVìH3Â÷7G&öæsãÇä–çf—LH2Ö’R6V’G&v’<H2‰¶–ìH266:æâ÷&F–æRãÂ÷ãÆ'WGFöâ6Æ74æÖSÒ&fÖ–Ç’ÖÆ–æ²"G—SÒ&'WGFöâ"öä6Æ–6³×¶†æFÆT–çf—FWÒF—6&ÆVC×¶'W7—Óä–çf—LH2VâÖVÖ''RÄ'&÷u&–v‡B6—¦S×³GÒóãÂö'WGFöããÂöF—càĞ¢ÆF—b6Æ74æÖSÒ'&öf–ÆR×&÷r#ãÇ7â6Æ74æÖSÒ&fF"#ç¶f—'7DæÖRç6Æ–6RƒÂ’çFõWW$66R‚—ÓÂ÷7ããÇ7â6Æ74æÖSÒ'&öf–ÆRÖ6÷’#ãÇ7G&öæsç¶FFçW6W"ææÖWÓÂ÷7G&öæsãÇ6ÖÆÃç¶FFçW6W"æ–Bç7F'G5v—F‚‚vwVW7C¢r’òt66W2V&Æ–2r¢Æ‡&VcÒ"ö66÷VçB#å6WLH7&’6öçCÂöçÓÂ÷6ÖÆÃãÂ÷7ãç¶FFçW6W"æ–Bç7F'G5v—F‚‚vwVW7C¢r’òÆ'WGFöâ6Æ74æÖSÒ'FW‡BÖ'WGFöâ"G—SÒ&'WGFöâ"öä6Æ–6³×²‚’Óâ&÷WFW"çW6‚‚r÷6–vâÖ–âr—Óä–çG,H2:æâ6öçCÂö'WGFöãâ¢Æ'WGFöâ6Æ74æÖSÒ&–6öâÖ'WGFöâ6ÖÆÂ"G—SÒ&'WGFöâ"öä6Æ–6³×·6–vä÷WGÒ&–ÖÆ&VÃÒ$FV6öæV7F&R#ãÄÆöt÷WB6—¦S×³wÒóãÂö'WGFöãçÓÂöF—càĞ¢ÂöF—càĞ¢Âö6–FSàĞ Ğ¢ÆÖ–â6Æ74æÖSÒ&Ö–âÖ&V#àĞ¢²FFçW6W"æ–Bç7F'G5v—F‚‚vwVW7C¢r’bbÄwVW7D–×÷'Dæ÷F–6Röä–×÷'FVC×·&Vg&W6‡ÒóçĞĞ¢Æ†VFW"6Æ74æÖSÒ'F÷&"#àĞ¢ÆF—b6Æ74æÖSÒ&Öö&–ÆRÖ'&æB#ãÆ6Æ74æÖSÒ&'&æB"‡&VcÒ"ò"&–ÖÆ&VÃÒ$666Ö'B#ãÇ7â6Æ74æÖSÒ&'&æBÖÖ&²#ãÇ7âóãÂ÷7ããÇ7ãæ66Ç7â6Æ74æÖSÒ&'&æBÖ66VçB#ç6Ö'CÂ÷7ããÂ÷7ããÂöãÂöF—càĞ¢ÆF—b6Æ74æÖSÒ&'&VF7'VÖ"#ãÇ7ãäv÷7öLH7&–ÖVÂ÷7ããÇ7â6Æ74æÖSÒ&'&VF7'VÖ"×6Æ6‚#âóÂ÷7ããÇ7G&öæsç·f–WtÆ&VÂ‡f–Wr—ÓÂ÷7G&öæsãÂöF—càĞ¢ÆF—b6Æ74æÖSÒ'F÷&"Ö7F–öç2#ãÇ7â6Æ74æÖSÒ&FFRÖÆ&VÂ#ä7LH7¦’Â¶æWr–çFÂäFFUF–ÖTf÷&ÖB‚w&òÕ$òrÂ²F“¢vçVÖW&–2rÂÖöçFƒ¢vÆöærrÒ’æf÷&ÖB†æWrFFR‚’—ÓÂ÷7ãç¶FFçW6W"æ–Bç7F'G5v—F‚‚vwVW7C¢r’òÆ'WGFöâ6Æ74æÖSÒ'FW‡BÖ'WGFöâ"G—SÒ&'WGFöâ"öä6Æ–6³×²‚’Óâ&÷WFW"çW6‚‚r÷6–vâÖ–âr—Óä–çG,H2:æâ6öçCÂö'WGFöãâ¢Æ6Æ74æÖSÒ'FW‡BÖ'WGFöâÖö&–ÆRÖ66÷VçBÖÆ–æ²"‡&VcÒ"ö66÷VçB#ä6öçCÂöçÓÆ'WGFöâ6Æ74æÖSÒ&tïo-¢G§²ÚîÆ­yÒstock-health-top"><span>Starea stocurilor</span><strong>{progress}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><small>{lowStock.length ? `${lowStock.length} produse au nevoie de completare` : 'Toate produsele sunt peste pragul minim'}</small></div>
+'use client'
+
+import { FamilyBudget } from '@/components/family-budget'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  ArrowRight, Bell, Boxes, Camera, Check, ChevronDown, CircleAlert, ClipboardList, Copy,
+  House, Leaf, LogOut, Minus, Package, Plus, Search, ShoppingBasket, Sparkles,
+  Trash2, UsersRound, Wallet, X, Share2, FileText, Car, Percent, Palette, Settings2,
+} from 'lucide-react'
+import {
+  addInventoryItem, addPantryStarterPack, addShoppingItem, consumeInventoryItem, createHouseholdInvite, lookupProductByBarcode,
+  deleteInventoryItem, deleteShoppingItem, getDashboardData, toggleShoppingItem,
+  addUtilityBill, deleteUtilityBill, getUtilityBills, markUtilityBillPaid, getUtilityBillReferenceAvailability, setUtilityBillReference, updateUtilityBill, getUtilityPaymentQuote, startUtilityPayment, checkUtilityPayment, searchProductsByName,
+  addHouseholdCategory, removeHouseholdCategory, setUserAccent,
+} from '@/app/actions/casasmart'
+import { authClient } from '@/lib/auth-client'
+import { UtilityBankTransfer } from '@/components/utility-bank-transfer'
+import { GuestImportNotice } from '@/components/guest-import-notice'
+import { searchBundledProducts, findBundledProduct } from '@/lib/bundled-product-search'
+import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
+import { UtilityBillTextImport } from '@/components/utility-bill-text-import'
+import { VehiclesView } from '@/components/vehicles-view'
+import { UtilityOperatorInbox } from '@/components/utility-operator-inbox'
+import { DiscountsView } from '@/components/discounts-view'
+import type { DiscountOfferFeed } from '@/lib/discount-offers'
+import { SessionRefresh } from '@/components/session-refresh'
+import type { parseUtilityBillText } from '@/lib/utility-bill-text.mjs'
+import { accentColors, defaultInventoryCategories } from '@/lib/household-customization'
+
+type DashboardData = Awaited<ReturnType<typeof getDashboardData>>
+type InventoryItem = DashboardData['inventory'][number]
+type ShoppingItem = DashboardData['shopping'][number]
+type View = 'overview' | 'inventory' | 'shopping' | 'budget' | 'discounts' | 'utilities' | 'auto' | 'settings'
+type UtilityBill = Awaited<ReturnType<typeof getUtilityBills>>[number]
+
+const categoryIcons: Record<string, typeof Package> = {
+  Alimente: Leaf,
+  CurÄƒÈ›enie: Sparkles,
+  IgienÄƒ: Package,
+  BucÄƒtÄƒrie: ShoppingBasket,
+  CasÄƒ: House,
+}
+const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 })
+
+export function CasaSmartApp({ initialData, initialView = 'overview', initialUtilityBills = [], initialDiscountOffers = { offers: [], status: 'unconfigured', updatedAt: null, radiusKm: 5, hasHomeLocation: false } }: { initialData: DashboardData; initialView?: View; initialUtilityBills?: UtilityBill[]; initialDiscountOffers?: DiscountOfferFeed }) {
+  const router = useRouter()
+  const [data, setData] = useState(initialData)
+  const [view, setView] = useState<View>(initialView)
+  const [category, setCategory] = useState('Toate')
+  const [query, setQuery] = useState('')
+  const [modal, setModal] = useState<'inventory' | 'shopping' | 'invite' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [inviteLink, setInviteLink] = useState('')
+  const [barcode, setBarcode] = useState('')
+  const [productName, setProductName] = useState('')
+  const [productCategory, setProductCategory] = useState('Alimente')
+  const [productDetails, setProductDetails] = useState<Awaited<ReturnType<typeof lookupProductByBarcode>>>(null)
+  const [productPhoto, setProductPhoto] = useState('')
+  const [photoMessage, setPhotoMessage] = useState('')
+  const [barcodeMessage, setBarcodeMessage] = useState('')
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [catalogMatches, setCatalogMatches] = useState<Awaited<ReturnType<typeof searchProductsByName>>>([])
+  const [catalogSearchBusy, setCatalogSearchBusy] = useState(false)
+  const [newCategory, setNewCategory] = useState('')
+
+  useEffect(() => {
+    const query = productName.trim()
+    if (modal !== 'inventory' || query.length < 3) {
+      setCatalogMatches([])
+      setCatalogSearchBusy(false)
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(() => {
+      setCatalogSearchBusy(true)
+      void searchProductsByName(query)
+        .then((matches) => { if (!cancelled) setCatalogMatches(matches) })
+        .catch(() => { if (!cancelled) setCatalogMatches([]) })
+        .finally(() => { if (!cancelled) setCatalogSearchBusy(false) })
+    }, 300)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [modal, productName])
+
+  const visibleCatalogMatches = useMemo(() => {
+    if (catalogMatches.length || productName.trim().length < 3) return catalogMatches
+    return searchBundledProducts(productName)
+  }, [catalogMatches, productName])
+
+  const lowStock = useMemo(() => data.inventory.filter((item) => item.quantity <= item.minimum), [data.inventory])
+  const estimatedTotal = data.shopping.filter((item) => !item.checked).reduce((sum, item) => sum + (item.estimatedPrice ?? 0) * item.quantity, 0)
+  const filteredInventory = data.inventory.filter((item) =>
+    (category === 'Toate' || item.category === category) && item.name.toLowerCase().includes(query.toLowerCase()),
+  )
+  const openShopping = data.shopping.filter((item) => !item.checked)
+  const completeShopping = data.shopping.filter((item) => item.checked)
+  const categories = data.customization?.categories ?? [...defaultInventoryCategories]
+  const accent = accentColors.find(color => color.id === data.customization?.accentId) ?? accentColors[0]
+
+  async function refresh() {
+    const nextData = await getDashboardData()
+    setData(nextData)
+    if (category !== 'Toate' && !nextData.customization.categories.includes(category)) setCategory('Toate')
+  }
+
+  async function runAction(action: () => Promise<unknown>, successText?: string) {
+    setBusy(true)
+    setMessage('')
+    try {
+      await action()
+      await refresh()
+      if (successText) setMessage(successText)
+      return true
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'A apÄƒrut o eroare. ÃncearcÄƒ din nou.')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleBarcodeDetected(value: string) {
+    const code = value.replace(/\D/g, '').slice(0, 80)
+    setBarcode(code || value.slice(0, 80))
+    setScannerOpen(false)
+    setProductDetails(null)
+    setBarcodeMessage('Cod scanat. Caut Ã®n baza CasaSmart È™i Ã®n catalogul onlineâ€¦')
+    if (!code) {
+      setBarcodeMessage('Cod scanat. CompleteazÄƒ numele produsului.')
+      return
+    }
+    try {
+      const match = await lookupProductByBarcode(code)
+      if (match) {
+        setProductDetails(match)
+        setProductName(match.name)
+        setProductCategory(match.category)
+        setBarcodeMessage('Am gÄƒsit produsul Ã®n catalog.')
+      } else {
+        setBarcodeMessage('Nu am gÄƒsit produsul dupÄƒ cod. CompleteazÄƒ numele pentru a cÄƒuta Ã®n catalogul CasaSmart.')
+      }
+    } catch {
+      const local = findBundledProduct(code)
+      if (local) {
+        setProductDetails(local)
+        setProductName(local.name)
+        setProductCategory(local.category)
+        setBarcodeMessage('Am gÄƒsit produsul Ã®n catalogul inclus Ã®n aplicaÈ›ie.')
+      } else setBarcodeMessage('CÄƒutarea online nu a reuÈ™it; poÈ›i completa numele È™i cÄƒuta Ã®n catalogul CasaSmart.')
+    }
+  }
+
+  async function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    if (!file) return
+    setPhotoMessage('')
+    setProductPhoto('')
+    try {
+      const compressed = await compressProductPhoto(file)
+      setProductPhoto(compressed)
+      setPhotoMessage('Fotografia va fi pÄƒstratÄƒ Ã®mpreunÄƒ cu produsul.')
+    } catch (error) {
+      setPhotoMessage(error instanceof Error ? error.message : 'Nu am putut pregÄƒti fotografia.')
+    }
+  }
+
+  async function submitInventory(formData: FormData) {
+    const payload = {
+      name: String(formData.get('name') ?? ''),
+      category: String(formData.get('category') ?? 'Alimente'),
+      quantity: Number(formData.get('quantity') ?? 1),
+      minimum: Number(formData.get('minimum') ?? 1),
+      unit: String(formData.get('unit') ?? 'buc'),
+      barcode: String(formData.get('barcode') ?? ''),
+      photo: String(formData.get('photo') ?? ''),
+    }
+    if (await runAction(() => addInventoryItem(payload), 'Produsul a fost adÄƒugat Ã®n inventar.')) {
+      setModal(null)
+      setProductName('')
+      setProductCategory('Alimente')
+      setProductDetails(null)
+      setBarcode('')
+      setProductPhoto('')
+      setBarcodeMessage('')
+      setPhotoMessage('')
+    }
+  }
+
+  async function submitShopping(formData: FormData) {
+    const payload = {
+      name: String(formData.get('name') ?? ''),
+      quantity: Number(formData.get('quantity') ?? 1),
+      unit: String(formData.get('unit') ?? 'buc'),
+      estimatedPrice: formData.get('price') ? Number(formData.get('price')) : null,
+    }
+    if (await runAction(() => addShoppingItem(payload), 'Produsul a fost adÄƒugat pe listÄƒ.')) setModal(null)
+  }
+
+  async function handleInvite() {
+    setBusy(true)
+    setMessage('')
+    try {
+      const link = await createHouseholdInvite()
+      if (!link) { router.push('/sign-in?next=%2F'); return }
+      setInviteLink(link)
+      setModal('invite')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Nu am putut crea invitaÈ›ia.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(inviteLink)
+      setMessage('Linkul de invitaÈ›ie a fost copiat.')
+    } catch {
+      setMessage('SelecteazÄƒ È™i copiazÄƒ linkul de mai sus.')
+    }
+  }
+
+  async function shareInvite() {
+    if (!inviteLink) return
+    const text = `Te invit sÄƒ te alÄƒturi gospodÄƒriei noastre CasaSmart: ${inviteLink}`
+    if (!navigator.share) {
+      await copyInvite()
+      return
+    }
+    try {
+      await navigator.share({ title: 'InvitaÈ›ie CasaSmart', text, url: inviteLink })
+      setMessage('Meniul de distribuire s-a Ã®nchis.')
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      setMessage('Nu am putut deschide meniul de distribuire. PoÈ›i alege una dintre opÈ›iuni sau sÄƒ copiezi linkul.')
+    }
+  }
+
+  async function signOut() {
+    await authClient.signOut()
+    router.push('/sign-in')
+    router.refresh()
+  }
+
+  const firstName = data.user.name.split(' ')[0] || 'bine ai venit'
+
+  return (
+    <div className="app-shell" style={{ '--green': accent.color, '--green-dark': accent.dark, '--green-soft': accent.soft, '--ring-color': accent.ring } as React.CSSProperties}>
+      {!data.user.id.startsWith('guest:') && <SessionRefresh />}
+      <aside className="sidebar">
+        <a className="brand" href="/" aria-label="CasaSmart, pagina principalÄƒ">
+          <span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span>
+        </a>
+        <div className="home-switcher">
+          <span className="home-icon"><House size={18} /></span>
+          <span className="home-switcher-text"><strong>{data.household.name}</strong><small>{data.household.members} {data.household.members === 1 ? 'membru' : 'membri'}</small></span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </div>
+        <p className="nav-label">MENIU</p>
+        <nav className="main-nav" aria-label="Navigare principalÄƒ">
+          <NavButton icon={House} label="Prezentare" active={view === 'overview'} onClick={() => setView('overview')} />
+          <NavButton icon={Boxes} label="Inventar" count={data.inventory.length} active={view === 'inventory'} onClick={() => setView('inventory')} />
+          <NavButton icon={ShoppingBasket} label="CumpÄƒrÄƒturi" count={openShopping.length} active={view === 'shopping'} onClick={() => setView('shopping')} />
+          <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
+          <NavButton icon={Percent} label="Oferte" active={view === 'discounts'} onClick={() => setView('discounts')} />
+          <NavButton icon={FileText} label="UtilitÄƒÈ›i" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
+          <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
+          <NavButton icon={Settings2} label="Personalizare" active={view === 'settings'} onClick={() => setView('settings')} />
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="family-card"><span className="family-card-icon"><UsersRound size={18} /></span><strong>Casa e mai simplÄƒ Ã®mpreunÄƒ</strong><p>InvitÄƒ-i pe cei dragi sÄƒ È›inÄƒ casa Ã®n ordine.</p><button className="family-link" type="button" onClick={handleInvite} disabled={busy}>InvitÄƒ un membru <ArrowRight size={14} /></button></div>
+          <div className="profile-row"><span className="avatar">{firstName.slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{data.user.name}</strong><small>{data.user.id.startsWith('guest:') ? 'Acces public' : <a href="/account">SetÄƒri cont</a>}</small></span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>IntrÄƒ Ã®n cont</button> : <button className="icon-button small" type="button" onClick={signOut} aria-label="Deconectare"><LogOut size={17} /></button>}</div>
+        </div>
+      </aside>
+
+      <main className="main-area">
+        {!data.user.id.startsWith('guest:') && <GuestImportNotice onImported={refresh} />}
+        <header className="topbar">
+          <div className="mobile-brand"><a className="brand" href="/" aria-label="CasaSmart"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></a></div>
+          <div className="breadcrumb"><span>GospodÄƒria mea</span><span className="breadcrumb-slash">/</span><strong>{viewLabel(view)}</strong></div>
+          <div className="topbar-actions"><span className="date-label">AstÄƒzi, {new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' }).format(new Date())}</span>{data.user.id.startsWith('guest:') ? <button className="text-button" type="button" onClick={() => router.push('/sign-in')}>IntrÄƒ Ã®n cont</button> : <a className="text-button mobile-account-link" href="/account">Cont</a>}<button className="icon-button notification-button" aria-label={lowStock.length ? `${lowStock.length} alerte de stoc redus` : 'NotificÄƒri'} type="button" onClick={() => setView('inventory')}><Bell size={18} />{lowStock.length > 0 && <span className="notification-dot" />}</button></div>
+        </header>
+
+        <div className="page-content">
+          {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Ãnchide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
+          {view === 'overview' && <Overview data={data} lowStock={lowStock} estimatedTotal={estimatedTotal} setView={setView} onAdd={() => setModal('inventory')} onInvite={handleInvite} />}
+          {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} categories={categories} query={query} setQuery={setQuery} onAdd={() => setModal('inventory')} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} />}
+          {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onAddBasics={() => runAction(async () => { const result = await addPantryStarterPack(); return result }, 'Pachetul de bazÄƒ a fost adÄƒugat pe listÄƒ, fÄƒrÄƒ dubluri.')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
+          {view === 'budget' && <>{data.user.id.startsWith('guest:') ? <p>AutentificÄƒ-te pentru a stabili bugetul familiei.</p> : <FamilyBudget />}<BudgetView items={data.shopping} total={estimatedTotal} /></>}
+          {view === 'discounts' && <DiscountsView feed={initialDiscountOffers} />}
+          {view === 'utilities' && <UtilitiesView initialBills={initialUtilityBills} />}
+          {view === 'auto' && <VehiclesView />}
+          {view === 'settings' && <CustomizationView accentId={accent.id} categories={categories} customCategories={data.customization?.customCategories ?? []} newCategory={newCategory} setNewCategory={setNewCategory} onAccent={(id) => runAction(() => setUserAccent(id), 'Culoarea ta a fost actualizatÄƒ.')} onAddCategory={async (event) => { event.preventDefault(); const name = newCategory; if (await runAction(() => addHouseholdCategory(name), 'Categoria a fost adÄƒugatÄƒ.')) setNewCategory('') }} onRemoveCategory={(name) => { if (window.confirm(`È˜tergi categoria â€${name}â€? Produsele din aceastÄƒ categorie vor trece la â€Alteleâ€.`)) void runAction(() => removeHouseholdCategory(name), 'Categoria a fost È™tearsÄƒ.') }} busy={busy} />}
+        </div>
+      </main>
+
+      <nav className="mobile-nav" aria-label="Navigare mobilÄƒ">
+        <NavButton icon={House} label="AcasÄƒ" active={view === 'overview'} onClick={() => setView('overview')} />
+        <NavButton icon={Boxes} label="Inventar" active={view === 'inventory'} onClick={() => setView('inventory')} />
+        <NavButton icon={ShoppingBasket} label="ListÄƒ" active={view === 'shopping'} onClick={() => setView('shopping')} />
+        <NavButton icon={Wallet} label="Buget" active={view === 'budget'} onClick={() => setView('budget')} />
+        <NavButton icon={Percent} label="Oferte" active={view === 'discounts'} onClick={() => setView('discounts')} />
+        <NavButton icon={FileText} label="Facturi" active={view === 'utilities'} onClick={() => router.push('/utilities')} />
+        <NavButton icon={Car} label="Auto" active={view === 'auto'} onClick={() => router.push('/auto')} />
+        <NavButton icon={Settings2} label="SetÄƒri" active={view === 'settings'} onClick={() => setView('settings')} />
+      </nav>
+
+      {modal === 'inventory' && <Modal title="AdaugÄƒ Ã®n inventar" description="ScaneazÄƒ codul È™i pÄƒstreazÄƒ o fotografie a produsului." onClose={() => setModal(null)}><form className="modal-form" action={submitInventory}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Detergent de vase" value={productName} onChange={(event) => { setCatalogMatches([]); setProductName(event.target.value); setBarcode(''); setProductDetails(null); setBarcodeMessage('') }} /></label>{catalogSearchBusy && productName.trim().length >= 3 && <p className="field-note" role="status">Caut Ã®n baza de produse CasaSmartâ€¦</p>}{visibleCatalogMatches.filter((item) => item.barcode !== barcode).length > 0 && <div className="catalog-results" role="listbox" aria-label="Produse È™i sugestii CasaSmart">{visibleCatalogMatches.filter((item) => item.barcode !== barcode).map((item) => <button key={item.barcode || `${item.name}-${item.brand}-${item.suggestion ? 'suggestion' : 'local'}`} className="catalog-result" type="button" role="option" onClick={() => { setBarcode(item.barcode ?? ''); setProductName(item.brand ? `${item.brand} ${item.name}` : item.name); setProductCategory(item.category); setProductDetails(item.suggestion ? null : item); setBarcodeMessage(item.suggestion ? 'Sugestie orientativÄƒ selectatÄƒ; poÈ›i adÄƒuga codul de bare mai tÃ¢rziu.' : 'Produs selectat din baza CasaSmart.') }}><strong>{item.brand ? `${item.brand} Â· ${item.name}` : item.name}</strong><small>{[item.quantity, item.categories].filter(Boolean).join(' Â· ') || item.category}{item.suggestion ? ' Â· sugestie, fÄƒrÄƒ cod de bare' : ` Â· cod ${item.barcode}`}</small></button>)}</div>}{visibleCatalogMatches.some((item) => item.productUrl.includes('openfoodfacts.org')) && <p className="field-note">Date din <a href="https://openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> Â· <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a> Â· <a href="https://www.feed-me-app.com/open-data.html" target="_blank" rel="noreferrer">Export Feed Me</a></p>}{productName.trim() && <><a className="text-button" href="https://monitorulpreturilor.info/Home/Retail" target="_blank" rel="noreferrer">CautÄƒ â€{productName.trim()}â€ pe Monitorul PreÈ›urilor <ArrowRight size={14} /></a><p className="field-note">CÄƒutarea se face manual pe pagina oficialÄƒ; verificÄƒ marca È™i cantitatea produsului.</p></>}<div className="form-two"><label>Categorie<select name="category" value={categories.includes(productCategory) ? productCategory : categories[0]} onChange={(event) => setProductCategory(event.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucÄƒÈ›i</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0" step="0.1" defaultValue="1" required /></label><label>Stoc minim<input name="minimum" type="number" min="0" step="0.1" defaultValue="1" required /></label></div><label>Cod de bare <span className="optional">opÈ›ional</span><div className="barcode-control-row"><input name="barcode" inputMode="numeric" placeholder="Introdu sau scaneazÄƒ codul" value={barcode} onChange={(event) => setBarcode(event.target.value)} /><button className="button button-outline" type="button" onClick={() => setScannerOpen(true)}><Camera size={16} />ScaneazÄƒ</button></div></label>{barcodeMessage && <p className="field-note" role="status">{barcodeMessage}</p>}{productDetails && <p className="field-note"><strong>Ce este:</strong> {productDetails.productType}{productDetails.categories ? ` Â· ${productDetails.categories}` : ''}{productDetails.brand ? <><br /><strong>MarcÄƒ:</strong> {productDetails.brand}</> : null}{productDetails.quantity ? <><br /><strong>Cantitate pe ambalaj:</strong> {productDetails.quantity}</> : null}{productDetails.productUrl ? <><br /><a href={productDetails.productUrl} target="_blank" rel="noreferrer">Vezi fiÈ™a produsului</a></> : null}</p>}<label>Fotografie produs <span className="optional">opÈ›ional</span><input type="file" accept="image/*" capture="environment" onChange={handlePhotoChange} /><small>FÄƒ o pozÄƒ cu camera sau alege una din galerie.</small></label>{photoMessage && <p className="field-note" role="status">{photoMessage}</p>}{productPhoto && <img className="product-photo-preview" src={productPhoto} alt="Previzualizare fotografie produs" />}<input type="hidden" name="photo" value={productPhoto} /><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salveazÄƒâ€¦' : 'SalveazÄƒ produsul'}</button></form></Modal>}
+      {scannerOpen && <BarcodeScannerDialog onDetected={handleBarcodeDetected} onClose={() => setScannerOpen(false)} />}
+      {modal === 'shopping' && <Modal title="AdaugÄƒ pe listÄƒ" description="NoteazÄƒ ce ai nevoie pentru urmÄƒtoarea cumpÄƒrÄƒturÄƒ." onClose={() => setModal(null)}><form className="modal-form" action={submitShopping}><label>Numele produsului<input name="name" autoFocus required maxLength={100} placeholder="ex. Lapte" /></label><div className="form-two"><label>Cantitate<input name="quantity" type="number" min="0.1" step="0.1" defaultValue="1" required /></label><label>Unitate<select name="unit" defaultValue="buc"><option value="buc">bucÄƒÈ›i</option><option value="l">litri</option><option value="kg">kilograme</option><option value="pachet">pachete</option></select></label></div><label>PreÈ› estimat <span className="optional">RON Â· opÈ›ional</span><input name="price" type="number" min="0" step="0.01" placeholder="0,00" /></label><button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se adaugÄƒâ€¦' : 'AdaugÄƒ pe listÄƒ'}</button></form></Modal>}
+      {modal === 'invite' && <Modal title="InvitÄƒ familia" description="Trimite acest link membrilor familiei. Este valabil 14 zile." onClose={() => setModal(null)}><div className="invite-content"><div className="invite-url">{inviteLink || 'Se pregÄƒteÈ™te linkulâ€¦'}</div><button className="button button-primary" type="button" onClick={shareInvite} disabled={!inviteLink}><Share2 size={16} />Trimite Ã®n altÄƒ aplicaÈ›ie</button><a className="button button-outline" href={`https://wa.me/?text=${encodeURIComponent(`Te invit sÄƒ te alÄƒturi gospodÄƒriei noastre CasaSmart: ${inviteLink}`)}`} target="_blank" rel="noreferrer">WhatsApp</a><a className="button button-outline" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteLink)}`} target="_blank" rel="noreferrer">Facebook</a><a className="button button-outline" href={`sms:?body=${encodeURIComponent(`Te invit sÄƒ te alÄƒturi gospodÄƒriei noastre CasaSmart: ${inviteLink}`)}`}>Mesaj SMS</a><a className="button button-outline" href={`mailto:?subject=${encodeURIComponent('InvitaÈ›ie CasaSmart')}&body=${encodeURIComponent(`Te invit sÄƒ te alÄƒturi gospodÄƒriei noastre CasaSmart: ${inviteLink}`)}`}>E-mail</a><button className="button button-outline" type="button" onClick={copyInvite} disabled={!inviteLink}><Copy size={16} />CopiazÄƒ linkul</button><p>â€Trimite Ã®n altÄƒ aplicaÈ›ieâ€ deschide opÈ›iunile de distribuire ale telefonului, inclusiv TikTok dacÄƒ este disponibil. Oricine are linkul se poate alÄƒtura gospodÄƒriei tale; distribuie-l doar cu persoane de Ã®ncredere.</p></div></Modal>}
+    </div>
+  )
+}
+
+async function compressProductPhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Alege un fiÈ™ier imagine.')
+  if (file.size > 15_000_000) throw new Error('Imaginea este prea mare. Alege o fotografie sub 15 MB.')
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const image = new Image()
+    const loaded = new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(new Error('Nu am putut deschide fotografia.'))
+    })
+    image.src = objectUrl
+    await loaded
+
+    for (const [maximum, quality] of [[960, 0.7], [800, 0.58], [640, 0.48]] as const) {
+      const scale = Math.min(1, maximum / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Nu am putut procesa fotografia.')
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Nu am putut comprima fotografia.')), 'image/jpeg', quality)
+      })
+      if (blob.size > 300_000) continue
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Nu am putut citi fotografia.'))
+        reader.onerror = () => reject(new Error('Nu am putut citi fotografia.'))
+        reader.readAsDataURL(blob)
+      })
+    }
+    throw new Error('Fotografia nu a putut fi micÈ™oratÄƒ suficient. ÃncearcÄƒ o pozÄƒ mai simplÄƒ.')
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
+  const billForm = useRef<HTMLFormElement>(null)
+  const [bills, setBills] = useState(initialBills)
+  const [referenceEnabled, setReferenceEnabled] = useState(false)
+  const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
+  const [editingBillId, setEditingBillId] = useState<string | null>(null)
+  const [transferBillId, setTransferBillId] = useState<string | null>(null)
+  const [signature, setSignature] = useState<{ billId: string; url?: string } | null>(null)
+  const editingBill = bills.find((bill) => bill.id === editingBillId)
+  const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
+  useEffect(() => {
+    let active = true
+    void getUtilityBillReferenceAvailability().then((enabled) => { if (active) setReferenceEnabled(enabled) }).catch(() => {})
+    return () => { active = false }
+  }, [])
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const unpaid = bills.filter((bill) => !bill.paid)
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+  const overdue = unpaid.filter((bill) => bill.dueDate < today)
+  const totalDue = unpaid.reduce((sum, bill) => sum + bill.amount, 0)
+  function applyBillText(draft: ReturnType<typeof parseUtilityBillText>) {
+    const form = billForm.current
+    if (!form) return
+    for (const [name, value] of Object.entries(draft)) {
+      const field = form.elements.namedItem(name)
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  const serviceLabels: Record<string, string> = {
+    electricity: 'Electricitate', gas: 'Gaze', water: 'ApÄƒ', internet: 'Internet',
+    mobile: 'Telefonie mobilÄƒ', other: 'AltÄƒ utilitate',
+  }
+
+  async function runBillAction(action: () => Promise<unknown>, successText: string) {
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      await action()
+      setBills(await getUtilityBills())
+      setMessage(successText)
+      return true
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Nu am putut actualiza facturile.')
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitBill(formData: FormData) {
+    const input = {
+      provider: String(formData.get('provider') ?? ''),
+      serviceType: String(formData.get('serviceType') ?? ''),
+      amount: Number(formData.get('amount')),
+      dueDate: String(formData.get('dueDate') ?? ''),
+      billingPeriod: String(formData.get('billingPeriod') ?? ''),
+      reference: String(formData.get('reference') ?? ''),
+    }
+    const saved = await runBillAction(
+      () => editingBillId ? updateUtilityBill(editingBillId, input) : addUtilityBill(input),
+      editingBillId ? 'Factura a fost actualizatÄƒ.' : 'Factura a fost adÄƒugatÄƒ.',
+    )
+    if (saved) {
+      setEditingBillId(null)
+      const form = document.getElementById('utility-bill-form') as HTMLFormElement | null
+      form?.reset()
+    }
+  }
+
+  async function startPayment(bill: UtilityBill) {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const preview = await getUtilityPaymentQuote(bill.id)
+      if (!preview.ok) { setError(preview.message); return }
+      const quote = preview.quote
+      const amount = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: quote.currency }).format(Number(quote.amount))
+      const mode = quote.mode === 'sandbox' ? ' Ã®n mediul de test' : quote.mode === 'demo' ? ' simulatÄƒ local, fÄƒrÄƒ transfer bancar' : ''
+      if (!window.confirm(`Confirmi plata${mode}?\nFurnizor: ${quote.provider}\nBeneficiar: ${quote.creditorName}\nIBAN: ${quote.creditorIban}\nSumÄƒ: ${amount}\nReferinÈ›Äƒ: ${quote.referenceHint}\nVerificÄƒ datele cu factura originalÄƒ.`)) return
+      const result = await startUtilityPayment(bill.id, quote.token)
+      if (!result.ok) {
+        setError(result.message)
+        setBills(await getUtilityBills())
+        return
+      }
+      window.location.assign(result.redirectUrl)
+    } catch {
+      setError('Plata nu poate fi iniÈ›iatÄƒ acum. VerificÄƒ starea Ã®nainte de a Ã®ncerca din nou.')
+    } finally { setBusy(false) }
+  }
+
+  async function checkPayment(bill: UtilityBill) {
+    setSignature(null)
+    await runBillAction(async () => {
+      const result = await checkUtilityPayment(bill.id)
+      if (!result.ok) throw new Error(result.message)
+      if (result.requiresSignature) setSignature({ billId: bill.id, url: result.signatureUrl })
+    }, 'Starea plÄƒÈ›ii a fost actualizatÄƒ.')
+  }
+
+  function displayDate(value: string) {
+    return new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00`))
+  }
+
+  return <section className="content-section">
+    <div className="section-heading"><div><p className="eyebrow">FACTURILE GOSPODÄ‚RIEI</p><h1>UtilitÄƒÈ›i</h1><p className="welcome-subtitle">Èšine evidenÈ›a facturilor È™i a scadenÈ›elor Ã®ntr-un singur loc.</p></div></div>
+    {message && <div className="toast-message" role="status"><span>{message}</span><button type="button" className="icon-button small" aria-label="Ãnchide mesajul" onClick={() => setMessage('')}><X size={15} /></button></div>}
+    {error && <div className="toast-message" role="alert"><span>{error}</span><button type="button" className="icon-button small" aria-label="Ãnchide mesajul" onClick={() => setError('')}><X size={15} /></button></div>}
+    {bills.some(bill => bill.paymentMode === 'demo') && <p className="field-note" role="note">PlÄƒÈ›ile din demo sunt doar simulÄƒri locale. Nu se transferÄƒ bani, iar factura rÄƒmÃ¢ne neachitatÄƒ.</p>}
+    <div className="utility-summary">
+      <div className="summary-card"><span className="summary-label">DE PLATÄ‚</span><strong>{utilityMoney.format(totalDue)}</strong><small>{unpaid.length} facturi neachitate</small></div>
+      <div className="summary-card"><span className="summary-label">SCADENTE</span><strong>{overdue.length}</strong><small>facturi cu termen depÄƒÈ™it</small></div>
+      <div className="summary-card"><span className="summary-label">ÃNREGISTRATE</span><strong>{bills.length}</strong><small>facturi Ã®n gospodÄƒrie</small></div>
+    </div>
+      <UtilityOperatorInbox referenceEnabled={referenceEnabled} onImported={async () => { setBills(await getUtilityBills()) }} />
+      <div className="utilities-grid">
+      <section className="panel utility-card">
+        <div className="panel-heading"><div><span className="panel-kicker">URMÄ‚REÈ˜TE SCADENÈšELE</span><h2>Facturile tale</h2></div></div>
+        {bills.length === 0 ? <p className="utility-empty">ÃncÄƒ nu ai facturi. AdaugÄƒ prima facturÄƒ pentru a-i urmÄƒri suma È™i scadenÈ›a.</p> : <div className="utility-bill-list">{bills.map((bill) => {
+          const isOverdue = !bill.paid && bill.dueDate < today
+          const paymentLocked = ['pending', 'processing', 'succeeded'].includes(bill.paymentStatus ?? '')
+          return <article className="utility-bill" key={bill.id}>
+            <div className="utility-bill-main"><div><strong>{bill.provider}</strong><span>{serviceLabels[bill.serviceType] || serviceLabels.other} Â· {bill.billingPeriod}</span></div><strong className="utility-amount">{utilityMoney.format(bill.amount)}</strong></div>
+            {bill.referenceHint && <p className="field-note">ReferinÈ›Äƒ {bill.referenceHint}</p>}
+            {referenceEnabled && !paymentLocked && <div className="utility-actions"><button type="button" className="text-button" disabled={busy} onClick={() => setEditingReferenceId(editingReferenceId === bill.id ? null : bill.id)}>{bill.referenceHint ? 'ModificÄƒ referinÈ›a' : 'AdaugÄƒ referinÈ›Äƒ'}</button></div>}
+            {referenceEnabled && !paymentLocked && editingReferenceId === bill.id && <form className="utility-form modal-form" action={async (data) => {
+              const saved = await runBillAction(() => setUtilityBillReference(bill.id, String(data.get('reference') ?? '')), 'ReferinÈ›a a fost salvatÄƒ.')
+              if (saved) setEditingReferenceId(null)
+            }}><label>ReferinÈ›a facturii<input name="reference" maxLength={120} required autoComplete="off" placeholder="NumÄƒrul de pe facturÄƒ" /></label><div className="utility-actions"><button className="button button-primary" disabled={busy} type="submit">SalveazÄƒ referinÈ›a</button><button className="text-button" type="button" onClick={() => setEditingReferenceId(null)}>AnuleazÄƒ</button>{bill.referenceHint && <button className="text-button" type="button" disabled={busy} onClick={async () => { const saved = await runBillAction(() => setUtilityBillReference(bill.id, ''), 'ReferinÈ›a a fost eliminatÄƒ.'); if (saved) setEditingReferenceId(null) }}>EliminÄƒ referinÈ›a</button>}</div></form>}
+            {bill.paymentStatus && <p className="field-note" role="status">{bill.paymentMode === 'demo' ? 'Simulare localÄƒ Â· ' : 'PlatÄƒ online Â· '}{({ pending: 'Ã®n verificare', processing: 'Ã®n curs', succeeded: bill.paymentMode === 'demo' ? 'simulatÄƒ, factura rÄƒmÃ¢ne neachitatÄƒ' : bill.paymentMode === 'sandbox' ? 'confirmatÄƒ Ã®n test' : 'confirmatÄƒ', failed: 'respinsÄƒ', cancelled: 'anulatÄƒ', expired: 'expiratÄƒ', refunded: 'rambursatÄƒ' } as Record<string, string>)[bill.paymentStatus] || 'Ã®n verificare'}</p>}
+            {!bill.paid && !paymentLocked && <div className="utility-actions"><button className="text-button" type="button" onClick={() => setTransferBillId(transferBillId === bill.id ? null : bill.id)}>Date pentru transfer bancar</button></div>}
+            {!bill.paid && !paymentLocked && transferBillId === bill.id && <UtilityBankTransfer key={bill.id} billId={bill.id} onClose={() => setTransferBillId(null)} />}
+            {bill.canPayOnline && <div className="utility-actions"><button className="button button-primary" type="button" disabled={busy} onClick={() => void startPayment(bill)}>{bill.paymentMode === 'demo' ? 'SimuleazÄƒ plata' : bill.paymentMode === 'sandbox' ? 'PlÄƒteÈ™te Ã®n test' : 'PlÄƒteÈ™te online'}</button></div>}
+            {paymentLocked && !bill.paid && bill.canCheckPayment && <div className="utility-actions"><button className="text-button" type="button" disabled={busy} onClick={() => void checkPayment(bill)}>VerificÄƒ starea plÄƒÈ›ii</button></div>}
+            {signature?.billId === bill.id && paymentLocked && !bill.paid && <div className="utility-actions">
+              <p className="field-note">Plata necesitÄƒ autorizarea unui semnatar suplimentar.</p>
+              {signature.url ? <a className="button button-primary" href={signature.url} target="_blank" rel="noopener noreferrer" onClick={() => setSignature(null)}>Deschide autorizarea SmartPay</a>
+                : <p className="field-note">Linkul nu poate fi verificat. ContacteazÄƒ furnizorul de plÄƒÈ›i Ã®nainte de a continua.</p>}
+            </div>}
+            {paymentLocked && !bill.paid && !bill.canCheckPayment && <p className="field-note">Plata necesitÄƒ verificare. Nu iniÈ›ia o platÄƒ nouÄƒ.</p>}
+            {!bill.paid && <div className="utility-actions">
+              <a className="text-button" href={`/api/utilities/bills/${bill.id}/calendar`} download>AdaugÄƒ scadenÈ›a Ã®n calendar</a>
+              {!bill.paymentStatus && <button className="text-button" type="button" disabled={busy} onClick={() => {
+                setEditingBillId(bill.id)
+                document.getElementById('utility-bill-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              }}>EditeazÄƒ factura</button>}
+            </div>}
+            <div className="utility-bill-footer"><span className={`utility-status${bill.paid ? ' is-paid' : isOverdue ? ' is-overdue' : ''}`}>{bill.paid ? 'AchitatÄƒ' : isOverdue ? `ScadentÄƒ de la ${displayDate(bill.dueDate)}` : `ScadentÄƒ la ${displayDate(bill.dueDate)}`}</span><div className="utility-actions">{!paymentLocked && <button className="text-button" type="button" disabled={busy} onClick={() => void runBillAction(() => markUtilityBillPaid(bill.id, !bill.paid), bill.paid ? 'Factura a fost marcatÄƒ ca neachitatÄƒ.' : 'Factura a fost marcatÄƒ ca achitatÄƒ.')}>{bill.paid ? 'MarcheazÄƒ neachitatÄƒ' : 'MarcheazÄƒ achitatÄƒ'}</button>}<button className="icon-button small" type="button" disabled={busy} aria-label={`È˜terge factura de la ${bill.provider}`} onClick={() => void runBillAction(() => deleteUtilityBill(bill.id), 'Factura a fost È™tearsÄƒ.')}><Trash2 size={15} /></button></div></div>
+          </article>
+        })}</div>}
+      </section>
+      <section className="panel utility-card">
+        <div className="panel-heading"><div><span className="panel-kicker">{editingBill ? 'MODIFICARE FACTURÄ‚' : 'FACTURÄ‚ NOUÄ‚'}</span><h2>{editingBill ? 'EditeazÄƒ factura' : 'AdaugÄƒ o facturÄƒ'}</h2></div></div>
+        {!editingBill && <UtilityBillTextImport onApply={applyBillText} referenceEnabled={referenceEnabled} />}
+        <form ref={billForm} id="utility-bill-form" key={editingBillId ?? 'new'} className="utility-form modal-form"
+          onSubmit={event => { event.preventDefault(); void submitBill(new FormData(event.currentTarget)) }}>
+          <label>Furnizor<input name="provider" required maxLength={100} defaultValue={editingBill?.provider ?? ''} placeholder="ex. Electrica, Engie, Apa Nova" /></label>
+          <div className="form-two"><label>Tipul utilitÄƒÈ›ii<select name="serviceType" defaultValue={editingBill?.serviceType ?? 'electricity'}><option value="electricity">Electricitate</option><option value="gas">Gaze</option><option value="water">ApÄƒ</option><option value="internet">Internet</option><option value="mobile">Telefonie mobilÄƒ</option><option value="other">AltÄƒ utilitate</option></select></label><label>Valoare (RON)<input name="amount" type="number" min="0.01" max="1000000" step="0.01" defaultValue={editingBill?.amount ?? ''} required placeholder="ex. 185,50" /></label></div>
+          <div className="form-two"><label>Luna facturii<input name="billingPeriod" type="month" defaultValue={editingBill?.billingPeriod ?? ''} required /></label><label>Data scadenÈ›ei<input name="dueDate" type="date" defaultValue={editingBill?.dueDate ?? ''} required /></label></div>
+          {referenceEnabled && !editingBill && <label>ReferinÈ›a facturii <span className="optional">opÈ›ional</span><input name="reference" maxLength={120} autoComplete="off" placeholder="NumÄƒrul de pe facturÄƒ" /></label>}
+          {editingBill && <p className="field-note">DacÄƒ schimbi furnizorul, referinÈ›a facturii va fi eliminatÄƒ.</p>}
+          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Se salveazÄƒâ€¦' : editingBill ? 'SalveazÄƒ modificÄƒrile' : 'AdaugÄƒ factura'}</button>
+          {editingBill && <button type="button" className="text-button" onClick={() => setEditingBillId(null)}>AnuleazÄƒ modificarea</button>}
+        </form>
+        <div className="utility-payment-note"><strong>Plata online</strong><p>Plata online apare pentru furnizorii configuraÈ›i È™i facturile cu referinÈ›Äƒ. CasaSmart nu colecteazÄƒ date de card. Confirmarea se verificÄƒ prin furnizorul de plÄƒÈ›i.</p></div>
+      </section>
+    </div>
+  </section>
+}
+
+function viewLabel(view: View) { return ({ overview: 'Prezentare', inventory: 'Inventar', shopping: 'CumpÄƒrÄƒturi', budget: 'Buget', discounts: 'Oferte', utilities: 'UtilitÄƒÈ›i', auto: 'Auto', settings: 'Personalizare' })[view] }
+
+function NavButton({ icon: Icon, label, active, onClick, count }: { icon: typeof House; label: string; active: boolean; onClick: () => void; count?: number }) {
+  return <button className={`nav-item${active ? ' is-active' : ''}`} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={active ? 2.2 : 1.8} /><span>{label}</span>{typeof count === 'number' && count > 0 && <span className="nav-count">{count}</span>}</button>
+}
+
+function Overview({ data, lowStock, estimatedTotal, setView, onAdd, onInvite }: { data: DashboardData; lowStock: InventoryItem[]; estimatedTotal: number; setView: (view: View) => void; onAdd: () => void; onInvite: () => void }) {
+  const firstName = data.user.name.split(' ')[0]
+  const progress = data.inventory.length ? Math.round(((data.inventory.length - lowStock.length) / data.inventory.length) * 100) : 100
+  return <>
+    <section className="welcome-row"><div><p className="eyebrow">{new Intl.DateTimeFormat('ro-RO', { weekday: 'long' }).format(new Date()).toLocaleUpperCase('ro-RO')}, O ZI BUNÄ‚ PENTRU ORDINE</p><h1>BunÄƒ, {firstName} <span className="greeting-period">.</span></h1><p className="welcome-subtitle">Casa ta e Ã®n echilibru. Uite ce se Ã®ntÃ¢mplÄƒ astÄƒzi.</p></div><button className="button button-primary add-main" type="button" onClick={onAdd}><Plus size={17} />AdaugÄƒ produs</button></section>
+    <section className="summary-grid" aria-label="Rezumatul gospodÄƒriei">
+      <SummaryCard icon={Boxes} label="Produse Ã®n casÄƒ" value={String(data.inventory.length).padStart(2, '0')} note="Ã®n inventarul tÄƒu" tone="green" />
+      <SummaryCard icon={CircleAlert} label="Stoc redus" value={String(lowStock.length).padStart(2, '0')} note={lowStock.length ? 'necesitÄƒ atenÈ›ie' : 'totul este Ã®n regulÄƒ'} tone="amber" onClick={() => setView('inventory')} />
+      <SummaryCard icon={ClipboardList} label="Pe lista de cumpÄƒrÄƒturi" value={String(data.shopping.filter((item) => !item.checked).length).padStart(2, '0')} note="lucruri de luat" tone="blue" onClick={() => setView('shopping')} />
+      <SummaryCard icon={Wallet} label="CumpÄƒrÄƒturi estimate" value={money.format(estimatedTotal)} note="pentru lista curentÄƒ" tone="violet" onClick={() => setView('budget')} />
+    </section>
+    <section className="dashboard-grid">
+      <div className="panel inventory-panel"><div className="panel-heading"><div><span className="panel-kicker">CASA TA</span><h2>Inventar recent</h2></div><button className="text-button" type="button" onClick={() => setView('inventory')}>Vezi inventarul <ArrowRight size={15} /></button></div>
+        {data.inventory.length ? <div className="inventory-list">{data.inventory.slice(0, 5).map((item) => <InventoryRow key={item.id} item={item} compact />)}</div> : <EmptyState title="Inventarul tÄƒu Ã®ncepe aici" text="AdaugÄƒ produsele pe care vrei sÄƒ le urmÄƒreÈ™ti Ã®n gospodÄƒrie." action="AdaugÄƒ primul produs" onClick={onAdd} />}
+        <div className="stock-health"><div className="stock-health-top"><span>Starea stocurilor</span><strong>{progress}%</strong></div><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><small>{lowStock.length ? `${lowStock.length} produse au nevoie de completare` : 'Toate produsele sunt peste pragul minim'}</small></div>
       </div>
       <div className="side-column">
         <div className="shopping-highlight"><div className="shopping-highlight-icon"><ShoppingBasket size={19} /></div><span className="panel-kicker">URMÄ‚TOAREA IEÈ˜IRE</span><h2>Lista ta e pregÄƒtitÄƒ.</h2><p>{data.shopping.filter((item) => !item.checked).length ? `${data.shopping.filter((item) => !item.checked).length} produse te aÈ™teaptÄƒ la cumpÄƒrÄƒturi.` : 'AdaugÄƒ ce ai nevoie È™i lista te Ã®nsoÈ›eÈ™te.'}</p><button className="button button-light" type="button" onClick={() => setView('shopping')}>Deschide lista <ArrowRight size={15} /></button><div className="highlight-decoration" aria-hidden="true"><ShoppingBasket size={86} strokeWidth={0.8} /></div></div>
