@@ -96,10 +96,31 @@ try {
     assert.equal(response.status, 200, route + ' should load for an authenticated account: ' + logs)
   }
   const manifest = JSON.parse(await readFile(new URL('../.next/server/server-reference-manifest.json', import.meta.url), 'utf8'))
-  const action = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'importGuestHousehold')?.[0]
-  assert.ok(action, 'build must include the import action')
+  async function invokeAction(name, args, cookie = authCookies) {
+    const actionId = Object.entries(manifest.node).find(([, value]) => value.exportedName === name)?.[0]
+    assert.ok(actionId, `build must include the ${name} action`)
+    try {
+      return await fetch(origin + '/', {
+        method: 'POST', headers: { 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8',
+          accept: 'text/x-component', origin, cookie }, body: JSON.stringify(args),
+      })
+    } catch (error) {
+      throw new Error(`The ${name} server action disconnected: ${error instanceof Error ? error.message : String(error)}\n${logs}`)
+    }
+  }
+  const budgetSave = await invokeAction('saveFinance', [{ kind: 'cap', amount: '400', day: '2026-12-01', category: '', note: '' }], a.cookie)
+  assert.equal(budgetSave.status, 200, 'a guest can save a private family budget')
+  const secondId = b.cookie.split('=')[1].split('.')[0]
+  assert.equal((await db.query('SELECT id FROM family_finance WHERE home=$1 AND kind=$2', [firstId, 'cap'])).rows.length, 1)
+  const guestRead = await invokeAction('getFinance', ['2026'], b.cookie)
+  assert.equal(guestRead.status, 200, 'a second guest can read their own empty budget')
+  assert.equal((await db.query('SELECT id FROM family_finance WHERE home=$1', [secondId])).rows.length, 0)
+  const importAvailable = await invokeAction('getGuestImportAvailable', [], authCookies + '; ' + a.cookie)
+  assert.equal(importAvailable.status, 200, 'an account can see guest data ready to import')
+  const importAction = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'importGuestHousehold')?.[0]
+  assert.ok(importAction, 'build must include the import action')
   const imported = await fetch(origin + '/', {
-    method: 'POST', headers: { 'next-action': action, 'content-type': 'text/plain;charset=UTF-8',
+    method: 'POST', headers: { 'next-action': importAction, 'content-type': 'text/plain;charset=UTF-8',
       accept: 'text/x-component', origin, cookie: a.cookie + '; ' + authCookies }, body: '[]',
   })
   assert.equal(imported.status, 200, await imported.text())
@@ -107,6 +128,11 @@ try {
   assert.notEqual(moved.householdId, firstId)
   const [account] = (await db.query('SELECT id FROM "user" WHERE email=$1', ['guest-test@example.com'])).rows
   assert.equal(moved.userId, account.id)
+  const [targetHome] = (await db.query('SELECT "householdId" FROM household_member WHERE "userId"=$1 LIMIT 1', [account.id])).rows
+  assert.equal((await db.query('SELECT id FROM family_finance WHERE home=$1 AND kind=$2', [targetHome.householdId, 'cap'])).rows.length, 1,
+    'guest budget moves into the authenticated household')
+  assert.equal((await db.query('SELECT id FROM family_finance WHERE home=$1', [firstId])).rows.length, 0,
+    'guest finance data is removed after import')
   if (process.env.CASASMART_TEST_PDF_BROWSER === 'true') await testUtilityPdf(origin, authCookies)
   if (process.env.CASASMART_TEST_BARCODE_BROWSER === 'true') await testBarcodeCamera(origin, authCookies)
   const searchAction = Object.entries(manifest.node).find(([, value]) => value.exportedName === 'searchProductsByName')?.[0]
@@ -120,18 +146,6 @@ try {
   const [categoryProduct] = (await db.query('SELECT categories FROM product_catalog WHERE barcode=$1', ['4006229030008'])).rows
   assert.match(categoryProduct.categories, /salam/)
 
-  async function invokeAction(name, args, cookie = authCookies) {
-    const actionId = Object.entries(manifest.node).find(([, value]) => value.exportedName === name)?.[0]
-    assert.ok(actionId, `build must include the ${name} action`)
-    try {
-      return await fetch(origin + '/', {
-        method: 'POST', headers: { 'next-action': actionId, 'content-type': 'text/plain;charset=UTF-8',
-          accept: 'text/x-component', origin, cookie }, body: JSON.stringify(args),
-      })
-    } catch (error) {
-      throw new Error(`The ${name} server action disconnected: ${error instanceof Error ? error.message : String(error)}\n${logs}`)
-    }
-  }
   const accentSave = await invokeAction('setUserAccent', ['ocean'])
   assert.equal(accentSave.status, 200, 'user accent can be changed')
   const categoryAdd = await invokeAction('addHouseholdCategory', ['Grădină'])

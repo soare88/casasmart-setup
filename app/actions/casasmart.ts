@@ -24,6 +24,7 @@ import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/
 import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
 import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
 import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
+import { setupFinance } from '@/lib/db/finance'
 import { accentColors, defaultInventoryCategories, normalizeCustomCategories, normalizeCustomCategory } from '@/lib/household-customization'
 
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
@@ -1023,11 +1024,13 @@ export async function getGuestImportAvailable() {
     eq(households.id, id), eq(households.userId, 'guest:' + id),
   )).limit(1)
   if (!guest) return false
-  const [inventory, shopping] = await Promise.all([
+  await setupFinance()
+  const [inventory, shopping, finance] = await Promise.all([
     db.select({ id: inventoryItems.id }).from(inventoryItems).where(eq(inventoryItems.householdId, id)).limit(1),
     db.select({ id: shoppingItems.id }).from(shoppingItems).where(eq(shoppingItems.householdId, id)).limit(1),
+    db.execute<{ found: boolean }>(sql`SELECT EXISTS(SELECT 1 FROM family_finance WHERE home=${id}) AS found`),
   ])
-  return inventory.length > 0 || shopping.length > 0
+  return inventory.length > 0 || shopping.length > 0 || finance.rows[0]?.found === true
 }
 
 export async function importGuestHousehold() {
@@ -1037,6 +1040,7 @@ export async function importGuestHousehold() {
   const id = readGuestSession(cookieStore.get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
   if (!id) return false
   const target = await getHouseholdId(session.user.id, session.user.name || 'familiei')
+  await setupFinance()
   const imported = await db.transaction(async (tx) => {
     const [guest] = await tx.select({ id: households.id }).from(households).where(and(
       eq(households.id, id), eq(households.userId, 'guest:' + id),
@@ -1044,6 +1048,10 @@ export async function importGuestHousehold() {
     if (!guest || guest.id === target) return false
     await tx.update(inventoryItems).set({ householdId: target, userId: session.user.id }).where(eq(inventoryItems.householdId, id))
     await tx.update(shoppingItems).set({ householdId: target, userId: session.user.id }).where(eq(shoppingItems.householdId, id))
+    await tx.execute(sql`INSERT INTO family_finance (home,id,kind,day,category,note,bani)
+      SELECT ${target},id,kind,day,category,note,bani FROM family_finance WHERE home=${id}
+      ON CONFLICT(home,id) DO NOTHING`)
+    await tx.execute(sql`DELETE FROM family_finance WHERE home=${id}`)
     return true
   })
   if (imported) {

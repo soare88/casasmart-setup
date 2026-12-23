@@ -292,7 +292,7 @@ export function CasaSmartApp({ initialData, initialView = 'overview', initialUti
           {view === 'overview' && <Overview data={data} lowStock={lowStock} estimatedTotal={estimatedTotal} setView={setView} onAdd={() => setModal('inventory')} onInvite={handleInvite} />}
           {view === 'inventory' && <InventoryView items={filteredInventory} category={category} setCategory={setCategory} categories={categories} query={query} setQuery={setQuery} onAdd={() => setModal('inventory')} onConsume={(id) => runAction(() => consumeInventoryItem(id), 'Stocul a fost actualizat.')} onDelete={(id) => runAction(() => deleteInventoryItem(id))} />}
           {view === 'shopping' && <ShoppingView items={data.shopping} onAdd={() => setModal('shopping')} onAddBasics={() => runAction(async () => { const result = await addPantryStarterPack(); return result }, 'Pachetul de bază a fost adăugat pe listă, fără dubluri.')} onToggle={(id) => runAction(() => toggleShoppingItem(id))} onDelete={(id) => runAction(() => deleteShoppingItem(id))} total={estimatedTotal} />}
-          {view === 'budget' && <>{data.user.id.startsWith('guest:') ? <p>Autentifică-te pentru a stabili bugetul familiei.</p> : <FamilyBudget />}<BudgetView items={data.shopping} total={estimatedTotal} /></>}
+          {view === 'budget' && <><FamilyBudget guest={data.user.id.startsWith('guest:')} /><BudgetView items={data.shopping} total={estimatedTotal} /></>}
           {view === 'discounts' && <DiscountsView feed={initialDiscountOffers} />}
           {view === 'utilities' && <UtilitiesView initialBills={initialUtilityBills} />}
           {view === 'auto' && <VehiclesView />}

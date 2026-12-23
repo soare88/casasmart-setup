@@ -10,7 +10,7 @@ const keyOf=(s:string)=>s.toLocaleLowerCase('ro')
 const months='Ian Feb Mar Apr Mai Iun Iul Aug Sep Oct Noi Dec'.split(' ')
 const dateRO=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bucharest'}).format(new Date())
 
-export function FamilyBudget(){
+export function FamilyBudget({guest=false}:{guest?:boolean}){
   const today=dateRO()
   const [month,setMonth]=useState(today.slice(0,7))
   const [kind,setKind]=useState<Kind|null>(null)
@@ -63,6 +63,7 @@ export function FamilyBudget(){
         onChange={e=>{if(e.target.validity.valid && e.target.value){open(null);setMonth(e.target.value)}}}/>
       <button className="text-button" disabled={busy} onClick={()=>{setMessage('');setReload(x=>x+1)}}>Reîncarcă</button>
     </header>
+    {guest && <p>Bugetul este salvat pentru această sesiune. După autentificare îl poți importa în gospodărie.</p>}
     {message && <p role="status">{message}</p>}
     {!data && !message && <p>Se încarcă…</p>}
     {data && <>
@@ -79,7 +80,7 @@ export function FamilyBudget(){
       <button disabled={busy} key={k} className="button button-primary" onClick={()=>open(k)}>+ {labels[k]}</button>)}</div>
     {kind && <form key={kind+token.current} className="panel utility-card utility-form modal-form" onSubmit={e=>{
       e.preventDefault()
-      const f=new FormData(e.currentTarget)
+      const f=Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string,string>
       void change(()=>saveFinance(f))
     }}>
       <h2>{labels[kind]}</h2>
