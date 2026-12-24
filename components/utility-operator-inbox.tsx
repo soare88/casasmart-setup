@@ -51,7 +51,7 @@ export function UtilityOperatorInbox({ onImported, referenceEnabled }: { onImpor
         <strong>{findUtilityOperator(c.operatorKey)?.name} · {c.label}</strong>
         <p className="field-note">{utilityServiceLabels[c.serviceType]}</p>
         <label>Adresă de redirecționare<input readOnly value={c.address} onFocus={e => e.currentTarget.select()} /></label>
-        <p className="field-note">Configurează în e-mail o regulă pentru facturile acestui operator către adresa de mai sus. Păstrează adresa privată.</p>
+        <p className="field-note">Creează o regulă care redirecționează doar facturile acestui operator. Dacă Gmail cere confirmarea adresei, deschide Resend → Emails → Receiving și confirmă linkul primit acolo. CasaSmart nu afișează aceste mesaje.</p>
         <div className="utility-actions"><button className="text-button" type="button" onClick={async () => {
           try { await navigator.clipboard.writeText(c.address); setMessage('Adresa a fost copiată.') }
           catch { setError('Selectează și copiază manual adresa.') }
