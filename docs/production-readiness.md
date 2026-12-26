@@ -9,6 +9,13 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 - Recuperarea parolei prin e-mail nu este disponibilă până când sunt configurate cheia Resend de trimitere, un domeniu expeditor verificat și URL-ul HTTPS al aplicației. Nu am schimbat parola sau datele gospodăriei în acest audit.
 - Scriptul administrativ de resetare trebuie rulat doar după identificarea proiectului și mediului corect și după verificarea contului existent. Procedura schimbă acreditarea, revocă sesiunile și păstrează gospodăria și datele. Nu expune parola prin argumente sau printr-o rută web.
 
+## Diagnosticare de autentificare
+
+- În Vercel → Logs filtrează proiectul `casasmart-setup`, mediul Production și nivelul Error. În CLI: `vercel logs --project casasmart-setup --scope soaresoare88-3085s-projects --environment production --level error --since 1h`.
+- Ruta `/api/auth/*` scrie evenimentul `auth_api_server_error` pentru răspunsuri 5xx, cu metoda, calea și codul HTTP. Nu loghează corpul cererii, e-mailul sau parola.
+- Autentificările respinse cu 4xx nu sunt logate; verifică e-mailul/parola în interfață, fără să copiezi parola în loguri sau chat.
+- La 26 decembrie 2026, interogarea Vercel pentru erori Production din ultimele 7 zile nu a returnat evenimente.
+
 ## Facturi și plăți
 
 - CasaSmart permite înregistrarea și urmărirea facturilor. Primirea automată prin e-mail folosește un webhook Resend semnat, adrese cu token privat și confirmare manuală a fiecărei facturi extrase.
