@@ -13,12 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm test:guest:integration
+        env:
+          CASASMART_TEST_PDF_BROWSER: 'true'
+          CASASMART_TEST_BARCODE_BROWSER: 'true'

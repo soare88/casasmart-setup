@@ -26,6 +26,36 @@ function cameraError(error: unknown) {
   return error instanceof Error ? error.message : 'Camera nu a putut porni. Poți scana și din fotografie.'
 }
 
+function waitForVideoFrames(video: HTMLVideoElement, isCurrent: () => boolean) {
+  return new Promise<void>((resolve, reject) => {
+    let settled = false
+    const cleanup = () => {
+      window.clearInterval(interval)
+      window.clearTimeout(timeout)
+      video.removeEventListener('loadedmetadata', check)
+      video.removeEventListener('loadeddata', check)
+      video.removeEventListener('playing', check)
+    }
+    const finish = (error?: Error) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      if (error) reject(error)
+      else resolve()
+    }
+    const check = () => {
+      if (!isCurrent()) { finish(new Error('Scanarea a fost închisă.')); return }
+      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) finish()
+    }
+    const interval = window.setInterval(check, 120)
+    const timeout = window.setTimeout(() => finish(new Error('Camera s-a deschis, dar nu trimite imagine. Închide alte aplicații care folosesc camera și încearcă din nou.')), 10000)
+    video.addEventListener('loadedmetadata', check)
+    video.addEventListener('loadeddata', check)
+    video.addEventListener('playing', check)
+    check()
+  })
+}
+
 export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (value: string) => void; onClose: () => void }) {
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -69,8 +99,14 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
     setStatus('starting')
     try {
       // Request permission immediately from the user's button press.
-      const request = navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-      const stream = await request
+      let stream: MediaStream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      } catch (cause) {
+        const name = cause && typeof cause === 'object' && 'name' in cause ? String(cause.name) : ''
+        if (!['OverconstrainedError', 'NotFoundError', 'DevicesNotFoundError'].includes(name)) throw cause
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      }
       if (token !== generation.current) {
         stream.getTracks().forEach((track) => track.stop())
         return
@@ -82,6 +118,8 @@ export function BarcodeScannerDialog({ onDetected, onClose }: { onDetected: (val
       video.srcObject = stream
       setStatus('live')
       await video.play()
+      if (token !== generation.current) return
+      await waitForVideoFrames(video, () => token === generation.current)
       if (token !== generation.current) return
 
       const DetectorClass = (window as Window & { BarcodeDetector?: DetectorConstructor }).BarcodeDetector

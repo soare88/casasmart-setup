@@ -1,8 +1,24 @@
 # Integrarea plăților de utilități în CasaSmart
 
+## Verificarea autentificării în sandbox
+
+După înrolarea contractuală, configurează variabilele SmartPay în mediul local securizat, cu `SMARTPAY_ENV=sandbox` și plățile reale dezactivate. Rulează `node scripts/check-smartpay-sandbox.mjs --check-config` pentru verificarea certificatului și cheii. Pentru o cerere mTLS de autentificare în sandbox, rulează `node scripts/check-smartpay-sandbox.mjs --authenticate`. Scriptul nu inițiază plăți și nu afișează tokenuri sau certificate. Un rezultat pozitiv confirmă autentificarea, iar fluxul complet necesită separat testarea autorizării și decontării în sandbox.
+
+## Identificatori SmartPay
+
+Specificația publică [SmartPay OpenAPI](https://docs.pay.smartfintech.eu/swagger/sa-v2.yaml) declară `paymentId` ca întreg. Adaptorul păstrează cifrele exacte pentru valori care depășesc precizia sigură JavaScript și refuză identificatorii numerici deja rotunjiți. Testul `lib/payments/smartpay.test.mjs` acoperă aceste cazuri. Validarea cu răspunsuri reale rămâne necesară în sandbox.
+
+## Semnătură suplimentară
+
+Starea SmartPay `PATC` indică necesitatea unui semnatar suplimentar. După verificarea stării, aplicația poate afișa un link către autorizare numai dacă URL-ul HTTPS aparține exact domeniului SmartPay configurat. Linkul nu este salvat în baza de date. Dacă domeniul diferă sau linkul lipsește, utilizatorul este îndrumat către furnizor. Confirmă în sandbox domeniile efective ale linkurilor de semnare înainte de lansare.
+
 ## Starea curentă
 
 CasaSmart poate înregistra facturi, scadențe și sume, apoi le poate marca manual ca achitate după ce plata a fost făcută în afara aplicației. Plățile online sunt dezactivate implicit. Integrarea opțională SmartPay necesită acces de partener și configurare server-side. Secțiunea Utilități cere autentificare; celelalte zone rămân publice.
+
+## Simulare locală pentru testarea interfeței
+
+Comanda `pnpm demo` activează butonul „Simulează plata” numai în procesul demo local, cu PostgreSQL WASM temporar ascultat pe `127.0.0.1`. Rezultatul este etichetat separat, nu contactează o bancă sau un furnizor, nu transferă bani și nu schimbă factura în achitată. Tabela de tranzacții se șterge când demo-ul se oprește. Aplicația refuză această cale pe Vercel, când lipsește flagul explicit sau când conexiunea bazei nu este PostgreSQL locală pe loopback. Aceasta este pentru testarea fluxului UI, nu o plată sandbox a unui partener.
 
 Fundația bazei de date pentru integrarea viitoare este pregătită în PR-ul curent: registrul separat `utility_payment` păstrează starea tranzacției, suma copiată din factură, cheia de idempotency, referința furnizorului și ID-ul evenimentului de confirmare. Cheile unice previn procesarea dublă, iar o singură plată poate rămâne în starea `pending` sau `processing` pentru fiecare factură. Suma trebuie să fie pozitivă, moneda un cod ISO de trei litere, iar cheile furnizorului și de idempotency ne-goale. Adapterul viitor trebuie să refuze o factură deja achitată înainte de a crea o nouă tentativă. Tabela nu stochează date de card, tokenuri sau corpuri brute de webhook. Crearea registrului este idempotentă și legată de gospodărie/factură. O factură asociată unei tranzacții nu poate fi ștearsă, astfel încât istoricul plăților nu dispare odată cu factura. Inițierea și verificarea sunt disponibile prin acțiuni server atunci când integrarea este configurată. În lipsa configurării, facturile pot fi marcate manual.
 
@@ -19,13 +35,13 @@ Pentru CasaSmart PWA, myb.expert este prima opțiune de evaluat ca serviciu de f
 
 ### myb.expert: API de facturi, prima opțiune de evaluat pentru CasaSmart web/PWA
 
-Pagina oficială descrie o singură integrare B2B pentru peste 30 de companii/furnizori de utilități. Accesul la specificații se acordă după discuția de integrare, stabilirea condițiilor comerciale și semnarea documentelor. Este prima opțiune de evaluat pentru CasaSmart; paginile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate cu specificația partenerului înainte de codul de checkout.
+Pagina oficială descrie infrastructură API B2B și colectare de facturi de la peste 30 de companii. Zona dezvoltatorilor spune explicit că specificațiile tehnice se văd după discuția de integrare și primirea unui cont de partener. Este prima opțiune de evaluat pentru CasaSmart. Informațiile publice nu precizează dacă fluxul tehnic suportă un client web/PWA, cum se identifică o factură și ce confirmare finală de plată primește platforma. Aceste puncte trebuie confirmate din specificația de partener înainte de implementarea checkoutului.
 
-Surse oficiale: https://myb.expert/en/api-services/romania-utility-bill-payment-api și https://myb.expert/en/developers
+Surse oficiale verificate la 21 decembrie 2026: [catalog B2B myb.expert](https://myb.expert/en), [zona dezvoltatorilor](https://myb.expert/en/developers), [termeni](https://myb.expert/ro/termeni).
 
 ### Pago B2B: acoperire mai largă, integrarea publicată este nativă
 
-Pagina B2B Pago descrie acces la peste 400 de furnizori și un SDK white-label nativ; partenerii îl primesc după discuție și configurare, apoi echipele testează integrarea împreună. CasaSmart rulează ca PWA web, iar pagina publică nu documentează suport web/PWA. Compatibilitatea trebuie cerută explicit; dacă soluția cere SDK nativ, ar necesita o aplicație nativă sau un wrapper și nu se poate conecta direct în Next.js.
+Pagina B2B Pago descrie acces la peste 400 de furnizori și un SDK white-label integrat nativ. Procesul public include discuție, configurare, integrare asistată și testare împreună. CasaSmart rulează ca PWA web, iar pagina publică nu documentează suport web/PWA. Compatibilitatea trebuie cerută explicit; dacă soluția oferită cere SDK nativ, ar necesita o aplicație nativă sau un wrapper și nu se poate conecta direct în Next.js.
 
 Sursă oficială: https://www.pago.ro/b2b
 

@@ -17,6 +17,276 @@ import { householdInvites, householdMembers, households, inventoryItems, product
 import { decryptUtilityBillReference } from '@/lib/utility-bill-reference'
 import { getCurrentCasaSmartUser } from '@/lib/current-user'
 import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-session.mjs'
+import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
+import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
+import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
+import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
+import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
+import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
+import { setupFinance } from '@/lib/db/finance'
+import { accentColors, defaultInventoryCategories, normalizeCustomCategories, normalizeCustomCategory } from '@/lib/household-customization'
+
+type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
+type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
+
+const discountRadiusOptions = [1, 3, 5, 10, 20, 50]
+
+async function ensureDiscountPreferences() {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
+    "householdId" text PRIMARY KEY,
+    "homeLatitude" double precision,
+    "homeLongitude" double precision,
+    "radiusKm" integer NOT NULL DEFAULT 5,
+    "updatedAt" timestamp NOT NULL DEFAULT NOW()
+  )`)
+}
+
+async function readDiscountPreferences(householdId: string) {
+  await ensureDiscountPreferences()
+  const result = await db.execute<{ homeLatitude: number | null; homeLongitude: number | null; radiusKm: number }>(sql`SELECT "homeLatitude", "homeLongitude", "radiusKm"
+    FROM household_discount_preferences WHERE "householdId" = ${householdId} LIMIT 1`)
+  const preference = result.rows[0]
+  return {
+    latitude: preference?.homeLatitude ?? null,
+    longitude: preference?.homeLongitude ?? null,
+    radiusKm: discountRadiusOptions.includes(Number(preference?.radiusKm)) ? Number(preference?.radiusKm) : 5,
+  }
+}
+
+export async function getDiscountOffers(): Promise<DiscountOfferFeed> {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const preference = await readDiscountPreferences(householdId)
+  const hasHomeLocation = preference.latitude !== null && preference.longitude !== null
+  const defaults = { radiusKm: preference.radiusKm, hasHomeLocation }
+  if (!hasHomeLocation) return { ...defaults, offers: [], status: 'needs-location', updatedAt: null }
+  const feedUrl = process.env.CASASMART_OFFERS_FEED_URL?.trim()
+  if (!feedUrl) return { ...defaults, offers: [], status: 'unconfigured', updatedAt: null }
+
+  try {
+    const parsedUrl = new URL(feedUrl)
+    if (parsedUrl.protocol !== 'https:') return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    parsedUrl.searchParams.set('lat', String(preference.latitude))
+    parsedUrl.searchParams.set('lon', String(preference.longitude))
+    parsedUrl.searchParams.set('radiusKm', String(preference.radiusKm))
+    const response = await fetch(parsedUrl, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } })
+    if (!response.ok) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const contentLength = Number(response.headers.get('content-length'))
+    if (Number.isFinite(contentLength) && contentLength > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const body = await response.text()
+    if (body.length > 1_000_000) return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+    const parsed = JSON.parse(body) as { updatedAt?: unknown }
+    const offers = normalizeDiscountOffers(parsed, new Date(), preference.radiusKm)
+    const updatedAt = typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
+      ? new Date(parsed.updatedAt).toISOString()
+      : null
+    return { ...defaults, offers, status: 'ready', updatedAt }
+  } catch {
+    return { ...defaults, offers: [], status: 'unavailable', updatedAt: null }
+  }
+}
+
+export async function saveDiscountHomeLocation(latitude: number, longitude: number) {
+  const lat = Number(latitude)
+  const lon = Number(longitude)
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lon) || lon < -180 || lon > 180) {
+    throw new Error('Locația primită nu este validă.')
+  }
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "homeLatitude", "homeLongitude")
+    VALUES (${householdId}, ${lat}, ${lon}) ON CONFLICT ("householdId") DO UPDATE SET
+    "homeLatitude" = EXCLUDED."homeLatitude", "homeLongitude" = EXCLUDED."homeLongitude", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function setDiscountSearchRadius(radiusKm: number) {
+  const radius = Number(radiusKm)
+  if (!discountRadiusOptions.includes(radius)) throw new Error('Alege una dintre razele disponibile.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureDiscountPreferences()
+  await db.execute(sql`INSERT INTO household_discount_preferences ("householdId", "radiusKm") VALUES (${householdId}, ${radius})
+    ON CONFLICT ("householdId") DO UPDATE SET "radiusKm" = EXCLUDED."radiusKm", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+async function inboxHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureUtilityInbox()
+  return { user, householdId }
+}
+
+export async function getUtilityInbox() {
+  const { householdId } = await inboxHousehold()
+  const connections = await db.execute<OperatorConnection>(sql`SELECT id, "operatorKey", "serviceType", label, token, active
+    FROM utility_operator_connection WHERE "householdId" = ${householdId} ORDER BY "createdAt" DESC`)
+  const drafts = await db.execute<InboxDraft>(sql`SELECT i.id, i."connectionId", i.amount, i."dueDate", i."billingPeriod", i."createdAt"
+    FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+    WHERE c."householdId" = ${householdId} AND c.active AND i.status = 'pending' ORDER BY i."createdAt" DESC LIMIT 100`)
+  const domain = inboundDomain()
+  return { configured: isInvoiceInboxConfigured(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
+    ...c, address: domain ? 'bills-' + token + '@' + domain : '',
+  })), drafts: drafts.rows }
+}
+
+export async function connectUtilityOperator(operatorKey: string, serviceType: string, label: string) {
+  const { householdId } = await inboxHousehold()
+  if (!isInvoiceInboxConfigured()) throw new Error('Primirea automată nu este configurată pe server.')
+  const operator = findUtilityOperator(operatorKey)
+  if (!operator || !(operator.services as readonly string[]).includes(serviceType)) throw new Error('Furnizor sau serviciu invalid.')
+  const location = String(label ?? '').trim().slice(0, 80) || 'Acasă'
+  await db.execute(sql`INSERT INTO utility_operator_connection (id, "householdId", "operatorKey", "serviceType", label, token)
+    VALUES (${randomUUID()}, ${householdId}, ${operatorKey}, ${serviceType}, ${location}, ${randomBytes(32).toString('hex')})`)
+  revalidatePath('/utilities')
+}
+
+export async function disconnectUtilityOperator(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_operator_connection SET active = false WHERE id = ${id} AND "householdId" = ${householdId}`)
+  revalidatePath('/utilities')
+}
+
+export async function dismissUtilityDraft(id: string) {
+  const { householdId } = await inboxHousehold()
+  await db.execute(sql`UPDATE utility_inbox SET status = 'dismissed' WHERE id = ${id}
+    AND "connectionId" IN (SELECT id FROM utility_operator_connection WHERE "householdId" = ${householdId}) AND status = 'pending'`)
+  revalidatePath('/utilities')
+}
+
+export async function importUtilityDraft(id: string, input: { amount: number; dueDate: string; billingPeriod: string; reference?: string }) {
+  const { user, householdId } = await inboxHousehold()
+  await ensureUtilityBillsTable()
+  await db.transaction(async tx => {
+    const result = await tx.execute<{ operatorKey: string; serviceType: string }>(sql`SELECT c."operatorKey", c."serviceType"
+      FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
+      WHERE i.id = ${id} AND c."householdId" = ${householdId} AND c.active AND i.status = 'pending' FOR UPDATE OF i`)
+    const draft = result.rows[0]
+    const operator = draft && findUtilityOperator(draft.operatorKey)
+    if (!draft || !operator) throw new Error('Factura nu mai este disponibilă.')
+    const values = validateUtilityBill({ provider: operator.name, serviceType: draft.serviceType,
+      amount: input.amount, dueDate: input.dueDate, billingPeriod: input.billingPeriod })
+    const billId = randomUUID()
+    const referenceEncrypted = encryptUtilityBillReference(input.reference, householdId, billId)
+    await tx.insert(utilityBills).values({ id: billId, householdId, userId: user.id, ...values, referenceEncrypted, currency: 'RON' })
+    await tx.execute(sql`UPDATE utility_inbox SET status = 'imported' WHERE id = ${id}`)
+  })
+  revalidatePath('/utilities')
+}
+
+type VehicleInput = {
+  name: string; plate: string; fuel: string; mileage: number
+  itpDate: string; rcaDate: string; cascoDate: string; vignetteDate: string
+}
+type VehicleRow = VehicleInput & { id: string }
+type FuelRow = { id: string; vehicleId: string; km: number; litres: string; date: string }
+
+async function vehicleHousehold() {
+  const user = await getAuthenticatedUserForUtilities()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureVehiclesTable()
+  return householdId
+}
+
+function validateVehicle(input: VehicleInput) {
+  const name = String(input.name ?? '').trim().slice(0, 80)
+  const plate = String(input.plate ?? '').trim().toUpperCase().slice(0, 20)
+  const mileage = Number(input.mileage)
+  if (!name || !vehicleFuelTypes.some(f => f === input.fuel)) throw new Error('Completează numele și tipul de combustibil.')
+  if (!Number.isInteger(mileage) || mileage < 0 || mileage > 9999999) throw new Error('Kilometraj invalid.')
+  const dates = [input.itpDate, input.rcaDate, input.cascoDate, input.vignetteDate].map(v => String(v ?? ''))
+  if (dates.some(v => v && !validDateOnly(v))) throw new Error('Una dintre date nu este validă.')
+  return { name, plate, mileage, fuel: input.fuel, itpDate: dates[0] || null, rcaDate: dates[1] || null,
+    cascoDate: dates[2] || null, vignetteDate: dates[3] || null }
+}
+
+import { checkEntry, type Entry } from '@/lib/auto-journal'
+
+export async function addAutoEntry(id: string, e: Entry) {
+  const householdId = await vehicleHousehold()
+  checkEntry(e, new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Bucharest' }).format(new Date()))
+  const result = await db.execute(sql`WITH car AS (
+    UPDATE household_vehicle SET mileage = greatest(mileage, ${e.km}), "updatedAt" = now()
+    WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id, fuel
+  ) INSERT INTO vehicle_journal (id,"vehicleId",kind,date,km,amount,unit,cost,note,"nextKm","nextDate")
+    SELECT ${randomUUID()}, id, ${e.kind}, ${e.date}, ${e.km}, ${e.amount},
+    CASE WHEN fuel = 'electric' THEN 'kWh' ELSE 'l' END, ${e.cost}, ${e.note.trim()}, ${e.nextKm}, ${e.nextDate}
+    FROM car RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehicul indisponibil.')
+  revalidatePath('/auto')
+}
+
+export async function removeAutoEntry(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_journal j USING household_vehicle v
+    WHERE j.id = ${id} AND v.id = j."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
+
+export async function getHouseholdVehicles() {
+  const householdId = await vehicleHousehold()
+  const vehicles = await db.execute<VehicleRow>(sql`SELECT id, name, plate, fuel, mileage,
+    coalesce("itpDate", '') AS "itpDate", coalesce("rcaDate", '') AS "rcaDate",
+    coalesce("cascoDate", '') AS "cascoDate", coalesce("vignetteDate", '') AS "vignetteDate"
+    FROM household_vehicle WHERE "householdId" = ${householdId} ORDER BY name`)
+  const logs = await db.execute<FuelRow>(sql`SELECT l.id, l."vehicleId", l.km, l.litres, l.date
+    FROM vehicle_fuel_log l JOIN household_vehicle v ON v.id = l."vehicleId"
+    WHERE v."householdId" = ${householdId} ORDER BY l.date DESC, l."createdAt" DESC LIMIT 200`)
+  const totals = await db.execute<{ vehicleId: string; km: string; litres: string }>(sql`SELECT l."vehicleId",
+    sum(l.km)::text AS km, sum(l.litres)::text AS litres FROM vehicle_fuel_log l
+    JOIN household_vehicle v ON v.id = l."vehicleId" WHERE v."householdId" = ${householdId} GROUP BY l."vehicleId"`)
+  const journal = await db.execute<Entry & { id: string; vehicleId: string; unit: string }>(sql`
+    SELECT j.id,j."vehicleId",j.kind,j.date,j.km,j.amount::float8 AS amount,j.unit,j.cost::float8 AS cost,
+      j.note,j."nextKm",j."nextDate" FROM vehicle_journal j JOIN household_vehicle v ON v.id=j."vehicleId"
+    WHERE v."householdId"=${householdId} ORDER BY j.date DESC,j.km DESC,j.created DESC`)
+  return { journal: journal.rows, vehicles: vehicles.rows, logs: logs.rows, totals: totals.rows }
+}
+
+export async function saveHouseholdVehicle(id: string | null, input: VehicleInput) {
+  const householdId = await vehicleHousehold()
+  const v = validateVehicle(input)
+  if (id) {
+    const result = await db.execute(sql`UPDATE household_vehicle SET name = ${v.name}, plate = ${v.plate},
+      fuel = ${v.fuel}, mileage = ${v.mileage}, "itpDate" = ${v.itpDate}, "rcaDate" = ${v.rcaDate},
+      "cascoDate" = ${v.cascoDate}, "vignetteDate" = ${v.vignetteDate}, "updatedAt" = now()
+      WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  } else {
+    await db.execute(sql`INSERT INTO household_vehicle
+      (id, "householdId", name, plate, fuel, mileage, "itpDate", "rcaDate", "cascoDate", "vignetteDate")
+      VALUES (${randomUUID()}, ${householdId}, ${v.name}, ${v.plate}, ${v.fuel}, ${v.mileage},
+      ${v.itpDate}, ${v.rcaDate}, ${v.cascoDate}, ${v.vignetteDate})`)
+  }
+  revalidatePath('/auto')
+}
+
+export async function deleteHouseholdVehicle(id: string) {
+  const householdId = await vehicleHousehold()
+  const result = await db.execute(sql`DELETE FROM household_vehicle WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  revalidatePath('/auto')
+}
+
+export async function addVehicleFuelLog(vehicleId: string, km: number, litres: number, date: string) {
+  const householdId = await vehicleHousehold()
+  if (!Number.isInteger(km) || km < 1 || km > 100000 || !Number.isFinite(litres)
+    || litres < 0.001 || litres > 10000 || !validDateOnly(date)) throw new Error('Completează distanța, litrii și data corect.')
+  const result = await db.execute(sql`INSERT INTO vehicle_fuel_log (id, "vehicleId", km, litres, date)
+    SELECT ${randomUUID()}, id, ${km}, ${litres.toFixed(3)}, ${date} FROM household_vehicle
+    WHERE id = ${vehicleId} AND "householdId" = ${householdId} RETURNING id`)
+  if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+  revalidatePath('/auto')
+}
+
+export async function deleteVehicleFuelLog(id: string) {
+  const householdId = await vehicleHousehold()
+  await db.execute(sql`DELETE FROM vehicle_fuel_log l USING household_vehicle v
+    WHERE l.id = ${id} AND v.id = l."vehicleId" AND v."householdId" = ${householdId}`)
+  revalidatePath('/auto')
+}
 
 async function getAuthenticatedUserForUtilities() {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -73,8 +343,9 @@ function cleanName(value: string) {
 
 async function loadDashboardDataForUser(user: { id: string; name: string; email: string }) {
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
   const [household] = await db.select().from(households).where(eq(households.id, householdId)).limit(1)
-  const [inventory, shopping, members] = await Promise.all([
+  const [inventory, shopping, members, householdPreference, userPreference] = await Promise.all([
     db.select({
       id: inventoryItems.id, householdId: inventoryItems.householdId, userId: inventoryItems.userId,
       name: inventoryItems.name, category: inventoryItems.category, quantity: inventoryItems.quantity,
@@ -84,13 +355,21 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
     }).from(inventoryItems).where(eq(inventoryItems.householdId, householdId)).orderBy(desc(inventoryItems.updatedAt)),
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
     db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
+    db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
+    db.execute<{ accentId: string }>(sql`SELECT "accentId" FROM user_customization WHERE "userId" = ${user.id} LIMIT 1`),
   ])
+  const storedAccent = userPreference.rows[0]?.accentId
+  const accentId = accentColors.some(color => color.id === storedAccent) ? storedAccent! : 'forest'
+  const storedCategories = householdPreference.rows[0]?.customCategories
+  const customCategories = normalizeCustomCategories(typeof storedCategories === 'string'
+    ? JSON.parse(storedCategories) : storedCategories)
 
   return {
     user: { id: user.id, name: user.name, email: user.email },
     household: { id: householdId, name: household?.name ?? 'Casa familiei', members: members.length },
     inventory: inventory.map((item) => ({ ...item, quantity: Number(item.quantity), minimum: Number(item.minimum) })),
     shopping: shopping.map((item) => ({ ...item, quantity: Number(item.quantity), estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice) })),
+    customization: { accentId, categories: [...defaultInventoryCategories, ...customCategories], customCategories },
   }
 }
 
@@ -100,6 +379,48 @@ export async function getDashboardData() {
 
 export async function getAuthenticatedDashboardData() {
   return loadDashboardDataForUser(await getAuthenticatedUserForUtilities())
+}
+
+export async function setUserAccent(accentId: string) {
+  const accent = accentColors.find(color => color.id === accentId)
+  if (!accent) throw new Error('Alege o culoare din paletă.')
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  await db.execute(sql`INSERT INTO user_customization ("userId", "accentId") VALUES (${user.id}, ${accent.id})
+    ON CONFLICT ("userId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function addHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  if (current.length >= 40) throw new Error('Poți avea cel mult 40 de categorii personalizate.')
+  if (current.some(item => item.toLocaleLowerCase('ro-RO') === name.toLocaleLowerCase('ro-RO'))) throw new Error('Categoria există deja.')
+  const next = [...current, name]
+  await db.execute(sql`INSERT INTO household_customization ("householdId", "customCategories") VALUES (${householdId}, ${JSON.stringify(next)}::jsonb)
+    ON CONFLICT ("householdId") DO UPDATE SET "customCategories" = EXCLUDED."customCategories", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function removeHouseholdCategory(rawName: string) {
+  const name = normalizeCustomCategory(rawName)
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  await ensureHouseholdCustomizationTable()
+  const result = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const raw = result.rows[0]?.customCategories
+  const current = normalizeCustomCategories(typeof raw === 'string' ? JSON.parse(raw) : raw)
+  const next = current.filter(item => item.toLocaleLowerCase('ro-RO') !== name.toLocaleLowerCase('ro-RO'))
+  if (next.length === current.length) throw new Error('Categoria personalizată nu a fost găsită.')
+  await db.execute(sql`UPDATE inventory_item SET category = 'Altele' WHERE "householdId" = ${householdId} AND lower(category) = lower(${name})`)
+  await db.execute(sql`UPDATE household_customization SET "customCategories" = ${JSON.stringify(next)}::jsonb, "updatedAt" = NOW() WHERE "householdId" = ${householdId}`)
+  revalidatePath('/')
 }
 
 export async function getUtilityBills() {
@@ -116,13 +437,15 @@ export async function getUtilityBills() {
   }).from(utilityPayments).where(eq(utilityPayments.householdId, householdId)).orderBy(desc(utilityPayments.createdAt))
   const latestPayments = new Map<string, (typeof payments)[number]>()
   for (const payment of payments) if (!latestPayments.has(payment.billId)) latestPayments.set(payment.billId, payment)
+  const localDemo = isLocalPaymentDemo()
 
   return bills.map((bill) => ({
     paymentStatus: latestPayments.get(bill.id)?.status ?? null,
-    paymentMode: latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
+    paymentMode: latestPayments.get(bill.id)?.providerKey === 'casasmart-local-demo' || localDemo ? 'demo' : latestPayments.get(bill.id)?.providerKey === 'smartpay-sandbox' ? 'sandbox' : process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox',
     canCheckPayment: !!(latestPayments.get(bill.id)?.providerReference && latestPayments.get(bill.id)?.hasToken
       && latestPayments.get(bill.id)?.providerKey === 'smartpay-' + (process.env.SMARTPAY_ENV === 'production' ? 'production' : 'sandbox')),
-    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '') && canStartSmartPay(bill.provider, !!bill.referenceEncrypted),
+    canPayOnline: !bill.paid && !['pending', 'processing', 'succeeded'].includes(latestPayments.get(bill.id)?.status ?? '')
+      && (localDemo || canStartSmartPay(bill.provider, !!bill.referenceEncrypted)),
     id: bill.id,
     provider: bill.provider,
     serviceType: bill.serviceType,
@@ -237,6 +560,22 @@ export async function getUtilityPaymentQuote(id: string) {
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      await ensureUtilityPaymentsTable()
+      const [bill] = await db.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).limit(1)
+      if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilă pentru simulare.')
+      const [active] = await db.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+        eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+        inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+      )).limit(1)
+      if (active) throw new UtilityPaymentError('Factura are deja o plată simulată sau în verificare.')
+      return { ok: true as const, quote: {
+        provider: bill.provider, amount: bill.amount, currency: bill.currency, mode: 'demo' as const,
+        creditorName: 'Simulare locală CasaSmart', creditorIban: 'Nu se transferă bani',
+        referenceHint: bill.referenceEncrypted ? utilityBillReferenceHint(bill.referenceEncrypted, householdId, bill.id) : 'Demo local',
+        token: 'casasmart-local-demo-v1',
+      } }
+    }
     return { ok: true as const, quote: await getSmartPayQuote(householdId, id, user.id) }
   } catch (error) {
     return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Datele plății nu pot fi verificate acum.' }
@@ -248,6 +587,27 @@ export async function startUtilityPayment(id: string, quoteToken: string) {
   try {
     const user = await getAuthenticatedUserForUtilities()
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+    if (isLocalPaymentDemo()) {
+      if (quoteToken !== 'casasmart-local-demo-v1') throw new UtilityPaymentError('Confirmarea simulării nu este validă.')
+      await ensureUtilityPaymentsTable()
+      const paymentId = randomUUID()
+      await db.transaction(async (tx) => {
+        const [bill] = await tx.select().from(utilityBills).where(and(eq(utilityBills.id, id), eq(utilityBills.householdId, householdId))).for('update')
+        if (!bill || bill.paid) throw new UtilityPaymentError('Factura nu este disponibilă pentru simulare.')
+        const [active] = await tx.select({ id: utilityPayments.id }).from(utilityPayments).where(and(
+          eq(utilityPayments.billId, id), eq(utilityPayments.householdId, householdId),
+          inArray(utilityPayments.status, ['pending', 'processing', 'succeeded']),
+        )).limit(1)
+        if (active) throw new UtilityPaymentError('Factura are deja o plată simulată sau în verificare.')
+        await tx.insert(utilityPayments).values({
+          id: paymentId, householdId, billId: id, providerKey: 'casasmart-local-demo', status: 'succeeded',
+          amount: bill.amount, currency: bill.currency, idempotencyKey: randomUUID(),
+          providerReference: 'local-demo-' + randomUUID(), confirmedAt: new Date(),
+        })
+      })
+      revalidatePath('/utilities')
+      return { ok: true as const, redirectUrl: '/utilities?payment=simulated' }
+    }
     const result = await beginSmartPay(householdId, id, user.id, quoteToken)
     revalidatePath('/utilities')
     return { ok: true as const, redirectUrl: result.redirectUrl }
@@ -263,7 +623,7 @@ export async function checkUtilityPayment(id: string) {
     const householdId = await getHouseholdId(user.id, user.name || 'familiei')
     const result = await checkSmartPay(householdId, id)
     revalidatePath('/utilities')
-    return { ok: true as const, state: result.state }
+    return { ok: true as const, state: result.state, requiresSignature: result.requiresSignature, signatureUrl: result.signatureUrl }
   } catch (error) {
     return { ok: false as const, message: error instanceof UtilityPaymentError ? error.message : 'Starea plății nu poate fi verificată acum.' }
   }
@@ -306,6 +666,12 @@ export async function addInventoryItem(input: { name: string; category: string; 
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
   const name = cleanName(input.name)
+  await ensureHouseholdCustomizationTable()
+  const preference = await db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`)
+  const storedCategories = preference.rows[0]?.customCategories
+  const allowedCategories = [...defaultInventoryCategories, ...normalizeCustomCategories(typeof storedCategories === 'string' ? JSON.parse(storedCategories) : storedCategories)]
+  const category = String(input.category || 'Altele').trim()
+  if (!allowedCategories.includes(category)) throw new Error('Alege o categorie disponibilă în gospodărie.')
   const photo = String(input.photo ?? '')
   if (photo && (!photo.startsWith('data:image/jpeg;base64,') || photo.length > 420_000)) {
     throw new Error('Fotografia este prea mare. Încearcă din nou cu o imagine mai mică.')
@@ -316,7 +682,7 @@ export async function addInventoryItem(input: { name: string; category: string; 
 
   await db.insert(inventoryItems).values({
     id: randomUUID(), householdId, userId: user.id, name,
-    category: String(input.category || 'Altele').slice(0, 40),
+    category: category.slice(0, 40),
     quantity: String(quantity), unit: String(input.unit || 'buc').slice(0, 16),
     minimum: String(minimum), barcode: input.barcode?.trim().slice(0, 80) || null, photo: photo || null,
   })
@@ -544,6 +910,31 @@ export async function addShoppingItem(input: { name: string; quantity?: number; 
   revalidatePath('/')
 }
 
+export async function addPantryStarterPack() {
+  const user = await getUser()
+  const householdId = await getHouseholdId(user.id, user.name || 'familiei')
+  const starterItems = [
+    { name: 'Făină', quantity: '1', unit: 'pachet' },
+    { name: 'Mălai', quantity: '1', unit: 'pachet' },
+    { name: 'Zahăr', quantity: '1', unit: 'pachet' },
+    { name: 'Apă plată', quantity: '1', unit: 'bax' },
+    { name: 'Condimente', quantity: '1', unit: 'set' },
+  ]
+  const existing = await db.select({ name: shoppingItems.name }).from(shoppingItems).where(and(
+    eq(shoppingItems.householdId, householdId), eq(shoppingItems.checked, false),
+  ))
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('ro-RO').trim()
+  const existingNames = new Set(existing.map((item) => normalize(item.name)))
+  const missingItems = starterItems.filter((item) => !existingNames.has(normalize(item.name)))
+  if (missingItems.length) {
+    await db.insert(shoppingItems).values(missingItems.map((item) => ({
+      id: randomUUID(), householdId, userId: user.id, ...item,
+    })))
+    revalidatePath('/')
+  }
+  return { added: missingItems.length, alreadyPresent: starterItems.length - missingItems.length }
+}
+
 export async function toggleShoppingItem(id: string) {
   const user = await getUser()
   const householdId = await getHouseholdId(user.id, user.name || 'familiei')
@@ -633,11 +1024,13 @@ export async function getGuestImportAvailable() {
     eq(households.id, id), eq(households.userId, 'guest:' + id),
   )).limit(1)
   if (!guest) return false
-  const [inventory, shopping] = await Promise.all([
+  await setupFinance()
+  const [inventory, shopping, finance] = await Promise.all([
     db.select({ id: inventoryItems.id }).from(inventoryItems).where(eq(inventoryItems.householdId, id)).limit(1),
     db.select({ id: shoppingItems.id }).from(shoppingItems).where(eq(shoppingItems.householdId, id)).limit(1),
+    db.execute<{ found: boolean }>(sql`SELECT EXISTS(SELECT 1 FROM family_finance WHERE home=${id}) AS found`),
   ])
-  return inventory.length > 0 || shopping.length > 0
+  return inventory.length > 0 || shopping.length > 0 || finance.rows[0]?.found === true
 }
 
 export async function importGuestHousehold() {
@@ -647,6 +1040,7 @@ export async function importGuestHousehold() {
   const id = readGuestSession(cookieStore.get(guestCookieName)?.value, process.env.BETTER_AUTH_SECRET)
   if (!id) return false
   const target = await getHouseholdId(session.user.id, session.user.name || 'familiei')
+  await setupFinance()
   const imported = await db.transaction(async (tx) => {
     const [guest] = await tx.select({ id: households.id }).from(households).where(and(
       eq(households.id, id), eq(households.userId, 'guest:' + id),
@@ -654,6 +1048,10 @@ export async function importGuestHousehold() {
     if (!guest || guest.id === target) return false
     await tx.update(inventoryItems).set({ householdId: target, userId: session.user.id }).where(eq(inventoryItems.householdId, id))
     await tx.update(shoppingItems).set({ householdId: target, userId: session.user.id }).where(eq(shoppingItems.householdId, id))
+    await tx.execute(sql`INSERT INTO family_finance (home,id,kind,day,category,note,bani)
+      SELECT ${target},id,kind,day,category,note,bani FROM family_finance WHERE home=${id}
+      ON CONFLICT(home,id) DO NOTHING`)
+    await tx.execute(sql`DELETE FROM family_finance WHERE home=${id}`)
     return true
   })
   if (imported) {

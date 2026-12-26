@@ -1,6 +1,6 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getAuthenticatedDashboardData, getUtilityBills } from '@/app/actions/casasmart'
+import { getAuthenticatedDashboardData, getDiscountOffers, getUtilityBills } from '@/app/actions/casasmart'
 import { CasaSmartApp } from '@/components/casasmart-app'
 import { auth } from '@/lib/auth'
 
@@ -9,6 +9,6 @@ export default async function UtilitiesPage() {
   if (!session?.user) redirect('/sign-in?next=%2Futilities')
 
   const initialData = await getAuthenticatedDashboardData()
-  const initialUtilityBills = await getUtilityBills()
-  return <CasaSmartApp initialData={initialData} initialView="utilities" initialUtilityBills={initialUtilityBills} />
+  const [initialUtilityBills, initialDiscountOffers] = await Promise.all([getUtilityBills(), getDiscountOffers()])
+  return <CasaSmartApp initialData={initialData} initialView="utilities" initialUtilityBills={initialUtilityBills} initialDiscountOffers={initialDiscountOffers} />
 }
