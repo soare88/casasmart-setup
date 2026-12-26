@@ -25,6 +25,7 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 - `pnpm exec next build --webpack` a trecut local. Logul local a avertizat că nu era configurat `BETTER_AUTH_URL` și a afișat avertismentul pentru secretul local implicit. În Vercel, `BETTER_AUTH_SECRET` există, dar `BETTER_AUTH_URL` lipsește.
 - Personalizarea permite șase culori de accent salvate individual pe cont și categorii create de utilizator, partajate în gospodărie.
 - Scannerul așteaptă cadre video înainte să confirme pornirea și încearcă o constrângere generală dacă preferința pentru camera din spate eșuează. Testul automat folosește flux video simulat; accesul la o cameră fizică Android nu este confirmat.
+- Cererea HTTP anonimă către Preview este redirecționată la Vercel SSO (HTTP 302). Testarea în browser cere autentificarea în echipa Vercel; URL-ul Preview nu este public.
 - Deploymentul Production este Ready și are aliasul `https://casasmart-setup.vercel.app`; Vercel îl datează din 21 decembrie 2026. Preview-ul recent este Ready la [`https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app`](https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app). Din cauza bazei partajate, Preview-ul nu este sigur pentru teste care scriu date.
 - PR #45 este deschis, draft și neunit. Codul său nu este confirmat în Production.
 
