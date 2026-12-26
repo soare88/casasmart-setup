@@ -26,12 +26,13 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 - Personalizarea permite șase culori de accent salvate individual pe cont și categorii create de utilizator, partajate în gospodărie.
 - Scannerul așteaptă cadre video înainte să confirme pornirea și încearcă o constrângere generală dacă preferința pentru camera din spate eșuează. Testul automat folosește flux video simulat; accesul la o cameră fizică Android nu este confirmat.
 - Cererea HTTP anonimă către Preview este redirecționată la Vercel SSO (HTTP 302). Testarea în browser cere autentificarea în echipa Vercel; URL-ul Preview nu este public.
+- Proiectul listează o resursă Neon, dar acest lucru nu confirmă ramuri separate pentru fiecare Preview. Integrarea Neon Vercel are modul „Link Existing Neon Account” pentru ramuri Preview; configurează-l pe o bază de test cu date sintetice. O ramură copy-on-write din producție poate conține datele personale din producție. Vezi [Neon pe Vercel](https://vercel.com/marketplace/neon) și [avertismentul Vercel despre date personale în medii efemere](https://vercel.com/i/ephemeral-environments).
 - Deploymentul Production este Ready și are aliasul `https://casasmart-setup.vercel.app`; Vercel îl datează din 21 decembrie 2026. Preview-ul recent este Ready la [`https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app`](https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app). Din cauza bazei partajate, Preview-ul nu este sigur pentru teste care scriu date.
 - PR #45 este deschis, draft și neunit. Codul său nu este confirmat în Production.
 
 ## Ce rămâne pentru lansarea completă
 
-1. Configurează o bază izolată pentru Preview înainte de testarea cu date.
+1. Configurează integrarea Neon Preview cu o bază de test care conține doar date sintetice și verifică izolarea înainte de orice scriere.
 2. Configurează recuperarea parolei prin Resend și URL-ul HTTPS, apoi testează un e-mail de recuperare fără a modifica datele gospodăriei.
 3. Configurează inboxul Resend într-un mediu sigur, apoi testează primirea, extragerea și confirmarea unei facturi de probă.
 4. Obține acces contractual și acreditări SmartPay sau ale unui agregator compatibil web/PWA, validează în sandbox și activează plățile reale numai după verificarea statusului final.
