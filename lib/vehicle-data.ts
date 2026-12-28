@@ -14,3 +14,23 @@ export function daysUntil(date: string, today: string) {
 export function consumptionPer100(km: number, litres: number) {
   return km > 0 && litres > 0 ? Math.round(litres / km * 10000) / 100 : null
 }
+
+const vehicleDeadlines = [
+  ['itpDate', 'ITP'],
+  ['rcaDate', 'RCA'],
+  ['cascoDate', 'CASCO'],
+  ['vignetteDate', 'Rovinietă'],
+] as const
+
+export function upcomingVehicleDeadlines(
+  vehicles: readonly { id: string; name: string; itpDate: string; rcaDate: string; cascoDate: string; vignetteDate: string }[],
+  today: string,
+  withinDays = 30,
+) {
+  if (!validDateOnly(today) || !Number.isInteger(withinDays) || withinDays < 0 || withinDays > 365) return []
+  return vehicles.flatMap(vehicle => vehicleDeadlines.flatMap(([key, label]) => {
+    const date = vehicle[key]
+    const days = daysUntil(date, today)
+    return days !== null && days <= withinDays ? [{ vehicleId: vehicle.id, vehicleName: vehicle.name, label, date, days }] : []
+  })).sort((a, b) => a.days - b.days || a.vehicleName.localeCompare(b.vehicleName, 'ro') || a.label.localeCompare(b.label, 'ro'))
+}
