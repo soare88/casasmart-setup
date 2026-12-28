@@ -22,7 +22,7 @@ Lista din aplicație este un selector de operatori, fără acces automat la cont
 
 ## Auto
 
-În **Auto**, adaugă vehiculele gospodăriei și kilometrajul. Introdu datele de expirare pentru ITP, RCA și, opțional, CASCO și rovinietă. CasaSmart afișează zilele rămase. Pentru notificări în afara aplicației, descarcă evenimentul de calendar și importă-l în calendarul telefonului. Acesta propune o alertă cu șapte zile înainte. Datele nu se actualizează automat la autorități sau asigurători.
+În **Auto**, adaugă vehiculele gospodăriei și kilometrajul. Introdu datele de expirare pentru ITP, RCA și, opțional, CASCO și rovinietă. CasaSmart afișează zilele rămase și o listă comună cu termenele scadente sau apropiate în următoarele 30 de zile. Din fiecare rând poți adăuga alerta în calendar; evenimentul propune o notificare cu șapte zile înainte. Acesta propune o alertă cu șapte zile înainte. Datele nu se actualizează automat la autorități sau asigurători.
 
 Opțional, înregistrează distanța și litrii consumați pentru fiecare interval. Media este calculată din totalul litrilor împărțit la totalul kilometrilor, în l/100 km. Pentru vehicule electrice, istoricul în litri nu este relevant. Kilometrajul se actualizează manual.
 
