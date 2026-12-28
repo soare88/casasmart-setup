@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { addVehicleFuelLog, deleteHouseholdVehicle, deleteVehicleFuelLog, getHouseholdVehicles, saveHouseholdVehicle } from '@/app/actions/casasmart'
-import { consumptionPer100, daysUntil, vehicleFuelTypes } from '@/lib/vehicle-data'
+import { consumptionPer100, daysUntil, upcomingVehicleDeadlines, vehicleFuelTypes } from '@/lib/vehicle-data'
 
 type Vehicle = Awaited<ReturnType<typeof getHouseholdVehicles>>['vehicles'][number]
 const deadlines = [['itpDate', 'ITP'], ['rcaDate', 'RCA'], ['cascoDate', 'CASCO'], ['vignetteDate', 'Rovinietă']] as const
@@ -62,6 +62,20 @@ export function VehiclesView() {
       </form></section>}
     {!data && !error && <p role="status">Se încarcă…</p>}
     {data?.vehicles.length === 0 && <p className="utility-empty">Adaugă primul vehicul pentru a urmări termenele.</p>}
+    {data && data.vehicles.length > 0 && (() => {
+      const deadlines = upcomingVehicleDeadlines(data.vehicles, today)
+      return <section className="panel utility-card" aria-labelledby="vehicle-deadlines-title">
+        <div className="panel-heading"><div><span className="panel-kicker">ÎN URMĂTOARELE 30 DE ZILE</span>
+          <h2 id="vehicle-deadlines-title">Termene auto</h2></div></div>
+        {deadlines.length === 0 ? <p className="field-note">Nu ai termene apropiate pentru vehiculele salvate.</p> : deadlines.map(item =>
+          <div className="utility-bill" key={`${item.vehicleId}-${item.label}`}>
+            <strong>{item.label}</strong> · {item.vehicleName} · {item.date}
+            <p className="field-note" role="status">{item.days < 0 ? `Expirat de ${-item.days} zile` : item.days === 0 ? 'Expiră astăzi' : `Mai sunt ${item.days} zile`}</p>
+            <button type="button" className="text-button" onClick={() => calendarDownload(item.vehicleName, item.label, item.date)}>Adaugă în calendar</button>
+          </div>
+        )}
+      </section>
+    })()}
     <div className="utilities-grid">{data?.vehicles.map(v => {
       const logs = data.logs.filter(l => l.vehicleId === v.id)
       const totals = data.totals.find(t => t.vehicleId === v.id)
