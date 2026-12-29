@@ -13,6 +13,7 @@ export type DiscountOffer = {
   validUntil: string
   observedAt: string
   sourceUrl: string
+  sourceLabel: string
 }
 
 export type DiscountOfferFeed = {
@@ -37,6 +38,10 @@ function safeText(value: unknown, maxLength: number) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 }
 
+export function isDiscountOfferUpcoming(offer: Pick<DiscountOffer, 'validFrom'>, now = new Date()) {
+  return new Date(offer.validFrom).getTime() > now.getTime()
+}
+
 export function normalizeDiscountOffers(value: unknown, now = new Date(), radiusKm = 50): DiscountOffer[] {
   if (!value || typeof value !== 'object' || !Array.isArray((value as { offers?: unknown }).offers)) return []
   const today = bucharestDate(now)
@@ -59,7 +64,7 @@ export function normalizeDiscountOffers(value: unknown, now = new Date(), radius
     if (item.branchVerified !== true || !store || !branch || !name || !isSourceUrlSafe) continue
     if (!Number.isFinite(oldPrice) || !Number.isFinite(currentPrice) || oldPrice <= currentPrice || currentPrice <= 0) continue
     if (!Number.isFinite(distanceKm) || distanceKm < 0 || distanceKm > radiusKm) continue
-    if (!observedAt || !validFrom || !validUntil || validFrom > now || validUntil < now || bucharestDate(observedAt) !== today) continue
+    if (!observedAt || !validFrom || !validUntil || validUntil < now || bucharestDate(observedAt) !== today) continue
     const discountPercent = Math.round(((oldPrice - currentPrice) / oldPrice) * 100)
     if (discountPercent < 1 || discountPercent > 95) continue
     output.push({
@@ -77,9 +82,11 @@ export function normalizeDiscountOffers(value: unknown, now = new Date(), radius
       validUntil: validUntil.toISOString(),
       observedAt: observedAt.toISOString(),
       sourceUrl,
+      sourceLabel: safeText(item.sourceLabel, 120) || `oferta ${store}`,
     })
   }
-  return output.sort((a, b) => b.discountPercent - a.discountPercent || a.name.localeCompare(b.name, 'ro'))
+  return output.sort((a, b) => Number(isDiscountOfferUpcoming(a, now)) - Number(isDiscountOfferUpcoming(b, now))
+    || b.discountPercent - a.discountPercent || a.name.localeCompare(b.name, 'ro'))
 }
 
 export function filterDiscountOffers(offers: DiscountOffer[], options: { query?: string; minimumPercent?: number }) {
