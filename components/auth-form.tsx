@@ -11,6 +11,7 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(true)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const isSignUp = mode === 'sign-up'
@@ -22,7 +23,7 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
     try {
       const result = isSignUp
         ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
-        : await authClient.signIn.email({ email: email.trim(), password })
+        : await authClient.signIn.email({ email: email.trim(), password, rememberMe: remember })
       if (result.error) {
         setError(isSignUp ? 'Contul nu a putut fi creat. Dacă ai deja cont, autentifică-te sau recuperează parola.' : 'Autentificarea nu a reușit. Verifică e-mailul și parola sau recuperează parola.')
         return
@@ -51,6 +52,7 @@ export function AuthForm({ mode, redirectTo = '/' }: { mode: 'sign-in' | 'sign-u
           {isSignUp && <label>Numele tău<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={80} placeholder="ex. Andreea Popescu" /></label>}
           <label>Adresa de e-mail<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="nume@exemplu.ro" /></label>
           <PasswordInput label="Parola" autoComplete={isSignUp ? 'new-password' : 'current-password'} value={password} onChange={setPassword} placeholder="Minimum 8 caractere" />
+          {!isSignUp && <label className="remember-session"><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /> Păstrează-mă conectat pe acest dispozitiv</label>}
           {error && <p role="alert" className="form-error">{error}</p>}
           <button className="button button-primary auth-submit" type="submit" disabled={loading}>{loading ? 'Se procesează…' : isSignUp ? 'Creează contul' : 'Intră în cont'}</button>
         </form>

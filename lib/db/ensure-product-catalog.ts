@@ -2,6 +2,7 @@ import { inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { productCatalog } from '@/lib/db/schema'
 import { romanianProductSeed } from '@/lib/data/romanian-product-seed'
+import { romanianCategorySeed } from '@/lib/data/romanian-category-seed'
 
 const seedSource = 'open-food-facts-ro-seed'
 let productCatalogTableReady: Promise<void> | undefined
@@ -25,15 +26,18 @@ async function prepareProductCatalog() {
   `)
 
   // Fill missing entries without replacing products already in the catalog.
+  const codes = [...romanianProductSeed, ...romanianCategorySeed].map(([barcode]) => barcode)
   const existing = await db.select({ barcode: productCatalog.barcode }).from(productCatalog)
-    .where(inArray(productCatalog.barcode, romanianProductSeed.map(([barcode]) => barcode)))
+    .where(inArray(productCatalog.barcode, codes))
   const existingCodes = new Set(existing.map((item) => item.barcode))
-  const missing = romanianProductSeed.filter(([barcode]) => !existingCodes.has(barcode))
+  const missing = [
+    ...romanianProductSeed.map(([barcode, name, brand, beer]) => ({ barcode, name, brand, categories: beer ? 'bere, beer' : '' })),
+    ...romanianCategorySeed.map(([barcode, name, brand, tag]) => ({ barcode, name, brand, categories: tag === 'bere' ? 'bere, beer' : 'salam, salami' })),
+  ].filter(({ barcode }) => !existingCodes.has(barcode))
   if (!missing.length) return
 
-  await db.insert(productCatalog).values(missing.map(([barcode, name, brand, beer]) => ({
-    barcode, name, brand,
-    categories: beer ? 'bere, beer' : '',
+  await db.insert(productCatalog).values(missing.map(({ barcode, name, brand, categories }) => ({
+    barcode, name, brand, categories,
     productType: 'Aliment',
     category: 'Alimente',
     productUrl: `https://world.openfoodfacts.org/product/${barcode}`,

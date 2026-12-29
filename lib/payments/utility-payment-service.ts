@@ -163,7 +163,7 @@ export async function beginSmartPay(householdId: string, billId: string, userId:
   }
 }
 
-export async function checkSmartPay(householdId: string, billId: string, paymentId?: string): Promise<{ state: State }> {
+export async function checkSmartPay(householdId: string, billId: string, paymentId?: string): Promise<{ state: State; requiresSignature?: boolean; signatureUrl?: string }> {
   const client = configuredClient()
   await ensureUtilityPaymentsTable()
   const [payment] = await db.select().from(utilityPayments).where(and(
@@ -214,7 +214,8 @@ export async function checkSmartPay(householdId: string, billId: string, payment
     }
   })
   const [current] = await db.select({ status: utilityPayments.status }).from(utilityPayments).where(eq(utilityPayments.id, payment.id)).limit(1)
-  return { state: current.status === 'succeeded' || current.status === 'failed' || current.status === 'cancelled' ? current.status : 'processing' }
+  const state = current.status === 'succeeded' || current.status === 'failed' || current.status === 'cancelled' ? current.status : 'processing'
+  return { state, ...(state === 'processing' && result.requiresSignature ? { requiresSignature: true, signatureUrl: result.signatureUrl } : {}) }
 }
 
 /** Reconcile existing payments only. This never initiates a payment. */

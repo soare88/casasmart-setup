@@ -138,6 +138,17 @@ try {
   await db.update(utilityPayments).set({ updatedAt: new Date(Date.now() - 120_000) }).where(eq(utilityPayments.billId, uncertainBill))
   assert.equal((await reconcileSmartPayBatch()).succeeded, 1)
 
+  const signatureBill = await bill()
+  await beginSmartPay(household, signatureBill, 'test-user')
+  status = { transactionStatus: 'PATC', signatureUrl: 'https://sandbox.pay.smartfintech.eu/sign?token=test' }
+  const signature = await checkSmartPay(household, signatureBill)
+  assert.equal(signature.state, 'processing')
+  assert.equal(signature.requiresSignature, true)
+  assert.equal(signature.signatureUrl, status.signatureUrl)
+  await assert.rejects(() => beginSmartPay(household, signatureBill, 'test-user'))
+  status = 'ACSC'
+  assert.equal((await checkSmartPay(household, signatureBill)).state, 'succeeded')
+
   const interruptedBill = await bill()
   failInitiation = true
   await assert.rejects(() => beginSmartPay(household, interruptedBill, 'test-user'))
