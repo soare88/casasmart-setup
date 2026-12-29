@@ -27,8 +27,8 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 
 ## Verificări tehnice
 
-- `node scripts/test-all.mjs` a trecut cu 48 de teste. Integrările PostgreSQL WASM pentru plăți, facturi, vehicule și buget au trecut.
-- GitHub Actions run #53 și check-ul Vercel au trecut pentru commitul curent al PR-ului.
+- `node scripts/test-all.mjs` a trecut cu 50 de teste, inclusiv testele pentru lista termenelor auto scadente și apropiate. Integrările PostgreSQL WASM pentru plăți, facturi, vehicule și buget au trecut.
+- GitHub Actions run #58 și check-ul Vercel au trecut pentru actualizarea Auto; aceasta nu schimbă producția.
 - `pnpm exec tsc --noEmit` a trecut.
 - `pnpm exec next build --webpack` a trecut local. Logul local a avertizat că nu era configurat `BETTER_AUTH_URL` și a afișat avertismentul pentru secretul local implicit. În Vercel, `BETTER_AUTH_SECRET` există, dar `BETTER_AUTH_URL` lipsește.
 - Personalizarea permite șase culori de accent salvate individual pe cont și categorii create de utilizator, partajate în gospodărie.
