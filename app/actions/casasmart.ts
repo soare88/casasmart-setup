@@ -25,7 +25,7 @@ import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-
 import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
 import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
 import { setupFinance } from '@/lib/db/finance'
-import { accentColors, defaultInventoryCategories, normalizeCustomCategories, normalizeCustomCategory } from '@/lib/household-customization'
+import { accentColors, defaultInventoryCategories, fontScaleOptions, normalizeCustomCategories, normalizeCustomCategory, normalizeFontScale } from '@/lib/household-customization'
 
 type OperatorConnection = { id: string; operatorKey: string; serviceType: string; label: string; token: string; active: boolean }
 type InboxDraft = { id: string; connectionId: string; amount: string | null; dueDate: string | null; billingPeriod: string | null; createdAt: Date }
@@ -356,10 +356,11 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
     db.select().from(shoppingItems).where(eq(shoppingItems.householdId, householdId)).orderBy(desc(shoppingItems.createdAt)),
     db.select({ id: householdMembers.id }).from(householdMembers).where(eq(householdMembers.householdId, householdId)),
     db.execute<{ customCategories: unknown }>(sql`SELECT "customCategories" FROM household_customization WHERE "householdId" = ${householdId} LIMIT 1`),
-    db.execute<{ accentId: string }>(sql`SELECT "accentId" FROM user_customization WHERE "userId" = ${user.id} LIMIT 1`),
+    db.execute<{ accentId: string; fontScale: number }>(sql`SELECT "accentId", "fontScale" FROM user_customization WHERE "userId" = ${user.id} LIMIT 1`),
   ])
   const storedAccent = userPreference.rows[0]?.accentId
   const accentId = accentColors.some(color => color.id === storedAccent) ? storedAccent! : 'forest'
+  const fontScale = normalizeFontScale(userPreference.rows[0]?.fontScale)
   const storedCategories = householdPreference.rows[0]?.customCategories
   const customCategories = normalizeCustomCategories(typeof storedCategories === 'string'
     ? JSON.parse(storedCategories) : storedCategories)
@@ -369,7 +370,7 @@ async function loadDashboardDataForUser(user: { id: string; name: string; email:
     household: { id: householdId, name: household?.name ?? 'Casa familiei', members: members.length },
     inventory: inventory.map((item) => ({ ...item, quantity: Number(item.quantity), minimum: Number(item.minimum) })),
     shopping: shopping.map((item) => ({ ...item, quantity: Number(item.quantity), estimatedPrice: item.estimatedPrice === null ? null : Number(item.estimatedPrice) })),
-    customization: { accentId, categories: [...defaultInventoryCategories, ...customCategories], customCategories },
+    customization: { accentId, fontScale, categories: [...defaultInventoryCategories, ...customCategories], customCategories },
   }
 }
 
@@ -389,6 +390,16 @@ export async function setUserAccent(accentId: string) {
   await ensureHouseholdCustomizationTable()
   await db.execute(sql`INSERT INTO user_customization ("userId", "accentId") VALUES (${user.id}, ${accent.id})
     ON CONFLICT ("userId") DO UPDATE SET "accentId" = EXCLUDED."accentId", "updatedAt" = NOW()`)
+  revalidatePath('/')
+}
+
+export async function setUserFontScale(value: number) {
+  const scale = Number(value)
+  if (!fontScaleOptions.some(option => option.value === scale)) throw new Error('Alege una dintre dimensiunile disponibile.')
+  const user = await getUser()
+  await ensureHouseholdCustomizationTable()
+  await db.execute(sql`INSERT INTO user_customization ("userId", "fontScale") VALUES (${user.id}, ${scale})
+    ON CONFLICT ("userId") DO UPDATE SET "fontScale" = EXCLUDED."fontScale", "updatedAt" = NOW()`)
   revalidatePath('/')
 }
 
