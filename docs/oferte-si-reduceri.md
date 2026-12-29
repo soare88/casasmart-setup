@@ -4,7 +4,7 @@ Pagina Oferte folosește recomandările generale de produse CasaSmart și accept
 
 ## Condiții pentru afișare
 
-O ofertă apare numai când sursa trimite sucursala exactă ca verificată, distanța față de locația cerută, prețul vechi și cel actual, perioada promoției, ora observării din ziua curentă și o adresă HTTPS către sursă. Ofertele din afara razei alese sunt eliminate chiar dacă furnizorul le trimite. CasaSmart calculează procentul din cele două prețuri și elimină datele expirate, viitoare, vechi, invalide sau cu reducere neverosimilă peste 95%. Lista „Top reduceri de astăzi” ordonează ofertele eligibile după procent.
+O ofertă apare numai când sursa trimite sucursala exactă ca verificată, distanța față de locația cerută, prețul vechi și cel actual, perioada promoției, ora observării din ziua curentă și o adresă HTTPS către sursă. Ofertele din afara razei alese sunt eliminate chiar dacă furnizorul le trimite. CasaSmart calculează procentul din cele două prețuri și elimină ofertele expirate, vechi, invalide sau cu reducere neverosimilă peste 95%. O promoție observată astăzi care începe în viitor rămâne în rezultatele de căutare și afișează data de început și eticheta sursei; nu intră în „Top reduceri de astăzi” până când devine activă.
 
 Acest filtru nu certifică furnizorul. Înainte de conectarea unui flux, trebuie verificat că furnizorul are dreptul să redistribuie datele, că sucursalele și prețurile sunt confirmate și că metoda de actualizare respectă termenii sursei. Prețurile Monitorului Prețurilor sunt prezentate de acesta ca informative, pot varia și nu constituie oferte de vânzare. Nu folosim automat un endpoint neoficial ca sursă de date.
 
@@ -30,7 +30,8 @@ Adresa trebuie să fie HTTPS și să returneze JSON sub 1 MB. CasaSmart adaugă 
       "validFrom": "2026-12-22T00:00:00+02:00",
       "validUntil": "2026-12-24T23:59:00+02:00",
       "observedAt": "2026-12-22T10:00:00+02:00",
-      "sourceUrl": "https://magazin.example/oferta/123"
+      "sourceUrl": "https://magazin.example/oferta/123",
+      "sourceLabel": "catalogul Kaufland"
     }
   ]
 }
