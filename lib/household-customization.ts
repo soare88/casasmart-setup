@@ -11,6 +11,17 @@ export const accentColors = [
 
 export type AccentId = typeof accentColors[number]['id']
 
+export const fontScaleOptions = [
+  { value: 1, label: 'Normală' },
+  { value: 1.15, label: 'Mare' },
+  { value: 1.3, label: 'Foarte mare' },
+] as const
+
+export function normalizeFontScale(value: unknown) {
+  const scale = Number(value)
+  return fontScaleOptions.some(option => option.value === scale) ? scale : 1
+}
+
 export function normalizeCustomCategory(value: unknown) {
   const name = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''
   if (name.length < 2 || name.length > 32 || /[<>\u0000-\u001f]/.test(name)) {
