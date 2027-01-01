@@ -362,12 +362,18 @@ async function compressProductPhoto(file: File): Promise<string> {
 function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
   const billForm = useRef<HTMLFormElement>(null)
   const [bills, setBills] = useState(initialBills)
+  const [billSort, setBillSort] = useState<'recent' | 'due' | 'oldest'>('recent')
   const [referenceEnabled, setReferenceEnabled] = useState(false)
   const [editingReferenceId, setEditingReferenceId] = useState<string | null>(null)
   const [editingBillId, setEditingBillId] = useState<string | null>(null)
   const [transferBillId, setTransferBillId] = useState<string | null>(null)
   const [signature, setSignature] = useState<{ billId: string; url?: string } | null>(null)
   const editingBill = bills.find((bill) => bill.id === editingBillId)
+  const sortedBills = useMemo(() => [...bills].sort((a, b) => {
+    if (billSort === 'due') return a.dueDate.localeCompare(b.dueDate) || b.billingPeriod.localeCompare(a.billingPeriod) || b.createdAt.localeCompare(a.createdAt)
+    if (billSort === 'oldest') return a.billingPeriod.localeCompare(b.billingPeriod) || a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt)
+    return b.billingPeriod.localeCompare(a.billingPeriod) || b.dueDate.localeCompare(a.dueDate) || b.createdAt.localeCompare(a.createdAt)
+  }), [bills, billSort])
   const utilityMoney = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON' })
   useEffect(() => {
     let active = true
@@ -481,8 +487,12 @@ function UtilitiesView({ initialBills }: { initialBills: UtilityBill[] }) {
       <UtilityOperatorInbox referenceEnabled={referenceEnabled} onImported={async () => { setBills(await getUtilityBills()) }} />
       <div className="utilities-grid">
       <section className="panel utility-card">
-        <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div></div>
-        {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{bills.map((bill) => {
+        <div className="panel-heading"><div><span className="panel-kicker">URMĂREȘTE SCADENȚELE</span><h2>Facturile tale</h2></div>
+          <label className="utility-sort" htmlFor="utility-bill-sort"><span>Sortează</span><select id="utility-bill-sort" value={billSort} onChange={event => setBillSort(event.target.value as typeof billSort)} disabled={busy}>
+            <option value="recent">Cele mai recente</option><option value="due">După scadență</option><option value="oldest">Cele mai vechi</option>
+          </select></label>
+        </div>
+        {bills.length === 0 ? <p className="utility-empty">Încă nu ai facturi. Adaugă prima factură pentru a-i urmări suma și scadența.</p> : <div className="utility-bill-list">{sortedBills.map((bill) => {
           const isOverdue = !bill.paid && bill.dueDate < today
           const paymentLocked = ['pending', 'processing', 'succeeded'].includes(bill.paymentStatus ?? '')
           return <article className="utility-bill" key={bill.id}>
