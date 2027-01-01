@@ -3,7 +3,7 @@ import { Pool } from 'pg'
 import * as schema from './schema'
 
 const connectionString = process.env.DATABASE_URL?.replace(
-  /([?&\s]sslmode=)(prefer|require|verify-ca)(?=(&|\s|#|$)/gi,
+  /([?&\s]sslmode=)(prefer|require|verify-ca)(?=[&\s#]|$)/gi,
   '$1verify-full',
 )
 
