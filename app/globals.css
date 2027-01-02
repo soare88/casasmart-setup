@@ -341,6 +341,14 @@ button:disabled { cursor: wait; opacity: .65; }
 .auth-form .remember-session { display: flex; align-items: center; gap: 8px; font-size: calc(12px * var(--app-font-scale, 1)); }
 .auth-form .remember-session input { width: 16px; height: 16px; min-height: 0; accent-color: #285d43; }
 .utility-inbox { margin-bottom: 16px; }
+.utility-inbox-config-status {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  color: var(--muted-foreground, #68756c);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
 .utility-inbox-setup { margin-top: 10px; padding: 11px 13px; border: 1px solid #e5ebe2; border-radius: 10px; background: #fbfcfa; }
 .utility-inbox-setup summary { color: #285d43; cursor: pointer; font-size: calc(11px * var(--app-font-scale, 1)); font-weight: 650; }
 .utility-inbox-setup ol { margin: 10px 0; padding-left: 20px; color: #66776a; font-size: calc(10px * var(--app-font-scale, 1)); line-height: 1.55; }
