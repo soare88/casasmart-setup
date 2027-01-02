@@ -39,7 +39,8 @@ try {
     cwd: root, env: { ...process.env, NODE_ENV: 'production', CASASMART_PUBLIC_ACCESS: 'true',
       CASASMART_LOCAL_DEMO_MODE: 'true',
       DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:' + dbPort + '/postgres',
-      BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'), NEXT_TELEMETRY_DISABLED: '1' },
+      BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+      CASASMART_DB_POOL_MAX: '10', CASASMART_DB_POOL_MAX_USES: '1', NEXT_TELEMETRY_DISABLED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let logs = ''
