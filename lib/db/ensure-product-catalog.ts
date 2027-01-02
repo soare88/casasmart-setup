@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { productCatalog } from '@/lib/db/schema'
 import { romanianProductSeed } from '@/lib/data/romanian-product-seed'
 import { romanianCategorySeed } from '@/lib/data/romanian-category-seed'
+import { romanianProductCatalogSeed } from '@/lib/data/romanian-product-catalog-seed'
 
 const seedSource = 'open-food-facts-ro-seed'
 let productCatalogTableReady: Promise<void> | undefined
