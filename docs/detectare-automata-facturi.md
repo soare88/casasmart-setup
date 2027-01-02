@@ -48,6 +48,9 @@ Furnizorii trebuie să permită sau să accepte livrarea facturii la adresa dedi
 
 CasaSmart nu poate citi codurile de verificare trimise către adresa sa de recepție. Dacă un furnizor permite doar înlocuirea adresei principale sau cere o confirmare care nu poate fi completată în portal, păstrează e-mailul personal și configurează redirecționarea selectivă în propria căsuță.
 
+- Telekom România Mobile: activează factura electronică e-Bill în MyAccount; Telekom transmite factura sau notificarea prin e-mail. CasaSmart poate primi copia prin redirecționare selectivă. [Telekom – factura electronică](https://mobile.telekom.ro/factura-electronica/)
+- e-bloc.ro: platforma gestionează situația întreținerii pentru asociații. CasaSmart poate prelua prin e-mail o factură/listă primită de utilizator și redirecționată; conectarea directă la contul e-bloc nu este implementată. [e-bloc.ro](https://www.e-bloc.ro/)
+
 - [PPC – activarea facturii electronice](https://www.ppcenergy.ro/servicii-digitale/activare-factura-electronica/)
 - [E.ON – informații Myline și factură electronică](https://www.eon.ro/info-myline)
 - [ENGIE – activarea și primirea facturii pe e-mail](https://www.engie.ro/engieexplica-cum-pot-vedea-cea-mai-recente-factura-engie-online/)
@@ -57,7 +60,7 @@ CasaSmart nu poate citi codurile de verificare trimise către adresa sa de recep
 
 ## Limite și extinderi
 
-- Adresele unice sunt create pentru PPC, E.ON, ENGIE, Electrica Furnizare, Hidroelectrica, Apa Nova, Digi, Orange și Vodafone.
+- Adresele unice sunt create pentru PPC, E.ON, ENGIE, Electrica Furnizare, Hidroelectrica, Apa Nova, Digi, Orange, Vodafone, Telekom și e-bloc.ro.
 - Conectarea directă cu un cont de client prin OAuth/API necesită o interfață oficială și acces acordat de furnizor. CasaSmart nu cere și nu stochează parolele conturilor de la furnizori și nu automatizează navigarea pe portalurile lor.
 - Dacă un furnizor nu livrează factura prin e-mail, utilizatorul o poate importa manual. Integrarea directă cu portalul acelui furnizor rămâne o etapă separată, care cere acord și documentație tehnică oficială.
 - Primirea prin Resend nu înseamnă plată. Plata este o operațiune separată și trebuie confirmată de un procesator autorizat înainte de a marca factura achitată.
