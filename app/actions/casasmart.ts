@@ -33,13 +33,16 @@ type InboxDraft = { id: string; connectionId: string; amount: string | null; due
 const discountRadiusOptions = [1, 3, 5, 10, 20, 50]
 
 async function ensureDiscountPreferences() {
-  await db.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
-    "householdId" text PRIMARY KEY,
-    "homeLatitude" double precision,
-    "homeLongitude" double precision,
-    "radiusKm" integer NOT NULL DEFAULT 5,
-    "updatedAt" timestamp NOT NULL DEFAULT NOW()
-  )`)
+  await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:discount-preferences-schema-v1'))`)
+    await tx.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
+      "householdId" text PRIMARY KEY,
+      "homeLatitude" double precision,
+      "homeLongitude" double precision,
+      "radiusKm" integer NOT NULL DEFAULT 5,
+      "updatedAt" timestamp NOT NULL DEFAULT NOW()
+    )`)
+  })
 }
 
 async function readDiscountPreferences(householdId: string) {
