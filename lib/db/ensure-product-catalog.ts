@@ -8,7 +8,9 @@ const seedSource = 'open-food-facts-ro-seed'
 let productCatalogTableReady: Promise<void> | undefined
 
 async function prepareProductCatalog() {
-  await db.execute(sql`
+  await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:product-catalog-schema-v1'))`)
+  await tx.execute(sql`
     CREATE TABLE IF NOT EXISTS "product_catalog" (
       "barcode" text PRIMARY KEY,
       "name" text NOT NULL,
@@ -27,7 +29,7 @@ async function prepareProductCatalog() {
 
   // Fill missing entries without replacing products already in the catalog.
   const codes = [...romanianProductSeed, ...romanianCategorySeed].map(([barcode]) => barcode)
-  const existing = await db.select({ barcode: productCatalog.barcode }).from(productCatalog)
+  const existing = await tx.select({ barcode: productCatalog.barcode }).from(productCatalog)
     .where(inArray(productCatalog.barcode, codes))
   const existingCodes = new Set(existing.map((item) => item.barcode))
   const missing = [
@@ -36,13 +38,14 @@ async function prepareProductCatalog() {
   ].filter(({ barcode }) => !existingCodes.has(barcode))
   if (!missing.length) return
 
-  await db.insert(productCatalog).values(missing.map(({ barcode, name, brand, categories }) => ({
+  await tx.insert(productCatalog).values(missing.map(({ barcode, name, brand, categories }) => ({
     barcode, name, brand, categories,
     productType: 'Aliment',
     category: 'Alimente',
     productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
     source: seedSource,
   }))).onConflictDoNothing()
+  })
 }
 
 export async function ensureProductCatalogTable() {
