@@ -36,6 +36,11 @@ export function UtilityOperatorInbox({ onImported, referenceEnabled }: { onImpor
     {!data && <p role="status">Se încarcă…</p>}
     {data && !data.configured && <>
       <p className="field-note" role="status">Primirea automată nu este activată complet. Importul manual rămâne disponibil.</p>
+      <ul className="utility-inbox-config-status" aria-label="Starea configurării Resend">
+        <li>Domeniu de primire: {data.configurationStatus.domain ? 'configurat' : 'lipsește'}</li>
+        <li>Cheie pentru e-mailuri primite: {data.configurationStatus.inboundApiKey ? 'configurată' : 'lipsește'}</li>
+        <li>Secret webhook: {data.configurationStatus.webhookSecret ? 'configurat' : 'lipsește sau are format invalid'}</li>
+      </ul>
       <details className="utility-inbox-setup">
         <summary>Pașii pentru activare</summary>
         <ol>
