@@ -3,12 +3,15 @@ import { db } from '@/lib/db'
 import { productCatalog } from '@/lib/db/schema'
 import { romanianProductSeed } from '@/lib/data/romanian-product-seed'
 import { romanianCategorySeed } from '@/lib/data/romanian-category-seed'
+import { romanianProductCatalogSeed } from '@/lib/data/romanian-product-catalog-seed'
 
 const seedSource = 'open-food-facts-ro-seed'
 let productCatalogTableReady: Promise<void> | undefined
 
 async function prepareProductCatalog() {
-  await db.execute(sql`
+  await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:product-catalog-schema-v1'))`)
+  await tx.execute(sql`
     CREATE TABLE IF NOT EXISTS "product_catalog" (
       "barcode" text PRIMARY KEY,
       "name" text NOT NULL,
@@ -26,23 +29,36 @@ async function prepareProductCatalog() {
   `)
 
   // Fill missing entries without replacing products already in the catalog.
-  const codes = [...romanianProductSeed, ...romanianCategorySeed].map(([barcode]) => barcode)
-  const existing = await db.select({ barcode: productCatalog.barcode }).from(productCatalog)
+  const seedProducts = new Map<string, { barcode: string; name: string; brand: string; categories: string }>()
+  for (const [barcode, name, brand, beer] of romanianProductSeed) {
+    seedProducts.set(barcode, { barcode, name, brand, categories: beer ? 'bere, beer' : '' })
+  }
+  for (const [barcode, name, brand, tag] of romanianCategorySeed) {
+    seedProducts.set(barcode, { barcode, name, brand, categories: tag === 'bere' ? 'bere, beer' : 'salam, salami' })
+  }
+  for (const [barcode, name, brand, beer] of romanianProductCatalogSeed) {
+    if (!seedProducts.has(barcode)) seedProducts.set(barcode, { barcode, name, brand, categories: beer ? 'bere, beer' : '' })
+  }
+
+  const seeds = [...seedProducts.values()]
+  const codes = seeds.map(({ barcode }) => barcode)
+  const existing = await tx.select({ barcode: productCatalog.barcode }).from(productCatalog)
     .where(inArray(productCatalog.barcode, codes))
   const existingCodes = new Set(existing.map((item) => item.barcode))
-  const missing = [
-    ...romanianProductSeed.map(([barcode, name, brand, beer]) => ({ barcode, name, brand, categories: beer ? 'bere, beer' : '' })),
-    ...romanianCategorySeed.map(([barcode, name, brand, tag]) => ({ barcode, name, brand, categories: tag === 'bere' ? 'bere, beer' : 'salam, salami' })),
-  ].filter(({ barcode }) => !existingCodes.has(barcode))
+  const missing = seeds.filter(({ barcode }) => !existingCodes.has(barcode))
   if (!missing.length) return
 
-  await db.insert(productCatalog).values(missing.map(({ barcode, name, brand, categories }) => ({
-    barcode, name, brand, categories,
-    productType: 'Aliment',
-    category: 'Alimente',
-    productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
-    source: seedSource,
-  }))).onConflictDoNothing()
+  for (let offset = 0; offset < missing.length; offset += 1000) {
+    const batch = missing.slice(offset, offset + 1000)
+    await tx.insert(productCatalog).values(batch.map(({ barcode, name, brand, categories }) => ({
+      barcode, name, brand, categories,
+      productType: 'Aliment',
+      category: 'Alimente',
+      productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
+      source: seedSource,
+    }))).onConflictDoNothing()
+  }
+  })
 }
 
 export async function ensureProductCatalogTable() {

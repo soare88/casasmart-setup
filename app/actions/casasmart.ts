@@ -20,7 +20,7 @@ import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-se
 import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
 import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
 import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
-import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+import { findUtilityOperator, inboundDomain, invoiceInboxConfigurationStatus, isInvoiceInboxConfigured } from '@/lib/utility-operators'
 import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
 import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
 import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
@@ -33,13 +33,16 @@ type InboxDraft = { id: string; connectionId: string; amount: string | null; due
 const discountRadiusOptions = [1, 3, 5, 10, 20, 50]
 
 async function ensureDiscountPreferences() {
-  await db.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
-    "householdId" text PRIMARY KEY,
-    "homeLatitude" double precision,
-    "homeLongitude" double precision,
-    "radiusKm" integer NOT NULL DEFAULT 5,
-    "updatedAt" timestamp NOT NULL DEFAULT NOW()
-  )`)
+  await db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:discount-preferences-schema-v1'))`)
+    await tx.execute(sql`CREATE TABLE IF NOT EXISTS household_discount_preferences (
+      "householdId" text PRIMARY KEY,
+      "homeLatitude" double precision,
+      "homeLongitude" double precision,
+      "radiusKm" integer NOT NULL DEFAULT 5,
+      "updatedAt" timestamp NOT NULL DEFAULT NOW()
+    )`)
+  })
 }
 
 async function readDiscountPreferences(householdId: string) {
@@ -128,7 +131,7 @@ export async function getUtilityInbox() {
     FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
     WHERE c."householdId" = ${householdId} AND c.active AND i.status = 'pending' ORDER BY i."createdAt" DESC LIMIT 100`)
   const domain = inboundDomain()
-  return { configured: isInvoiceInboxConfigured(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
+  return { configured: isInvoiceInboxConfigured(), configurationStatus: invoiceInboxConfigurationStatus(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
     ...c, address: domain ? 'bills-' + token + '@' + domain : '',
   })), drafts: drafts.rows }
 }
@@ -252,8 +255,8 @@ export async function saveHouseholdVehicle(id: string | null, input: VehicleInpu
     const result = await db.execute(sql`UPDATE household_vehicle SET name = ${v.name}, plate = ${v.plate},
       fuel = ${v.fuel}, mileage = ${v.mileage}, "itpDate" = ${v.itpDate}, "rcaDate" = ${v.rcaDate},
       "cascoDate" = ${v.cascoDate}, "vignetteDate" = ${v.vignetteDate}, "updatedAt" = now()
-      WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
-    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+      WHERE id = ${id} AND "householdId" = ${householdId} AND mileage <= ${v.mileage} RETURNING id`)
+    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit sau kilometrajul introdus este mai mic decât cel salvat. Kilometrajul curent nu poate scădea.')
   } else {
     await db.execute(sql`INSERT INTO household_vehicle
       (id, "householdId", name, plate, fuel, mileage, "itpDate", "rcaDate", "cascoDate", "vignetteDate")

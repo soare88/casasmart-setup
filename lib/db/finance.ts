@@ -6,12 +6,16 @@ import type { Row } from '../finance'
 
 let ready:Promise<unknown>|undefined
 export async function setupFinance() {
-  ready ??= ensureVehiclesTable().then(()=>ensureUtilityBillsTable()).then(()=>db.execute(sql`
+  ready ??= ensureVehiclesTable().then(()=>ensureUtilityBillsTable()).then(()=>db.transaction(async tx=>{
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:family-finance-schema-v1'))`)
+    await tx.execute(sql`
     CREATE TABLE IF NOT EXISTS family_finance (
       home text NOT NULL, id text NOT NULL, kind text NOT NULL, day text NOT NULL,
       category text NOT NULL, note text NOT NULL, bani bigint NOT NULL CHECK(bani>0),
       PRIMARY KEY(home,id)
-    )`)).catch(e=>{ready=undefined;throw e})
+    )
+    `)
+  })).catch(e=>{ready=undefined;throw e})
   await ready
 }
 export async function writeRow(home:string, r:Row) {

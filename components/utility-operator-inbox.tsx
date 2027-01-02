@@ -34,7 +34,25 @@ export function UtilityOperatorInbox({ onImported, referenceEnabled }: { onImpor
     {error && <p className="form-error" role="alert">{error}</p>}
     {message && <p className="field-note" role="status">{message}</p>}
     {!data && <p role="status">Se încarcă…</p>}
-    {data && !data.configured && <p className="field-note" role="status">Primirea automată nu este încă activată pe server. Poți folosi importul manual de mai jos.</p>}
+    {data && !data.configured && <>
+      <p className="field-note" role="status">Primirea automată nu este activată complet. Importul manual rămâne disponibil.</p>
+      <ul className="utility-inbox-config-status" aria-label="Starea configurării Resend">
+        <li>Domeniu de primire: {data.configurationStatus.domain ? 'configurat' : 'lipsește'}</li>
+        <li>Cheie pentru e-mailuri primite: {data.configurationStatus.inboundApiKey ? 'configurată' : 'lipsește'}</li>
+        <li>Secret webhook: {data.configurationStatus.webhookSecret ? 'configurat' : 'lipsește sau are format invalid'}</li>
+      </ul>
+      <details className="utility-inbox-setup">
+        <summary>Pașii pentru activare</summary>
+        <ol>
+          <li>În Resend, deschide <strong>Emails → Receiving</strong> și copiază domeniul de recepție, de exemplu <code>xuaplau.resend.app</code>. Pentru test poți folosi domeniul gratuit Resend; nu ai nevoie de domeniu propriu. Copiază doar partea de după <code>@</code>: <code>&lt;anything&gt;</code> este un substituent, nu textul de introdus. CasaSmart va genera adresa completă.</li>
+          <li>În Resend → <strong>Webhooks</strong>, adaugă adresa <code>https://casasmart-setup.vercel.app/api/webhooks/utility-inbox</code>, bifează doar <code>email.received</code> și copiază secretul de semnare care începe cu <code>whsec_</code>.</li>
+          <li>În Resend → <strong>API keys</strong>, creează o cheie separată pentru facturile primite și alege <strong>Full access</strong>. Receiving cere acest nivel de acces. Nu folosi cheia <code>RESEND_API_KEY</code> pentru resetarea parolei; aceea este separată și are acces de trimitere. Pentru siguranță, folosește un team Resend dedicat CasaSmart dacă ai această opțiune.</li>
+          <li>În <a href="https://vercel.com/soaresoare88-3085s-projects/casasmart-setup/settings/environment-variables" target="_blank" rel="noreferrer">Vercel → Settings → Environment Variables</a>, caută fiecare nume în listă. Dacă există deja, apasă <strong>⋯ → Edit</strong> și lipește valoarea în câmpul <strong>Value</strong>; nu crea un rând duplicat. Dacă lipsește, apasă <strong>Add New</strong>. Setează în <strong>Production</strong>: domeniul Resend în <code>INVOICE_INBOUND_DOMAIN</code>, cheia nouă în <code>RESEND_INBOUND_API_KEY</code> și codul <code>whsec_...</code> în <code>INVOICE_INBOUND_WEBHOOK_SECRET</code>.</li>
+          <li>Salvează fiecare valoare, apoi apasă <strong>Redeploy</strong> în Vercel și reîncarcă această pagină.</li>
+        </ol>
+        <p className="field-note">Cheia API și secretul webhookului se introduc direct în Vercel. Nu le trimite în chat și nu le pune în câmpurile aplicației.</p>
+      </details>
+    </>}
     {data?.configured && <>
       <form className="utility-form modal-form" action={async form => {
         await run(() => connectUtilityOperator(operatorKey, service, String(form.get('label') ?? '')), 'Adresa de primire a fost creată.')

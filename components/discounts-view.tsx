@@ -1,11 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, BadgePercent, Search, Sparkles } from 'lucide-react'
-import { getDiscountOffers, saveDiscountHomeLocation, setDiscountSearchRadius } from '@/app/actions/casasmart'
+import { getDiscountOffers, saveDiscountHomeLocation, searchProductsByName, setDiscountSearchRadius } from '@/app/actions/casasmart'
 import type { DiscountOfferFeed } from '@/lib/discount-offers'
 import { filterDiscountOffers, isDiscountOfferUpcoming } from '@/lib/discount-offers'
-import { searchBundledProducts } from '@/lib/bundled-product-search'
+
 
 const money = new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 2 })
 const date = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' })
@@ -17,8 +17,20 @@ export function DiscountsView({ feed }: { feed: DiscountOfferFeed }) {
   const [currentFeed, setCurrentFeed] = useState(feed)
   const [locationBusy, setLocationBusy] = useState(false)
   const [locationError, setLocationError] = useState('')
-  const recommendations = useMemo(() => query.trim().length >= 3 ? searchBundledProducts(query).slice(0, 6) : [], [query])
+  const [recommendations, setRecommendations] = useState<Awaited<ReturnType<typeof searchProductsByName>>>([])
   const deals = useMemo(() => filterDiscountOffers(currentFeed.offers, { query, minimumPercent }), [currentFeed.offers, query, minimumPercent])
+
+  useEffect(() => {
+    const text = query.trim()
+    if (text.length < 3) { setRecommendations([]); return }
+    let cancelled = false
+    const timer = setTimeout(() => {
+      void searchProductsByName(text)
+        .then(matches => { if (!cancelled) setRecommendations(matches.slice(0, 6)) })
+        .catch(() => { if (!cancelled) setRecommendations([]) })
+    }, 300)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [query])
   const todaysTop = currentFeed.offers.filter(offer => !isDiscountOfferUpcoming(offer)).slice(0, 5)
 
   async function refreshOffers() {

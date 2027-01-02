@@ -34,7 +34,10 @@ export function RecoveryForm({ mode, token, available = true }: { mode: 'request
   return <main className="auth-page"><section className="auth-card">
     <Link className="brand auth-brand" href="/"><span className="brand-mark"><span /></span><span>casa<span className="brand-accent">smart</span></span></Link>
     <div className="auth-intro"><h1>{mode === 'request' ? 'Recuperează parola' : 'Setează o parolă nouă'}</h1></div>
-    {!available && <p role="alert">Recuperarea prin e-mail nu este încă configurată.</p>}
+    {!available && <div className="field-note" role="status">
+      <p>Recuperarea parolei nu este configurată încă. În Vercel → Settings → Environment Variables, adaugă în Production <code>RESEND_API_KEY</code> (cheie Resend cu acces de trimitere) și <code>AUTH_EMAIL_FROM</code>. Pentru test poți folosi <code>onboarding@resend.dev</code>; Resend trimite de la această adresă numai către e-mailul contului tău Resend. Pentru resetarea parolei la alte adrese, verifică un domeniu în Resend și folosește aici o adresă de pe acel domeniu. După salvare, fă redeploy.</p>
+      <a href="https://vercel.com/soaresoare88-3085s-projects/casasmart-setup/settings/environment-variables" target="_blank" rel="noreferrer">Deschide variabilele Vercel</a>
+    </div>}
     {mode === 'reset' && !token && <p role="alert">Link invalid sau expirat. <Link href="/forgot-password">Solicită un link nou</Link>.</p>}
     {available && (mode === 'request' || token) && !done && <form className="auth-form" onSubmit={submit}>
       {mode === 'request' ? <label>Adresa de e-mail<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label> : <>

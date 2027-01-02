@@ -39,7 +39,8 @@ try {
     cwd: root, env: { ...process.env, NODE_ENV: 'production', CASASMART_PUBLIC_ACCESS: 'true',
       CASASMART_LOCAL_DEMO_MODE: 'true',
       DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:' + dbPort + '/postgres',
-      BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'), NEXT_TELEMETRY_DISABLED: '1' },
+      BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+      CASASMART_DB_POOL_MAX: '10', CASASMART_DB_POOL_MAX_USES: '1', NEXT_TELEMETRY_DISABLED: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let logs = ''
@@ -156,7 +157,8 @@ try {
   const [householdCategory] = (await db.query('SELECT "customCategories" FROM household_customization hc JOIN household_member hm ON hm."householdId"=hc."householdId" WHERE hm."userId"=$1', [account.id])).rows
   assert.deepEqual(householdCategory.customCategories, ['Grădină'])
   const customInventory = await invokeAction('addInventoryItem', [{ name: 'Pământ pentru flori', category: 'Grădină', quantity: 2, minimum: 1, unit: 'saci' }])
-  assert.equal(customInventory.status, 200, 'custom category is accepted for an inventory item')
+  const customInventoryBody = await customInventory.text()
+  assert.equal(customInventory.status, 200, `custom category is accepted for an inventory item: ${customInventoryBody}\n${logs}`)
   const categoryDelete = await invokeAction('removeHouseholdCategory', ['Grădină'])
   assert.equal(categoryDelete.status, 200, 'custom category can be removed')
   const [reassigned] = (await db.query('SELECT category FROM inventory_item WHERE name=$1 AND "householdId"=(SELECT id FROM household WHERE "userId"=$2)', ['Pământ pentru flori', account.id])).rows

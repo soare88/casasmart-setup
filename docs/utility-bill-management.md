@@ -20,6 +20,18 @@ Sursa pentru câmpurile uzuale ale facturii de energie este [ANRE](https://anre.
 
 Pentru o factură neachitată, fără istoric de plată, apasă **Editează factura**, apoi salvează modificările. Schimbarea furnizorului elimină referința existentă. Introdu noua referință după salvare dacă intenționezi să folosești plata online. Facturile achitate sau cu istoric de plată sunt păstrate pentru evidență.
 
+## Import automat prin e-mail
+
+În **Utilități → Operatorii tăi**, selectează furnizorul și creează adresa de primire pentru locul de consum. Configurează în căsuța ta o regulă care redirecționează numai mesajele relevante către acea adresă. CasaSmart nu primește parola contului tău de e-mail sau a portalului furnizorului. Mesajele sunt prelucrate numai după configurarea Resend din aplicație; valorile extrase ajung într-o ciornă pe care trebuie s-o verifici și s-o confirmi. Importul nu inițiază plata.
+
+Disponibilitatea diferă în funcție de furnizor:
+
+- **Vodafone:** Vodafone descrie factura electronică ca PDF atașat mesajului de facturare. Activează factura electronică și redirecționează mesajul cu PDF-ul. Verifică manual suma, perioada și scadența extrase.
+- **Telekom:** activează e-Bill din MyAccount și introdu adresa de e-mail. Telekom trimite notificarea emiterii prin e-mail, iar factura se poate vedea și descărca din MyAccount. Dacă mesajul redirecționat nu conține suma și scadența, descarcă factura și folosește importul manual din PDF.
+- **e-bloc.ro:** portalul afișează întreținerea și documentele scanate și oferă informări prin e-mail. Nu am confirmat un API public sau că fiecare informare include factura în PDF. Încearcă redirecționarea doar dacă primești un mesaj cu date utilizabile; altfel descarcă documentul din portal și importă-l manual.
+
+Surse: [Vodafone – prevenire fraudă și e-mailul cu factura PDF](https://www.vodafone.ro/frauda), [Telekom – factura electronică](https://mobile.telekom.ro/factura-electronica/), [Telekom – e-Bill și descărcarea facturilor](https://mobile.telekom.ro/asistenta/facturi-plati/activare-factura-electronica/), [e-bloc.ro – funcțiile portalului](https://www.e-bloc.ro/).
+
 ## Calendar
 
 Apasă **Adaugă scadența în calendar** pentru a descărca un fișier .ics. Fișierul include furnizorul, suma, data și două alerte propuse, cu două zile înainte și în ziua scadenței la ora 09:00. Aplicația de calendar decide dacă păstrează alertele.

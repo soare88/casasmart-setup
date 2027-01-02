@@ -18,8 +18,9 @@ CasaSmart nu salvează automat o factură cu date ambigue. OCR-ul de pe server f
 
 1. În Resend, deschide Emails → Receiving. Pentru o probă, poți folosi domeniul de test Resend afișat acolo, de forma `<id>.resend.app`. Pentru utilizare permanentă, adaugă un subdomeniu dedicat, de exemplu `facturi.exemplu.ro`, activează Receiving și publică în DNS înregistrarea MX exactă pe care o afișează Resend. Folosește un subdomeniu, nu domeniul rădăcină care poate primi deja e-mailul personal. Valorile MX diferă după domeniu și regiune, deci copiază-le din contul Resend.
 2. În Resend → Webhooks, creează un endpoint cu URL-ul `https://casasmart-setup.vercel.app/api/webhooks/utility-inbox` și selectează numai evenimentul `email.received`. Copiază `Signing secret` al webhook-ului, care începe cu `whsec_`.
-3. În Vercel, deschide proiectul CasaSmart → Settings → Environment Variables. Adaugă `INVOICE_INBOUND_DOMAIN` ca valoare de configurare și `RESEND_INBOUND_API_KEY` și `INVOICE_INBOUND_WEBHOOK_SECRET` ca secrete. Nu folosi prefixul `NEXT_PUBLIC_`.
-4. Aplică variabilele în Production numai când domeniul de recepție și webhook-ul sunt gata. Aplică-le în Preview doar după ce mediul Preview folosește o bază de date izolată de producție. Dacă se modifică variabilele, pornește un deployment nou, deoarece deploymenturile existente nu preiau retroactiv valorile noi.
+3. În Resend → API keys, creează o cheie separată cu `Full access` pentru primire și atașamente. Cheia de resetare a parolei, `RESEND_API_KEY`, trebuie să fie separată și poate avea doar `Sending access`.
+4. În Vercel → proiectul CasaSmart → Settings → Environment Variables, caută pe rând `INVOICE_INBOUND_DOMAIN`, `RESEND_INBOUND_API_KEY` și `INVOICE_INBOUND_WEBHOOK_SECRET`. Dacă un nume există deja, apasă meniul `⋯` → `Edit` și înlocuiește valoarea; nu crea un rând duplicat. Dacă lipsește, apasă `Add New`. Pune domeniul la `INVOICE_INBOUND_DOMAIN`, cheia Full access la `RESEND_INBOUND_API_KEY` și secretul `whsec_...` la `INVOICE_INBOUND_WEBHOOK_SECRET`. Selectează Production; cheia și secretul sunt secrete, domeniul este configurație. Nu folosi prefixul `NEXT_PUBLIC_`.
+5. Aplică variabilele în Production numai când domeniul de recepție și webhook-ul sunt gata. Aplică-le în Preview doar după ce mediul Preview folosește o bază de date izolată de producție. După salvare, apasă `Redeploy`, deoarece deploymenturile existente nu preiau retroactiv valorile noi.
 5. După redeploy, deschide Utilități cu un cont autentificat și verifică dacă inboxul indică faptul că este configurat. Adaugă furnizorul și locul de consum pentru a obține adresa privată. Trimite un e-mail de probă cu un PDF, verifică valorile din ciorna „De verificat”, apoi confirmă manual factura.
 
 `RESEND_INBOUND_API_KEY` trebuie să poată citi mesajele și atașamentele primite. Resend oferă doar chei `Full access` și `Sending access`; endpointurile Receiving cer `Full access`. O astfel de cheie poate crea, citi, modifica și șterge toate resursele contului Resend. Păstrează cheia într-un cont/team Resend dedicat CasaSmart, fără alte date sau aplicații. Folosește o cheie separată `Sending access` pentru resetarea parolei (`RESEND_API_KEY`) și limiteaz-o la domeniul expeditorului.
@@ -48,6 +49,9 @@ Furnizorii trebuie să permită sau să accepte livrarea facturii la adresa dedi
 
 CasaSmart nu poate citi codurile de verificare trimise către adresa sa de recepție. Dacă un furnizor permite doar înlocuirea adresei principale sau cere o confirmare care nu poate fi completată în portal, păstrează e-mailul personal și configurează redirecționarea selectivă în propria căsuță.
 
+- Telekom România Mobile: activează factura electronică e-Bill în MyAccount; Telekom transmite factura sau notificarea prin e-mail. CasaSmart poate primi copia prin redirecționare selectivă. [Telekom – factura electronică](https://mobile.telekom.ro/factura-electronica/)
+- e-bloc.ro: platforma gestionează situația întreținerii pentru asociații. CasaSmart poate prelua prin e-mail o factură/listă primită de utilizator și redirecționată; conectarea directă la contul e-bloc nu este implementată. [e-bloc.ro](https://www.e-bloc.ro/)
+
 - [PPC – activarea facturii electronice](https://www.ppcenergy.ro/servicii-digitale/activare-factura-electronica/)
 - [E.ON – informații Myline și factură electronică](https://www.eon.ro/info-myline)
 - [ENGIE – activarea și primirea facturii pe e-mail](https://www.engie.ro/engieexplica-cum-pot-vedea-cea-mai-recente-factura-engie-online/)
@@ -57,7 +61,7 @@ CasaSmart nu poate citi codurile de verificare trimise către adresa sa de recep
 
 ## Limite și extinderi
 
-- Adresele unice sunt create pentru PPC, E.ON, ENGIE, Electrica Furnizare, Hidroelectrica, Apa Nova, Digi, Orange și Vodafone.
+- Adresele unice sunt create pentru PPC, E.ON, ENGIE, Electrica Furnizare, Hidroelectrica, Apa Nova, Digi, Orange, Vodafone, Telekom și e-bloc.ro.
 - Conectarea directă cu un cont de client prin OAuth/API necesită o interfață oficială și acces acordat de furnizor. CasaSmart nu cere și nu stochează parolele conturilor de la furnizori și nu automatizează navigarea pe portalurile lor.
 - Dacă un furnizor nu livrează factura prin e-mail, utilizatorul o poate importa manual. Integrarea directă cu portalul acelui furnizor rămâne o etapă separată, care cere acord și documentație tehnică oficială.
 - Primirea prin Resend nu înseamnă plată. Plata este o operațiune separată și trebuie confirmată de un procesator autorizat înainte de a marca factura achitată.
