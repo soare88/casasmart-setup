@@ -8,6 +8,8 @@ export const utilityOperators = [
   { key: 'digi', name: 'Digi România', services: ['internet', 'mobile'] },
   { key: 'orange', name: 'Orange România', services: ['internet', 'mobile'] },
   { key: 'vodafone', name: 'Vodafone România', services: ['internet', 'mobile'] },
+  { key: 'telekom', name: 'Telekom România Mobile', services: ['internet', 'mobile'] },
+  { key: 'ebloc', name: 'e-bloc.ro · întreținere', services: ['other'] },
 ] as const
 
 export const utilityServiceLabels: Record<string, string> = {
