@@ -34,7 +34,20 @@ export function UtilityOperatorInbox({ onImported, referenceEnabled }: { onImpor
     {error && <p className="form-error" role="alert">{error}</p>}
     {message && <p className="field-note" role="status">{message}</p>}
     {!data && <p role="status">Se încarcă…</p>}
-    {data && !data.configured && <p className="field-note" role="status">Primirea automată nu este încă activată pe server. Poți folosi importul manual de mai jos.</p>}
+    {data && !data.configured && <>
+      <p className="field-note" role="status">Primirea automată nu este activată complet. Importul manual rămâne disponibil.</p>
+      <details className="utility-inbox-setup">
+        <summary>Pașii pentru activare</summary>
+        <ol>
+          <li>În Resend, deschide <strong>Emails → Receiving</strong> și copiază domeniul de recepție, de exemplu <code>xuaplau.resend.app</code>.</li>
+          <li>În Resend → <strong>Webhooks</strong>, adaugă adresa <code>https://casasmart-setup.vercel.app/api/webhooks/utility-inbox</code>, bifează doar <code>email.received</code> și copiază secretul de semnare care începe cu <code>whsec_</code>.</li>
+          <li>În Resend → <strong>API keys</strong>, creează cheia pentru primire cu <strong>Full access</strong>. Pentru siguranță, folosește un team Resend dedicat CasaSmart dacă ai această opțiune.</li>
+          <li>În <a href="https://vercel.com/soaresoare88-3085s-projects/casasmart-setup/settings/environment-variables" target="_blank" rel="noreferrer">Vercel → Settings → Environment Variables</a>, adaugă în <strong>Production</strong>: domeniul ca <code>INVOICE_INBOUND_DOMAIN</code>, cheia Resend ca <code>RESEND_INBOUND_API_KEY</code> și secretul <code>whsec_...</code> ca <code>INVOICE_INBOUND_WEBHOOK_SECRET</code>.</li>
+          <li>Salvează variabilele, apasă <strong>Redeploy</strong> în Vercel, apoi reîncarcă această pagină.</li>
+        </ol>
+        <p className="field-note">Cheia API și secretul webhookului se introduc direct în Vercel. Nu le trimite în chat și nu le pune în câmpurile aplicației.</p>
+      </details>
+    </>}
     {data?.configured && <>
       <form className="utility-form modal-form" action={async form => {
         await run(() => connectUtilityOperator(operatorKey, service, String(form.get('label') ?? '')), 'Adresa de primire a fost creată.')
