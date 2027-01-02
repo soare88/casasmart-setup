@@ -19,7 +19,7 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 ## Facturi și plăți
 
 - CasaSmart permite înregistrarea și urmărirea facturilor. Primirea automată prin e-mail folosește un webhook Resend semnat, adrese cu token privat și confirmare manuală a fiecărei facturi extrase.
-- Inboxul automat nu este activ în Vercel: lipsesc `INVOICE_INBOUND_DOMAIN`, `INVOICE_INBOUND_WEBHOOK_SECRET` și `RESEND_INBOUND_API_KEY` din Production, Preview și Development. Cheia inbound trebuie separată de `RESEND_API_KEY`, folosită la trimiterea e-mailurilor.
+- La verificarea directă a variabilelor Production în Vercel, `INVOICE_INBOUND_DOMAIN` era configurată, `INVOICE_INBOUND_WEBHOOK_SECRET` exista dar avea valoare goală, iar `RESEND_INBOUND_API_KEY` lipsea. Prin urmare, inboxul automat nu este configurat funcțional. Verifică valoarea secretului în Vercel; pentru webhook se folosește signing secret-ul Resend (`whsec_...`), iar cheia inbound este separată de `RESEND_API_KEY`, folosită la trimiterea e-mailurilor.
 - `DATABASE_URL` este atașată tuturor celor trei medii prin aceeași configurație Vercel. Nu crea și nu modifica facturi, vehicule sau alte date în Preview până când baza Preview nu este izolată de producție.
 - Ghidul pentru activarea recepției și pașii pentru PPC, E.ON și ENGIE este în [`docs/detectare-automata-facturi.md`](detectare-automata-facturi.md).
 - Plata SmartPay reală rămâne dezactivată implicit. Nu există variabile `SMARTPAY_*` în cele trei medii Vercel. Activarea cere acreditări de partener, certificat mTLS, beneficiari verificați și validare contractuală în sandbox.
