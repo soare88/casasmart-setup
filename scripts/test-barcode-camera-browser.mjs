@@ -39,17 +39,15 @@ export async function testBarcodeCamera(origin, authCookies) {
     await page.getByText('Ține codul în cadru până este recunoscut.').waitFor({ timeout: 10000 })
     const video = page.locator('.scanner-video')
     await video.waitFor({ state: 'visible' })
-    await page.waitForFunction(() => {
+    const cameraStateHandle = await page.waitForFunction(() => {
       const video = document.querySelector('.scanner-video')
-      return video instanceof HTMLVideoElement && video.videoWidth > 0 && video.videoHeight > 0
-        && video.srcObject instanceof MediaStream && video.srcObject.getVideoTracks().some(track => track.readyState === 'live')
+      if (!(video instanceof HTMLVideoElement) || video.videoWidth < 1 || video.videoHeight < 1
+        || video.currentTime <= 0 || !(video.srcObject instanceof MediaStream)) return false
+      const tracks = video.srcObject.getVideoTracks().map(track => track.readyState)
+      if (!tracks.includes('live')) return false
+      return { width: video.videoWidth, height: video.videoHeight, currentTime: video.currentTime, tracks }
     }, null, { timeout: 10000 })
-    const cameraState = await page.locator('.scanner-video').evaluate(video => ({
-      width: video.videoWidth,
-      height: video.videoHeight,
-      currentTime: video.currentTime,
-      tracks: video.srcObject.getVideoTracks().map(track => track.readyState),
-    }))
+    const cameraState = await cameraStateHandle.jsonValue()
     assert.ok(cameraState.width > 0 && cameraState.height > 0, JSON.stringify(cameraState))
     assert.ok(cameraState.tracks.includes('live'), JSON.stringify(cameraState))
     await page.waitForFunction(() => {
