@@ -7,7 +7,9 @@ let utilityPaymentsTableReady: Promise<unknown> | undefined
 export async function ensureUtilityPaymentsTable() {
   utilityPaymentsTableReady ??= (async () => {
     await ensureUtilityBillsTable()
-    await db.execute(sql`
+    await db.transaction(async tx => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('casasmart:utility-payments-schema-v1'))`)
+    await tx.execute(sql`
       CREATE TABLE IF NOT EXISTS "utility_payment" (
         "id" text PRIMARY KEY,
         "householdId" text NOT NULL,
@@ -25,13 +27,13 @@ export async function ensureUtilityPaymentsTable() {
         "confirmedAt" timestamp
       )
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       ALTER TABLE "utility_payment" ADD COLUMN IF NOT EXISTS "providerSecretEncrypted" text
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       ALTER TABLE "utility_payment" DROP COLUMN IF EXISTS "checkoutUrl"
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       DO $cs$
       BEGIN
         IF EXISTS (
@@ -59,7 +61,7 @@ export async function ensureUtilityPaymentsTable() {
       END
       $cs$
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       DO $cs$
       BEGIN
         IF NOT EXISTS (
@@ -97,27 +99,28 @@ export async function ensureUtilityPaymentsTable() {
       END
       $cs$
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_bill_active_unique"
       ON "utility_payment" ("billId")
       WHERE "status" IN ('pending', 'processing')
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_ref_unique"
       ON "utility_payment" ("providerKey", "providerReference")
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       CREATE UNIQUE INDEX IF NOT EXISTS "utility_payment_provider_event_unique"
       ON "utility_payment" ("providerKey", "providerEventId")
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       CREATE INDEX IF NOT EXISTS "utility_payment_household_created_idx"
       ON "utility_payment" ("householdId", "createdAt")
     `)
-    await db.execute(sql`
+    await tx.execute(sql`
       CREATE INDEX IF NOT EXISTS "utility_payment_bill_created_idx"
       ON "utility_payment" ("billId", "createdAt")
     `)
+    })
   })()
   await utilityPaymentsTableReady
 }
