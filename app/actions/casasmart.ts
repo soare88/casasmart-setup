@@ -255,8 +255,8 @@ export async function saveHouseholdVehicle(id: string | null, input: VehicleInpu
     const result = await db.execute(sql`UPDATE household_vehicle SET name = ${v.name}, plate = ${v.plate},
       fuel = ${v.fuel}, mileage = ${v.mileage}, "itpDate" = ${v.itpDate}, "rcaDate" = ${v.rcaDate},
       "cascoDate" = ${v.cascoDate}, "vignetteDate" = ${v.vignetteDate}, "updatedAt" = now()
-      WHERE id = ${id} AND "householdId" = ${householdId} RETURNING id`)
-    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit.')
+      WHERE id = ${id} AND "householdId" = ${householdId} AND mileage <= ${v.mileage} RETURNING id`)
+    if (!result.rows.length) throw new Error('Vehiculul nu a fost găsit sau kilometrajul introdus este mai mic decât cel salvat. Kilometrajul curent nu poate scădea.')
   } else {
     await db.execute(sql`INSERT INTO household_vehicle
       (id, "householdId", name, plate, fuel, mileage, "itpDate", "rcaDate", "cascoDate", "vignetteDate")
