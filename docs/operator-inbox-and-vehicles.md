@@ -4,7 +4,7 @@
 
 În **Utilități → Operatorii tăi**, selectează operatorul, serviciul și locul de consum. După configurarea serverului, aplicația creează o adresă unică de primire. Configurează în căsuța ta o regulă de redirecționare numai pentru facturile acelui operator. Verifică expeditorul și filtrează cât mai strict. Adresa de primire trebuie păstrată privată.
 
-Mesajele apar în lista de verificare la primire. Aplicația încearcă să extragă suma, scadența și luna din text sau din PDF-uri cu text selectabil. Formatele necunoscute, scanările și documentele protejate pot necesita completare manuală. Confirmă datele folosind factura originală. Un mesaj primit nu dovedește autenticitatea operatorului și nu inițiază plăți. Retrimiterea aceluiași mesaj de către serviciul de primire este deduplicată după ID. Două e-mailuri distincte pot genera două propuneri.
+Pentru erori interne, deschide Vercel → Logs și filtrează după ruta `/api/webhooks/utility-inbox` sau evenimentul `utility_invoice_webhook_processing_failed`; câmpul `stage` indică dacă a eșuat pregătirea inboxului, căutarea adresei, deduplicarea, citirea mesajului/atașamentelor ori salvarea. Logul nu include adresa destinatarului, ID-ul mesajului sau chei. Mesajele apar în lista de verificare la primire. Aplicația încearcă să extragă suma, scadența și luna din text sau din PDF-uri cu text selectabil. Formatele necunoscute, scanările și documentele protejate pot necesita completare manuală. Confirmă datele folosind factura originală. Un mesaj primit nu dovedește autenticitatea operatorului și nu inițiază plăți. Retrimiterea aceluiași mesaj de către serviciul de primire este deduplicată după ID. Două e-mailuri distincte pot genera două propuneri.
 
 ### Configurarea serverului
 
