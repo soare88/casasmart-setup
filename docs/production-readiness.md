@@ -1,6 +1,6 @@
 # Starea lansării CasaSmart
 
-Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului sunt raportate separat.
+Reverificată la 2 ianuarie 2027 pentru variabilele Vercel, PR-uri și deployment-uri. Verificările tehnice istorice sunt datate în punctele respective.
 
 ## Accesul contului proprietarului
 
@@ -35,8 +35,8 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 - Scannerul așteaptă cadre video înainte să confirme pornirea și încearcă o constrângere generală dacă preferința pentru camera din spate eșuează. Testul automat folosește flux video simulat; accesul la o cameră fizică Android nu este confirmat.
 - Cererea HTTP anonimă către Preview este redirecționată la Vercel SSO (HTTP 302). Testarea în browser cere autentificarea în echipa Vercel; URL-ul Preview nu este public.
 - Proiectul listează o resursă Neon, dar acest lucru nu confirmă ramuri separate pentru fiecare Preview. Integrarea Neon Vercel are modul „Link Existing Neon Account” pentru ramuri Preview; configurează-l pe o bază de test cu date sintetice. O ramură copy-on-write din producție poate conține datele personale din producție. Vezi [Neon pe Vercel](https://vercel.com/marketplace/neon) și [avertismentul Vercel despre date personale în medii efemere](https://vercel.com/i/ephemeral-environments).
-- Deploymentul Production este Ready și are aliasul `https://casasmart-setup.vercel.app`; Vercel îl datează din 21 decembrie 2026. Preview-ul recent este Ready la [`https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app`](https://casasmart-setup-git-codex-ca-123826-soaresoare88-3085s-projects.vercel.app). Din cauza bazei partajate, Preview-ul nu este sigur pentru teste care scriu date.
-- PR #45 este deschis, draft și neunit. Codul său nu este confirmat în Production.
+- La 2 ianuarie 2027, deploymentul Production era Ready, cu aliasul `https://casasmart-setup.vercel.app`, pe commitul `20b445301a9876e8a9c4d69b1de4370d792dfec9` de pe `main`. Preview-ul PR #52 pentru commitul `0591bdae28fb36001cb50b12e7168995ce29b27a` era Ready la [`https://casasmart-setup-kdhhykhky-soaresoare88-3085s-projects.vercel.app`](https://casasmart-setup-kdhhykhky-soaresoare88-3085s-projects.vercel.app). Din cauza bazei partajate, Preview-ul nu este sigur pentru teste care scriu date.
+- PR #45 a fost unit la 29 decembrie 2026. La ultima verificare, Production rula commitul `20b445301a9876e8a9c4d69b1de4370d792dfec9` de pe `main`.
 
 ## Ce rămâne pentru lansarea completă
 
@@ -45,4 +45,4 @@ Verificată la 26 decembrie 2026. Starea codului, testelor și deploymentului su
 3. Configurează inboxul Resend într-un mediu sigur, apoi testează primirea, extragerea și confirmarea unei facturi de probă.
 4. Obține acces contractual și acreditări SmartPay sau ale unui agregator compatibil web/PWA, validează în sandbox și activează plățile reale numai după verificarea statusului final.
 5. Configurează o sursă de reduceri cu prețuri verificate pe sucursală. Pagina Oferte rămâne fără rezultate până atunci.
-6. Revizuiește și unește PR #45 după aprobarea modificărilor.
+6. Revizuiește și unește PR #52 după aprobarea modificărilor.
