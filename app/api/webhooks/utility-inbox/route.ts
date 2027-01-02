@@ -28,16 +28,21 @@ export async function POST(request: Request) {
   const domain = inboundDomain()
   const tokens = [...invoiceRecipientTokens(event.data?.to, domain), ...invoiceRecipientTokens(event.data?.received_for, domain)]
   if (!tokens.length) return Response.json({ ok: true })
+  let stage = 'ensure_inbox'
   try {
     await ensureUtilityInbox()
+    stage = 'lookup_connections'
     const matching = await db.execute<{ id: string; token: string }>(sql`SELECT id, token FROM utility_operator_connection
       WHERE active AND token IN (${sql.join(tokens.map(t => sql`${t}`), sql`, `)})`)
     if (!matching.rows.length) return Response.json({ ok: true })
+    stage = 'check_duplicates'
     const processed = await db.execute<{ connectionId: string }>(sql`SELECT "connectionId" FROM utility_inbox
       WHERE "emailId" = ${emailId} AND "connectionId" IN (${sql.join(matching.rows.map(row => sql`${row.id}`), sql`, `)})`)
     const pending = unprocessedInvoiceConnections(matching.rows, processed.rows.map(row => row.connectionId))
     if (!pending.length) return Response.json({ ok: true })
+    stage = 'fetch_email_and_attachments'
     const invoice = await extractReceivedInvoice(emailId, process.env.RESEND_INBOUND_API_KEY!)
+    stage = 'save_invoice_drafts'
     const confirmedTokens = new Set(invoiceRecipientTokens(invoice.recipients, domain))
     for (const connection of pending) {
       if (!confirmedTokens.has(connection.token)) continue
@@ -48,6 +53,7 @@ export async function POST(request: Request) {
     }
     return Response.json({ ok: true })
   } catch {
+    console.error('utility_invoice_webhook_processing_failed', { stage })
     return Response.json({ error: 'Processing unavailable' }, { status: 503 })
   }
 }
