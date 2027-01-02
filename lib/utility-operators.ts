@@ -23,9 +23,17 @@ export function inboundDomain() {
   return /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain) ? domain : null
 }
 
-export function isInvoiceInboxConfigured() {
+export function invoiceInboxConfigurationStatus() {
   const secret = process.env.INVOICE_INBOUND_WEBHOOK_SECRET?.trim() ?? ''
-  if (!inboundDomain() || !process.env.RESEND_INBOUND_API_KEY?.trim() || !secret.startsWith('whsec_')) return false
-  const encoded = secret.slice('whsec_'.length)
-  return /^[A-Za-z0-9+/]{43}=$/.test(encoded)
+  const encoded = secret.startsWith('whsec_') ? secret.slice('whsec_'.length) : ''
+  return {
+    domain: Boolean(inboundDomain()),
+    inboundApiKey: Boolean(process.env.RESEND_INBOUND_API_KEY?.trim()),
+    webhookSecret: /^[A-Za-z0-9+/]{43}=$/.test(encoded),
+  }
+}
+
+export function isInvoiceInboxConfigured() {
+  const status = invoiceInboxConfigurationStatus()
+  return status.domain && status.inboundApiKey && status.webhookSecret
 }
