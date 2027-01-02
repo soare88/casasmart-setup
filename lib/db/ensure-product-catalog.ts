@@ -28,23 +28,35 @@ async function prepareProductCatalog() {
   `)
 
   // Fill missing entries without replacing products already in the catalog.
-  const codes = [...romanianProductSeed, ...romanianCategorySeed].map(([barcode]) => barcode)
+  const seedProducts = new Map<string, { barcode: string; name: string; brand: string; categories: string }>()
+  for (const [barcode, name, brand, beer] of romanianProductSeed) {
+    seedProducts.set(barcode, { barcode, name, brand, categories: beer ? 'bere, beer' : '' })
+  }
+  for (const [barcode, name, brand, tag] of romanianCategorySeed) {
+    seedProducts.set(barcode, { barcode, name, brand, categories: tag === 'bere' ? 'bere, beer' : 'salam, salami' })
+  }
+  for (const [barcode, name, brand, beer] of romanianProductCatalogSeed) {
+    if (!seedProducts.has(barcode)) seedProducts.set(barcode, { barcode, name, brand, categories: beer ? 'bere, beer' : '' })
+  }
+
+  const seeds = [...seedProducts.values()]
+  const codes = seeds.map(({ barcode }) => barcode)
   const existing = await tx.select({ barcode: productCatalog.barcode }).from(productCatalog)
     .where(inArray(productCatalog.barcode, codes))
   const existingCodes = new Set(existing.map((item) => item.barcode))
-  const missing = [
-    ...romanianProductSeed.map(([barcode, name, brand, beer]) => ({ barcode, name, brand, categories: beer ? 'bere, beer' : '' })),
-    ...romanianCategorySeed.map(([barcode, name, brand, tag]) => ({ barcode, name, brand, categories: tag === 'bere' ? 'bere, beer' : 'salam, salami' })),
-  ].filter(({ barcode }) => !existingCodes.has(barcode))
+  const missing = seeds.filter(({ barcode }) => !existingCodes.has(barcode))
   if (!missing.length) return
 
-  await tx.insert(productCatalog).values(missing.map(({ barcode, name, brand, categories }) => ({
-    barcode, name, brand, categories,
-    productType: 'Aliment',
-    category: 'Alimente',
-    productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
-    source: seedSource,
-  }))).onConflictDoNothing()
+  for (let offset = 0; offset < missing.length; offset += 1000) {
+    const batch = missing.slice(offset, offset + 1000)
+    await tx.insert(productCatalog).values(batch.map(({ barcode, name, brand, categories }) => ({
+      barcode, name, brand, categories,
+      productType: 'Aliment',
+      category: 'Alimente',
+      productUrl: `https://world.openfoodfacts.org/product/${barcode}`,
+      source: seedSource,
+    }))).onConflictDoNothing()
+  }
   })
 }
 
