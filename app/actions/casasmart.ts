@@ -20,7 +20,7 @@ import { guestCookieName, isGuestUserId, readGuestSession } from '@/lib/guest-se
 import { ensureVehiclesTable } from '@/lib/db/ensure-vehicles'
 import { validDateOnly, vehicleFuelTypes } from '@/lib/vehicle-data'
 import { ensureUtilityInbox } from '@/lib/db/ensure-utility-inbox'
-import { findUtilityOperator, inboundDomain, isInvoiceInboxConfigured } from '@/lib/utility-operators'
+import { findUtilityOperator, inboundDomain, invoiceInboxConfigurationStatus, isInvoiceInboxConfigured } from '@/lib/utility-operators'
 import { normalizeDiscountOffers, type DiscountOfferFeed } from '@/lib/discount-offers'
 import { isLocalPaymentDemo } from '@/lib/payments/local-demo.mjs'
 import { ensureHouseholdCustomizationTable } from '@/lib/db/ensure-household-customization'
@@ -131,7 +131,7 @@ export async function getUtilityInbox() {
     FROM utility_inbox i JOIN utility_operator_connection c ON c.id = i."connectionId"
     WHERE c."householdId" = ${householdId} AND c.active AND i.status = 'pending' ORDER BY i."createdAt" DESC LIMIT 100`)
   const domain = inboundDomain()
-  return { configured: isInvoiceInboxConfigured(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
+  return { configured: isInvoiceInboxConfigured(), configurationStatus: invoiceInboxConfigurationStatus(), connections: connections.rows.filter(c => c.active).map(({ token, ...c }) => ({
     ...c, address: domain ? 'bills-' + token + '@' + domain : '',
   })), drafts: drafts.rows }
 }
