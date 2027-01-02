@@ -19,7 +19,6 @@ export function DiscountsView({ feed }: { feed: DiscountOfferFeed }) {
   const [locationError, setLocationError] = useState('')
   const [recommendations, setRecommendations] = useState<Awaited<ReturnType<typeof searchProductsByName>>>([])
   const deals = useMemo(() => filterDiscountOffers(currentFeed.offers, { query, minimumPercent }), [currentFeed.offers, query, minimumPercent])
-  const todaysTop = currentFeed.offers.slice(0, 5)
 
   useEffect(() => {
     const text = query.trim()
