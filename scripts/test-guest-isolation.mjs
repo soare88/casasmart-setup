@@ -156,7 +156,8 @@ try {
   const [householdCategory] = (await db.query('SELECT "customCategories" FROM household_customization hc JOIN household_member hm ON hm."householdId"=hc."householdId" WHERE hm."userId"=$1', [account.id])).rows
   assert.deepEqual(householdCategory.customCategories, ['Grădină'])
   const customInventory = await invokeAction('addInventoryItem', [{ name: 'Pământ pentru flori', category: 'Grădină', quantity: 2, minimum: 1, unit: 'saci' }])
-  assert.equal(customInventory.status, 200, 'custom category is accepted for an inventory item')
+  const customInventoryBody = await customInventory.text()
+  assert.equal(customInventory.status, 200, `custom category is accepted for an inventory item: ${customInventoryBody}\n${logs}`)
   const categoryDelete = await invokeAction('removeHouseholdCategory', ['Grădină'])
   assert.equal(categoryDelete.status, 200, 'custom category can be removed')
   const [reassigned] = (await db.query('SELECT category FROM inventory_item WHERE name=$1 AND "householdId"=(SELECT id FROM household WHERE "userId"=$2)', ['Pământ pentru flori', account.id])).rows
